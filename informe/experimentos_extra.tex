@@ -47,9 +47,6 @@
   \midrule \multicolumn{#2}{r}{\itshape Continúa en la página siguiente}\\ \endfoot
   \bottomrule \endlastfoot}
 
-% Lo que se completa cuando terminen las corridas
-\newcommand{\pendiente}[1]{\textcolor{naranjo}{\itshape [Pendiente: #1]}}
-\newcommand{\falta}{\textcolor{naranjo}{\itshape por medir}}
 
 \begin{document}
 \sloppy
@@ -737,20 +734,39 @@ sin caja podría ser otra. Se mantiene para cambiar una sola cosa.
 en el rechazo.}\label{tab:exp1}\\
 \cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
 \multicolumn{4}{l}{\textit{Test, 1.161 ventanas}}\\*
-F1 macro de VT, LP y TR & 0,840 / \falta{} & 0,834 / \falta{} & 0,843 / \falta{} \\
-Sensibilidad VT & 0,893 / \falta{} & 0,910 / \falta{} & 0,889 / \falta{} \\
-Sensibilidad LP & 0,869 / \falta{} & 0,812 / \falta{} & 0,834 / \falta{} \\
-Sensibilidad TR & 0,764 / \falta{} & 0,831 / \falta{} & 0,811 / \falta{} \\
-Sensibilidad rechazo (AV e IC) & 0,853 / \falta{} & 0,857 / \falta{} & 0,904 / \falta{} \\
-Sin caja llamados volcánicos & 75,0\,\% / \falta{} & 76,1\,\% / \falta{} & 74,7\,\% / \falta{} \\
+F1 macro de VT, LP y TR & 0,840 / 0,826 & 0,834 / 0,823 & 0,843 / 0,832 \\
+Sensibilidad VT & 0,893 / 0,879 & 0,910 / 0,905 & 0,889 / 0,901 \\
+Sensibilidad LP & 0,869 / 0,778 & 0,812 / 0,771 & 0,834 / 0,795 \\
+Sensibilidad TR & 0,764 / 0,754 & 0,831 / 0,814 & 0,811 / 0,812 \\
+Sensibilidad rechazo (AV e IC) & 0,853 / 0,870 & 0,857 / 0,824 & 0,904 / 0,836 \\
+Sin caja llamados volcánicos (de 2.420) & 75,0\,\% / 8,0\,\% & 76,1\,\% / 11,0\,\% & 74,7\,\% / 12,9\,\% \\
 \midrule
 \multicolumn{4}{l}{\textit{Traza continua}}\\*
-Sistema completo, volcánicos & 0,667 / \falta{} & 0,704 / \falta{} & 0,646 / \falta{} \\
-Sin caja volcánicos por hora & 67,9 / \falta{} & 64,5 / \falta{} & 60,0 / \falta{} \\
+Sistema completo, volcánicos & 0,667 / 0,571 & 0,704 / 0,634 & 0,646 / 0,653 \\
+Sistema completo, VT & 0,578 / 0,489 & 0,672 / 0,606 & 0,567 / 0,617 \\
+Sistema completo, LP & 0,896 / 0,773 & 0,858 / 0,773 & 0,838 / 0,835 \\
+Sistema completo, TR & 0,432 / 0,368 & 0,519 / 0,465 & 0,454 / 0,432 \\
+Sensibilidad rechazo (recortes de AV e IC) & 0,465 / 0,890 & 0,540 / 0,845 & 0,595 / 0,835 \\
+Sin caja volcánicos por hora & 67,9 / 4,2 & 64,5 / 5,8 & 60,0 / 7,4 \\
 \end{longtable}
 }
 
-\pendiente{lectura de los resultados.}
+Con los recortes sin caja en el entrenamiento, el clasificador rechaza casi
+todo lo que no es un evento del catálogo. En test, los recortes sin caja que
+llama volcánicos bajan de cerca del 75\,\% a entre el 8 y el 13\,\%, y en la
+traza continua las falsas volcánicas bajan de entre 60,0 y 67,9 por hora a entre
+4,2 y 7,4, cerca de una décima parte. El rechazo también mejora con los eventos
+que sí están en el catálogo: en la traza, su sensibilidad pasa de entre 0,465 y
+0,595 a entre 0,835 y 0,890.
+
+El costo está en los volcánicos que la red ahora también manda al rechazo. En
+test, el F1 macro baja unas 0,01 en las tres redes, del orden de la variación
+entre folds, y la sensibilidad de LP baja entre 0,04 y 0,09. En la traza, la
+sensibilidad completa volcánica baja 0,096 con EfficientNet-B0 y 0,070 con
+ResNet50, y sube 0,007 con VGG16; con las dos primeras redes pierden las tres
+clases, y LP es la que más pierde. Como la búsqueda de parámetros no se repitió,
+estas cifras podrían cambiar con una configuración elegida para este
+conjunto.
 
 \subsection{Experimento 2: tolerancia de 10\,s}
 \label{subsec:exp-tolerancia}
@@ -790,17 +806,32 @@ con ese mismo criterio.
 \caption{Experimento 2 contra la tesis, en la traza continua. El recorte se
 mide con el procedimiento del sistema, en ventanas de 5 minutos.}\label{tab:exp2}\\
 \cabecera{\textbf{Medida} & \textbf{Tesis} & \textbf{Elegida con 10\,s}}{3}
-Configuración de PhaseNet & P 0,40, S 0,05, ventanas por defecto & \falta{} \\
-Sensibilidad volcánica contando con 10\,s & \falta{} & \falta{} \\
-Sensibilidad volcánica contando por intersección & 0,952 & \falta{} \\
-Falsas alarmas por hora, por intersección & 69,0 & \falta{} \\
-Recorte bien delimitado (IoU de 0,3 o más) & 109/125 & \falta{} \\
-Sistema completo, volcánicos (tres redes) & 0,667; 0,704; 0,646 & \falta{} \\
-Sin caja volcánicos por hora (tres redes) & 67,9; 64,5; 60,0 & \falta{} \\
+Configuración de PhaseNet & P 0,40, S 0,05, ventanas por defecto & P 0,30, S 0,10, ventanas por defecto \\
+Sensibilidad volcánica contando con 10\,s & 120/125 = 0,960 & 119/125 = 0,952 \\
+Falsas alarmas por hora, contando con 10\,s & 66,9 & 52,7 \\
+Sensibilidad volcánica contando por intersección & 119/125 = 0,952 & 117/125 = 0,936 \\
+Falsas alarmas por hora, por intersección & 69,0 & 54,3 \\
+Recortes & 1.155 & 949 \\
+Recorte bien delimitado (IoU de 0,3 o más) & 109/125 & 107/125 \\
+Sistema completo, volcánicos (tres redes) & 0,667; 0,704; 0,646 & 0,661; 0,688; 0,637 \\
+Sistema completo, TR (tres redes) & 0,432; 0,519; 0,454 & 0,395; 0,476; 0,422 \\
+Sin caja volcánicos por hora (tres redes) & 67,9; 64,5; 60,0 & 52,4; 50,2; 47,0 \\
 \end{longtable}
 }
 
-\pendiente{lectura de los resultados.}
+Contando con 10\,s, la rotación de tramos favorece cambiar solo los umbrales
+(106/125 = 0,848, contra 103/125 cambiando también las ventanas), y la regla
+elige \texttt{P\_threshold} 0,30, el valor por defecto de PhaseNet, y
+\texttt{S\_threshold} 0,10. Esa configuración llega a la meta contando con
+10\,s (0,952) con 52,7 falsas alarmas por hora, contra 66,9 de la configuración
+de la tesis contada igual. Contada por intersección, en cambio, queda en 0,936,
+bajo la meta de 0,95, con 54,3 falsas alarmas por hora.
+
+En el sistema completo, los recortes bajan de 1.155 a 949 y las falsas
+volcánicas, de entre 60,0 y 67,9 por hora a entre 47,0 y 52,4. La sensibilidad
+completa volcánica baja entre 0,006 y 0,016, sobre todo por TR, que pierde entre
+0,032 y 0,043. El experimento confirma lo que mostró la tesis: la forma de
+contar una detección cambia qué configuración se elige.
 
 \subsection{Experimento 3: propuesta de recorte de los tremores}
 \label{subsec:exp-tremor}
@@ -1025,16 +1056,27 @@ largo.
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
 \caption{Reglas A y B con $L$ = 20\,s contra el recorte de la tesis, medidas
-una sola vez.}\label{tab:exp3-evaluacion}\\
-\cabecera{\textbf{Medida} & \textbf{Tesis} & \textbf{Reglas A y B}}{3}
-Test: TR centrales con IoU de 0,3 o más & 183/281 & \falta{} \\
-Test: volcánicos centrales con IoU de 0,3 o más & 757/869 & \falta{} \\
-Test: F1 macro de VT, LP y TR (tres redes) & 0,840; 0,834; 0,843 & \falta{} \\
-Traza: TR con IoU de 0,3 o más & 24/37 & \falta{} \\
-Traza: volcánicos con IoU de 0,3 o más & 109/125 & \falta{} \\
-Traza: sistema completo, volcánicos (tres redes) & 0,667; 0,704; 0,646 & \falta{} \\
-Traza: sistema completo, TR (tres redes) & 0,432; 0,519; 0,454 & \falta{} \\
-Traza: sin caja volcánicos por hora (tres redes) & 67,9; 64,5; 60,0 & \falta{} \\
+una sola vez y clasificadas con los 15 modelos de la tesis. La columna de la
+tesis se calculó con el mismo procedimiento: repite sus recortes, y sus
+métricas de test difieren de las de la tesis en 0,002 como
+máximo.}\label{tab:exp3-evaluacion}\\
+\cabecera{\textbf{Medida} & \textbf{Recorte de la tesis} & \textbf{Reglas A y B}}{3}
+Test: TR centrales con IoU de 0,3 o más & 183/281 & 226/281 \\
+Test: volcánicos centrales con IoU de 0,3 o más & 757/869 = 0,871 & 788/869 = 0,907 \\
+Test: F1 macro de VT, LP y TR (tres redes) & 0,840; 0,833; 0,843 & 0,849; 0,844; 0,849 \\
+Test: sensibilidad TR (tres redes) & 0,764; 0,831; 0,811 & 0,805; 0,858; 0,845 \\
+Test: sensibilidad LP (tres redes) & 0,868; 0,812; 0,834 & 0,858; 0,811; 0,822 \\
+Test: recortes TR evaluados & 244 & 291 \\
+\midrule
+Traza: recortes & 1.155 & 1.014 \\
+Traza: TR con IoU de 0,3 o más & 24/37 & 27/37 \\
+Traza: volcánicos con IoU de 0,3 o más & 109/125 & 111/125 \\
+Traza: volcánicos con IoU de 0,5 o más & 81/125 & 95/125 \\
+Traza: sistema completo, volcánicos (tres redes) & 0,667; 0,704; 0,646 & 0,720; 0,728; 0,685 \\
+Traza: sistema completo, VT (tres redes) & 0,578; 0,672; 0,567 & 0,656; 0,722; 0,644 \\
+Traza: sistema completo, LP (tres redes) & 0,896; 0,858; 0,838 & 0,881; 0,831; 0,804 \\
+Traza: sistema completo, TR (tres redes) & 0,432; 0,519; 0,454 & 0,557; 0,589; 0,557 \\
+Traza: sin caja volcánicos por hora (tres redes) & 67,9; 64,5; 60,0 & 61,8; 58,6; 53,9 \\
 \end{longtable}
 }
 
@@ -1042,22 +1084,59 @@ En la traza, el sistema procesa la señal en ventanas de 5 minutos, y con ese
 procedimiento el recorte de la tesis deja 109 volcánicos bien recortados; 108
 es la cifra con la traza completa de una vez.
 
-\pendiente{lectura de los resultados.}
+En test, que no se usó para diseñar las reglas, los TR bien recortados pasan de
+183 a 226 de 281, a cambio de 5 VT y 7 LP, y los volcánicos bien recortados
+suben de 0,871 a 0,907. La mejora llega a la clasificación sin reentrenar las
+redes: el F1 macro sube entre 0,006 y 0,011 en las tres redes y la sensibilidad
+de TR entre 0,027 y 0,041, mientras la de LP baja hasta 0,012. El conjunto
+evaluado cambia, porque con el recorte nuevo entran 291 recortes TR en vez de
+244.
+
+En la traza, la regla A une 141 avisos y quedan 1.014 recortes en vez de 1.155.
+La sensibilidad completa volcánica sube de entre 0,646 y 0,704 a entre 0,685 y
+0,728. La mayor ganancia está en TR, entre 0,070 y 0,125; VT también sube y LP
+baja entre 0,015 y 0,034. Las falsas volcánicas bajan unas 6 por hora. Son 125
+eventos y no se calcularon intervalos de confianza para estas diferencias, y no
+se analizó por qué VT mejora en la traza y no en test.
 
 % =====================================================================
 \section{Conclusiones y preguntas}
 \label{sec:preguntas}
 
-\pendiente{conclusiones de cada experimento, cuando estén los resultados.}
+Lo solicitado en la revisión del clasificador quedó resuelto en la tesis y se
+resume en la primera parte de este documento. De los tres experimentos se
+concluye lo siguiente.
+
+\textbf{Experimento 1.} Entrenar la clase de rechazo también con los recortes
+sin caja reduce las falsas volcánicas del sistema a cerca de una décima parte,
+de entre 60 y 68 a entre 4 y 7 por hora en la traza, y hace que AV e IC lleguen
+mucho más a su clase. Cuesta unas 0,01 de F1 en test y, en la traza, entre 0,10
+y 0 de sensibilidad completa volcánica según la red; VGG16 no pierde. Es el
+cambio con más efecto de los tres.
+
+\textbf{Experimento 2.} Contando con 10\,s se habría elegido una configuración
+con menos falsas alarmas, unas 15 volcánicas menos por hora en el sistema, que
+contada por intersección no llega a 0,95. La forma de contar decide la
+configuración.
+
+\textbf{Experimento 3.} Las reglas A y B mejoran el recorte de los tremores en
+test y en la traza, y la mejora llega al sistema completo aun sin reentrenar las
+redes, con un costo pequeño en LP y, en los recortes de test, en VT. Son un
+método propio y requieren aprobación.
+
+Los experimentos 1 y 3 actúan sobre problemas distintos, las falsas volcánicas
+y el recorte de los tremores, y no se probaron juntos.
 
 Quedan planteadas para el profesor guía estas preguntas:
 
 \begin{enumerate}
-\item Si aprueba el recorte propuesto para los tremores y, según lo que
-  muestren los resultados, si entra a la tesis o queda como trabajo futuro. Si
-  entra, si las redes se reentrenan con los recortes nuevos.
-\item Si el experimento 1 reduce las falsas volcánicas con poca pérdida de
-  sensibilidad, si se incorpora a la tesis o se informa como alternativa.
+\item Si aprueba el recorte propuesto para los tremores y, si lo aprueba, si
+  entra a la tesis o queda como trabajo futuro, y si las redes se reentrenan con
+  los recortes nuevos.
+\item Si el entrenamiento con los recortes sin caja en el rechazo se incorpora a
+  la tesis o se informa como alternativa.
+\item Si se aprueban los dos, si se prueban juntos: reentrenar con los recortes
+  nuevos y con los sin caja en el rechazo.
 \end{enumerate}
 
 \end{document}
