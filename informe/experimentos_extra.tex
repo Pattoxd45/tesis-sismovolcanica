@@ -1,4 +1,4 @@
-% Experimentos adicionales y propuesta de recorte de tremores; documento aparte de la tesis.
+% Lo solicitado en la revision del clasificador y experimentos adicionales; documento aparte de la tesis.
 
 \documentclass[11pt,a4paper,oneside,spanish,oldfontcommands]{memoir}
 
@@ -77,7 +77,7 @@ Patricio Valdés Troncoso\vspace{3cm}
 \par\end{center}
 
 \begin{center}
-Experimentos adicionales y propuesta de recorte de tremores\\
+Lo solicitado en la revisión del clasificador y experimentos adicionales\\
 Documento complementario del Trabajo de Título\\
 Facultad de Ingeniería de la Universidad Católica de Temuco\\
 Profesor guía: Ricardo Soto
@@ -99,43 +99,45 @@ Profesor guía: Ricardo Soto
 \section{Introducción}
 \label{sec:introduccion}
 
-Este documento acompaña a la tesis y no la reemplaza. Reúne, en pocas páginas,
-lo solicitado por el profesor guía en la revisión del clasificador y cómo quedó
-en la tesis, tres experimentos adicionales y una propuesta para mejorar el
-recorte de los tremores. Ninguno de los experimentos cambia la configuración
-de la tesis: se muestran como alternativas, para ver cuánto cambian los
-resultados, y adoptarlos o no es una decisión del profesor guía.
+Este documento acompaña a la tesis y no la reemplaza. Su parte principal
+muestra, punto por punto, lo solicitado por el profesor guía en la revisión del
+clasificador y cómo quedó resuelto, con sus cuadros y figuras. Al final se
+agregan tres experimentos adicionales y una propuesta para mejorar el recorte
+de los tremores. Ninguno de los experimentos cambia la configuración de la
+tesis: se muestran como alternativas, para ver cuánto cambian los resultados,
+y adoptarlos o no es una decisión del profesor guía.
 
-El sistema de la tesis trabaja sobre el registro continuo de la estación FRE
-del Complejo Volcánico Nevados de Chillán, con sus tres componentes: la
-vertical (Z) y las dos horizontales (N y E). Tiene cuatro etapas. PhaseNet, una
-red neuronal ya entrenada para reconocer la llegada de las ondas P y S de un
-sismo, da un \emph{aviso} cada vez que la probabilidad de una de esas ondas
-supera su umbral. Desde cada aviso se hace un \emph{recorte}: un tramo de señal
-que empieza poco antes del aviso y termina cuando la energía de la señal vuelve
-al nivel del ruido. Cada recorte se convierte en un \emph{espectrograma}, una
-imagen que muestra cómo se reparte la energía de la señal entre las
-frecuencias a lo largo del tiempo. Por último, una red convolucional ajustada
-por transferencia de aprendizaje clasifica la imagen en volcano-tectónico
-(VT), largo período (LP), tremor (TR) o rechazo; la clase de rechazo agrupa
-avalanchas (AV) y sismos de hielo (IC).
+El sistema trabaja sobre el registro continuo de la estación FRE del Complejo
+Volcánico Nevados de Chillán, con sus tres componentes: la vertical (Z) y las
+dos horizontales (N y E). Tiene cuatro etapas. PhaseNet, una red neuronal ya
+entrenada para reconocer la llegada de las ondas P y S de un sismo, da un
+\emph{aviso} cada vez que la probabilidad de una de esas ondas supera su
+umbral. Desde cada aviso se hace un \emph{recorte}: un tramo de señal que
+empieza poco antes del aviso y termina cuando la energía vuelve al nivel del
+ruido. Cada recorte se convierte en un \emph{espectrograma}, una imagen que
+muestra cómo se reparte la energía de la señal entre las frecuencias a lo
+largo del tiempo. Por último, una red convolucional ajustada por transferencia
+de aprendizaje clasifica la imagen en volcano-tectónico (VT), largo período
+(LP), tremor (TR) o rechazo; la clase de rechazo agrupa avalanchas (AV) y
+sismos de hielo (IC).
 
-El Cuadro~\ref{tab:estado} resume los resultados de la tesis que sirven de
-referencia para los experimentos. La \emph{sensibilidad} es la parte de los
-eventos de una clase que el sistema encuentra o clasifica bien. El \emph{IoU}
-(intersección sobre unión) mide qué tan bien calza un recorte con el inicio y
-el fin del evento: el tiempo que comparten dividido por el tiempo que cubren
-entre los dos; un evento queda bien recortado con un IoU de 0,3 o más. El
-\emph{F1} combina sensibilidad y precisión en un solo número, y el F1 macro es
-el promedio del F1 de VT, LP y TR. Un recorte \emph{sin caja} es uno que no toca
-ningún evento del catálogo: una falsa alarma del detector o un evento que el
-catálogo no marca.
+La \emph{sensibilidad} es la parte de los eventos de una clase que el sistema
+encuentra o clasifica bien. El \emph{IoU} (intersección sobre unión) mide qué
+tan bien calza un recorte con el inicio y el fin del evento: el tiempo que
+comparten dividido por el tiempo que cubren entre los dos. El \emph{F1}
+combina sensibilidad y precisión en un solo número, y el F1 macro es el
+promedio del F1 de VT, LP y TR. Un \emph{fold} es cada una de las cinco partes
+en que se dividen las ventanas de desarrollo para entrenar con cuatro y validar
+con la quinta. Entre corchetes va el intervalo de confianza del 95\,\%. Cuando
+este documento cita una sección por su número, es la de la tesis.
+
+El Cuadro~\ref{tab:estado} resume los resultados de la tesis.
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{9.6cm}}
-\caption{Resultados de la tesis que sirven de referencia. Las cifras de las
-redes van en el orden EfficientNet-B0, ResNet50 y VGG16.}\label{tab:estado}\\
+\caption{Resultados principales de la tesis. Las cifras de las redes van en el
+orden EfficientNet-B0, ResNet50 y VGG16.}\label{tab:estado}\\
 \cabecera{\textbf{Medida} & \textbf{Resultado}}{2}
 Detección en la traza continua (125 volcánicos) & PhaseNet con
 \texttt{P\_threshold} 0,40 y \texttt{S\_threshold} 0,05: 119/125 = 0,952
@@ -160,79 +162,494 @@ por hora & 67,9; 64,5; 60,0 \\
 \end{longtable}
 }
 
-Entre corchetes va el intervalo de confianza del 95\,\% de Wilson. Cuando
-este documento cita una sección por su número, es la de la tesis.
-
-\section{Lo solicitado por el profesor guía y cómo quedó}
+% =====================================================================
+\section{Lo solicitado en la revisión del clasificador}
 \label{sec:solicitado}
 
-El Cuadro~\ref{tab:solicitado} recorre lo solicitado en la revisión del
-clasificador, qué se hizo con cada punto y en qué sección de la tesis está.
+\subsection{Los recortes que no se sabe qué son}
+\label{subsec:sin-caja}
 
-{\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{8.4cm}>{\raggedright\arraybackslash}p{2.2cm}}
-\caption{Lo solicitado, cómo quedó y dónde está en la tesis.}\label{tab:solicitado}\\
-\cabecera{\textbf{Solicitado} & \textbf{Cómo quedó} & \textbf{Tesis}}{3}
-No usar los recortes que no se sabe qué son & Los recortes sin caja quedan
-fuera del entrenamiento, de la validación y de las métricas. Se informa a qué
-clase los manda el clasificador, porque en operación el sistema los recibe &
-2.5, 3.4 y 3.5 \\
-\addlinespace
-Evaluar el clasificador sobre los recortes que coinciden con la etiqueta, con
-IoU de 0,3 & Un recorte toma la clase del evento que toca con IoU de 0,3 o más;
-los que lo tocan con menos no se usan & 2.5 \\
-\addlinespace
-Probar también en el conjunto apartado e informar ahí la detección & 1.161
-ventanas de test con las tres componentes: detección 0,972 y recorte 0,871
-de los volcánicos & 3.3 \\
-\addlinespace
-Mostrar con un ejemplo qué significa estirar la imagen & Figura paso a paso,
-con un recorte más corto y otro más largo que la entrada de la red & 2.6 \\
-\addlinespace
-F1 de cada clase, sensibilidad de VT, LP y TR, matriz normalizada por fila, y
-la ventana fija de 60\,s & Cuadros de sensibilidad y F1 por clase y matrices de
-confusión, con el recorte y con la ventana fija & 3.4 y 3.5 \\
-\addlinespace
-Búsqueda de parámetros: optimizador, al menos tres tasas de aprendizaje,
-dropout, lote, \emph{weight decay}, dos pérdidas, búsqueda bayesiana & Optuna
-con su muestreador bayesiano (TPE), 20 pruebas por red en el fold 1: AdamW o
-SGD con momento 0,9; tasas de 0,01, 0,001, 0,0001 y 0,00001; dropout 0,2 y 0,3;
-lote 16 y 32; \emph{weight decay} 0 y 0,0001; entropía cruzada con pesos por
-clase o pérdida focal & 2.7.4 y 3.4.1 \\
-\addlinespace
-Regularización y aumento de datos, documentados: cambiar el rango de magnitud
-del espectrograma y deformación elástica, sin recorte aleatorio & Dropout de
-la búsqueda. Rango en dB: máximo corrido entre $-5$ y $+5$\,dB y ancho entre 50
-y 70\,dB. Deformación elástica de torchvision con sus valores por defecto
-(alpha 50, sigma 5), solo en el eje del tiempo. Sin recorte aleatorio & 2.7.3 \\
-\addlinespace
-Parada temprana con paciencia 5, entrenar con cuatro partes y validar con la
-quinta, y evaluar en test el mejor modelo de cada fold & Así se hizo, con un
-máximo de 50 épocas & 2.7.2 y 2.7.5 \\
-\addlinespace
-Informar promedio, mínimo, máximo y desviación, y validar en registro continuo
-& En todos los cuadros del clasificador; sistema completo sobre las 9,74 horas
-válidas de la traza & 3.4 y 3.5 \\
-\addlinespace
-No comparar con el otro trabajo del grupo; comparar con el estado del arte &
-Comparación con los trabajos de Espinosa-Curilem y coautores y con trabajos
-anteriores en operación continua & 4.5 \\
-\addlinespace
-Usar las ventanas etiquetadas de 300\,s con la misma selección de eventos y
-separación en desarrollo y test, con las tres componentes & 5.669 ventanas
-completas con Z, N y E de FRE (desarrollo 4.508, test 1.161) & 2.1.2 \\
+\textbf{Solicitado.} No usar los recortes que no se sabe qué son, ni siquiera
+asignarles la clase de rechazo.
+
+\textbf{Cómo quedó.} Cada ventana etiquetada de 300\,s trae \emph{cajas}: el
+inicio, el fin y la clase de cada evento del catálogo que cae dentro de ella.
+Un recorte \emph{sin caja} no toca ninguna. Puede ser una falsa alarma del
+detector o un evento que el catálogo no marca, y no hay forma de saberlo sin
+revisarlo a mano. En las 5.669 ventanas completas (4.508 de desarrollo y 1.161
+de test), PhaseNet y el recorte por energía dan 37.228 recortes, y 22.802 de
+ellos son sin caja. Su duración mediana es 5,2\,s, contra 19,5\,s de los VT,
+28,5\,s de los LP y 69,1\,s de los TR.
+
+Los recortes sin caja quedan fuera del entrenamiento, de la validación y de
+las métricas de test (Secciones 2.5 y 2.7). Como en operación el sistema los
+recibe igual, se informa a qué clase los manda el clasificador. En test, de
+los 2.420 recortes sin caja de 5\,s o más, EfficientNet-B0 llama volcánicos al
+75,0\,\%, ResNet50 al 76,1\,\% y VGG16 al 74,7\,\%. En la traza continua son
+87,8 por hora, y el clasificador llama volcánicos a entre 60,0 y 67,9 por hora
+según la red. El experimento 1 (Sección~\ref{subsec:exp-sin-caja}) mide qué
+pasa si se usan en el rechazo.
+
+\subsection{Evaluar sobre los recortes que coinciden con su etiqueta}
+\label{subsec:coinciden}
+
+\textbf{Solicitado.} Que el clasificador se evalúe sobre los recortes que
+coinciden con un evento etiquetado, con un IoU de 0,3.
+
+\textbf{Cómo quedó.} Un recorte toma la clase del evento con que tiene un IoU
+de 0,3 o más, emparejando de a uno: cada evento con un solo recorte y cada
+recorte con un solo evento. Si toca un evento con menos de 0,3 queda como
+\emph{fuera} y no se usa, para no mezclar una etiqueta con un recorte que
+delimita mal su evento. De los 37.228 recortes, 7.676 tienen clase (VT 1.574,
+LP 3.326, TR 1.266, AV 631 e IC 879) y 6.750 quedan fuera. Además se dejan
+fuera los recortes de menos de 5\,s (Sección~\ref{subsec:estirar}). En test se
+evalúan 336 recortes VT, 676 LP, 244 TR y 320 de rechazo.
+
+\subsection{Prueba en el conjunto apartado, con la detección}
+\label{subsec:test}
+
+\textbf{Solicitado.} Probar también en el conjunto que se dejó aparte e
+informar ahí la detección.
+
+\textbf{Cómo quedó.} Las 1.161 ventanas de test no se usaron para elegir
+ningún parámetro del detector ni del clasificador. La misma detección y el
+mismo recorte se aplicaron a cada una. Como cada ventana tiene su evento
+principal al centro, se cuenta cuántos de esos eventos se detectan y cuántos
+quedan con un recorte de IoU de 0,3 o más (Cuadro~\ref{tab:res-test-deteccion}).
+
+\needspace{9\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrlrl}
+\caption{Detección y recorte del evento principal de las ventanas de test.
+Entre corchetes, el intervalo de confianza del 95\,\%.}\label{tab:res-test-deteccion}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Detectados} & \textbf{Sensibilidad} & \textbf{IoU $\geq$ 0,3} & \textbf{Parte}}{6}
+VT & 300 & 300 & 1,000 [0,987; 1,000] & 293 & 0,977 [0,953; 0,989] \\
+LP & 288 & 278 & 0,965 [0,937; 0,981] & 281 & 0,976 [0,951; 0,988] \\
+TR & 281 & 267 & 0,950 [0,918; 0,970] & 183 & 0,651 [0,594; 0,705] \\
+\midrule
+\textbf{Volcánicos} & \textbf{869} & \textbf{845} & \textbf{0,972 [0,959; 0,981]} & \textbf{757} & \textbf{0,871 [0,847; 0,892]} \\
+\midrule
+AV & 120 & 118 & 0,983 [0,941; 0,995] & 118 & 0,983 [0,941; 0,995] \\
+IC & 172 & 171 & 0,994 [0,968; 0,999] & 167 & 0,971 [0,934; 0,988] \\
 \end{longtable}
 }
 
-Hay un punto que sigue abierto. Los límites del aumento de datos (el corrimiento de
-$\pm5$\,dB, el ancho de 50 a 70\,dB alrededor de los 60\,dB del espectrograma
-original y la deformación solo en el eje del tiempo) los fijó este trabajo,
-porque la solicitud no traía valores. Los de la deformación elástica son los
-de la librería. Queda planteado en las preguntas del final.
+La sensibilidad de detección y la parte bien recortada son parecidas a las de
+la traza continua (0,972 contra 0,952, y 0,871 contra 0,864), y en las dos TR
+es la clase peor recortada. En las 96,75 horas de test se producen 7.621
+recortes; los que no quedan emparejados con ninguna caja son 59,5 por hora.
+Detectar y recortar una ventana de 300\,s toma 0,02\,s en el procesador.
 
-\section{Planteamiento de los experimentos}
-\label{sec:planteamiento}
+\subsection{Del recorte a la entrada de la red: estirar la imagen}
+\label{subsec:estirar}
+
+\textbf{Solicitado.} Mostrar con un ejemplo qué significa estirar la imagen.
+
+\textbf{Cómo quedó.} La imagen de un recorte son las columnas del espectrograma
+de la ventana que caen dentro de él: una columna cada 0,64\,s, con Z, N y E
+apiladas (231 filas). Como los eventos duran distinto, las imágenes tienen
+anchos distintos, y las redes reciben 224\,$\times$\,224 píxeles, el tamaño con
+que fueron preentrenadas. Cada imagen se redimensiona a ese tamaño con
+interpolación bilineal: se estira si tiene menos de 224 columnas y se comprime
+si tiene más, sin cortar nada. No se usa el recorte central que traen las
+redes por defecto, porque cortaría el inicio y el fin del evento
+(Figura~\ref{fig:estiramiento}).
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/figura_estiramiento.png}
+\caption{Del recorte a la entrada de la red. Arriba, un VT de 19,5\,s
+(31 columnas), que se estira 7,23 veces; abajo, un TR de 214,4\,s
+(335 columnas), que se comprime a 0,67. En cada fila: la ventana de 300\,s con
+el recorte entre las líneas blancas, el recorte a su tamaño y la imagen de
+224\,$\times$\,224 que recibe la red.}
+\label{fig:estiramiento}
+\end{figure}
+
+Los recortes de menos de 5\,s se dejan fuera: al estirarlos, unas pocas
+columnas se repiten decenas de veces y la imagen queda reducida a franjas
+horizontales. Ese mínimo no saca ningún VT, LP, TR ni AV; saca el 2,2\,\% de
+los IC y el 48\,\% de los recortes sin caja.
+
+Como alternativa se probó la duración fija: desde el inicio de cada recorte se
+toman 60\,s de la ventana, sin importar cuánto dure el evento; si no alcanzan
+dentro de la ventana, se toman sus últimos 60\,s. Es el menor valor que contiene
+completo al menos el 95\,\% de los VT y LP del catálogo, y corta el 57\,\% de los
+recortes TR. Sus resultados se muestran junto a los del recorte, sin compararlos
+directamente.
+
+\subsection{F1 por clase, sensibilidad y matrices de confusión}
+\label{subsec:metricas}
+
+\textbf{Solicitado.} El F1 de cada clase, la sensibilidad de VT, LP y TR, la
+matriz de confusión normalizada por fila, y los mismos resultados con la
+ventana fija de 60\,s.
+
+\textbf{Cómo quedó.} El Cuadro~\ref{tab:res-f1} resume el F1 macro de los
+cinco modelos de cada red en validación y en test. Los
+Cuadros~\ref{tab:res-clases-recorte} y~\ref{tab:res-clases-fija} separan la
+sensibilidad y el F1 por clase en test, y la Figura~\ref{fig:matrices-test}
+muestra con qué se confunde cada clase.
+
+\needspace{9\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\caption{F1 macro de VT, LP y TR de los cinco modelos de cada red: promedio
+y desviación estándar y, debajo, mínimo y máximo entre corchetes.}\label{tab:res-f1}\\
+\cabecera{\textbf{Red} & \textbf{Entrada} & \textbf{Validación} & \textbf{Test}}{4}
+EfficientNet-B0 & Recorte & 0,871 $\pm$ 0,007 \newline [0,864; 0,880] & 0,840 $\pm$ 0,009 \newline [0,828; 0,848] \\
+ & Fija de 60\,s & 0,862 $\pm$ 0,013 \newline [0,846; 0,877] & 0,835 $\pm$ 0,006 \newline [0,828; 0,844] \\
+\midrule
+ResNet50 & Recorte & 0,865 $\pm$ 0,007 \newline [0,859; 0,876] & 0,834 $\pm$ 0,012 \newline [0,823; 0,853] \\
+ & Fija de 60\,s & 0,860 $\pm$ 0,014 \newline [0,842; 0,879] & 0,831 $\pm$ 0,003 \newline [0,826; 0,835] \\
+\midrule
+VGG16 & Recorte & 0,866 $\pm$ 0,014 \newline [0,856; 0,891] & 0,843 $\pm$ 0,008 \newline [0,833; 0,853] \\
+ & Fija de 60\,s & 0,855 $\pm$ 0,008 \newline [0,843; 0,861] & 0,834 $\pm$ 0,009 \newline [0,825; 0,847] \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\caption{Test con el recorte: sensibilidad por clase, con mínimo y máximo de
+los cinco modelos entre corchetes, y F1 promedio.}\label{tab:res-clases-recorte}\\
+\cabecera{\textbf{Clase} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Sensibilidad}}\\*
+VT & 0,893 [0,875; 0,908] & 0,910 [0,881; 0,949] & 0,889 [0,854; 0,920] \\
+LP & 0,869 [0,837; 0,895] & 0,812 [0,780; 0,870] & 0,834 [0,812; 0,852] \\
+TR & 0,764 [0,734; 0,840] & 0,831 [0,787; 0,877] & 0,811 [0,803; 0,824] \\
+Rechazo & 0,853 [0,791; 0,916] & 0,857 [0,769; 0,909] & 0,904 [0,875; 0,928] \\
+\midrule
+\multicolumn{4}{l}{\textit{F1}}\\*
+VT & 0,854 & 0,841 & 0,848 \\
+LP & 0,872 & 0,855 & 0,867 \\
+TR & 0,794 & 0,805 & 0,815 \\
+Rechazo & 0,861 & 0,861 & 0,875 \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\caption{Test con la ventana fija de 60\,s: sensibilidad por clase, con mínimo
+y máximo de los cinco modelos entre corchetes, y F1 promedio.}\label{tab:res-clases-fija}\\
+\cabecera{\textbf{Clase} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Sensibilidad}}\\*
+VT & 0,907 [0,860; 0,940] & 0,901 [0,866; 0,932] & 0,900 [0,884; 0,926] \\
+LP & 0,856 [0,818; 0,889] & 0,824 [0,808; 0,836] & 0,843 [0,780; 0,892] \\
+TR & 0,761 [0,721; 0,803] & 0,777 [0,738; 0,807] & 0,782 [0,742; 0,844] \\
+Rechazo & 0,831 [0,766; 0,884] & 0,880 [0,816; 0,916] & 0,855 [0,828; 0,888] \\
+\midrule
+\multicolumn{4}{l}{\textit{F1}}\\*
+VT & 0,849 & 0,846 & 0,854 \\
+LP & 0,860 & 0,854 & 0,860 \\
+TR & 0,795 & 0,792 & 0,787 \\
+Rechazo & 0,856 & 0,862 & 0,862 \\
+\end{longtable}
+}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/matrices_test.png}
+\caption{Matrices de confusión en test, normalizadas por fila (suma de los
+cinco modelos de cada red). Arriba, con la ventana fija de 60\,s; abajo, con el
+recorte.}
+\label{fig:matrices-test}
+\end{figure}
+
+En test, el F1 macro con el recorte va de 0,834 a 0,843 según la red, y con la
+ventana fija, de 0,831 a 0,835. Las diferencias entre redes, de hasta 0,009,
+son menores que la distancia entre el mejor y el peor de los cinco modelos de
+una misma red, que llega a 0,030. VT es la clase que mejor se reconoce y TR la
+más difícil; la confusión principal es TR que va a LP, entre el 13 y el
+21\,\% de las veces con el recorte.
+
+\subsection{Búsqueda de los parámetros del entrenamiento}
+\label{subsec:busqueda}
+
+\textbf{Solicitado.} Buscar los parámetros de entrenamiento entre los valores
+de PyTorch: optimizador, al menos tres tasas de aprendizaje, dropout, tamaño de
+lote, \emph{weight decay} y dos funciones de pérdida, de preferencia con una
+búsqueda bayesiana.
+
+\textbf{Cómo quedó.} Se usó Optuna con su método por defecto, TPE, que mira
+cómo resultaron las pruebas anteriores y propone las siguientes en las zonas
+que funcionaron mejor. Se hicieron 20 pruebas por red, entrenando con los folds
+2 a 5 y validando con el fold 1, y se eligió la combinación con mayor F1 macro
+de VT, LP y TR. El Cuadro~\ref{tab:espacio} muestra los valores probados, el
+Cuadro~\ref{tab:res-busqueda} la combinación elegida para cada red y el
+Cuadro~\ref{tab:res-antes} cuánto mejoró frente a la configuración inicial.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.2cm}}
+\caption{Valores probados en la búsqueda de la configuración.}\label{tab:espacio}\\
+\toprule
+\textbf{Parámetro} & \textbf{Valores} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Parámetro} & \textbf{Valores} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Optimizador & AdamW; SGD con momentum 0,9 \\
+Tasa de aprendizaje & 0,01; 0,001; 0,0001; 0,00001 \\
+Dropout & 0,2; 0,3 \\
+Tamaño de lote & 16; 32 \\
+Weight decay & 0; 0,0001 \\
+Función de pérdida & entropía cruzada con pesos por clase; pérdida focal \\
+\midrule
+Fijos & ajuste de la red completa; duración mínima de 5\,s; sin las imágenes
+``sin caja''; máximo 50 épocas; parada temprana con paciencia 5; aumento de
+datos descrito más adelante \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}}
+\caption{Mejor combinación de cada red en la búsqueda (fold 1 de
+validación).}\label{tab:res-busqueda}\\
+\cabecera{\textbf{Parámetro} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+Optimizador & AdamW & SGD con momentum 0,9 & AdamW \\
+Tasa de aprendizaje & 0,001 & 0,01 & 0,00001 \\
+Dropout & 0,3 & 0,3 & 0,3 \\
+Tamaño de lote & 16 & 32 & 16 \\
+Weight decay & 0 & 0 & 0,0001 \\
+Función de pérdida & Focal & Entropía cruzada con pesos & Entropía cruzada con pesos \\
+\midrule
+F1 macro de VT, LP y TR en validación & 0,866 & 0,859 & 0,856 \\
+\end{longtable}
+}
+
+\needspace{9\baselineskip}
+{\small
+\begin{longtable}{lrrr}
+\caption{F1 macro de VT, LP y TR en el fold 1 de validación, con la
+configuración inicial y con la elegida.}\label{tab:res-antes}\\
+\cabecera{\textbf{Red} & \textbf{Inicial} & \textbf{Elegida} & \textbf{Diferencia}}{4}
+EfficientNet-B0 & 0,834 & 0,866 & +0,032 \\
+ResNet50 & 0,835 & 0,859 & +0,024 \\
+VGG16 & 0,835 & 0,856 & +0,021 \\
+\end{longtable}
+}
+
+La búsqueda, el aumento de datos y la parada temprana juntos mejoran el F1 macro
+entre 0,02 y 0,03 en el fold 1, del mismo orden que la variación entre folds.
+
+\subsection{Regularización y aumento de datos}
+\label{subsec:aumento}
+
+\textbf{Solicitado.} Regularización y aumento de datos, documentados: cambiar
+el rango de magnitud con que se colorea el espectrograma en vez de los colores
+de la imagen, deformación elástica, y no usar el recorte aleatorio.
+
+\textbf{Cómo quedó.} La regularización es el dropout de la búsqueda, que apaga
+al azar una parte de las conexiones durante el entrenamiento. Las tres redes
+quedaron con 0,3. El aumento de datos modifica al azar las imágenes de
+entrenamiento en cada época; la validación y el test usan siempre las imágenes
+sin modificar. Se usan dos variaciones:
+
+\begin{itemize}
+\item Rango de magnitud. El máximo del rango en dB con que se colorea el
+  espectrograma se corre al azar entre $-5$ y $+5$\,dB, y el ancho del rango
+  se elige al azar entre 50 y 70\,dB, igual para las tres componentes
+  (Figura~\ref{fig:rangos}). El espectrograma original usa el máximo de cada
+  componente y 60\,dB bajo él.
+\item Deformación elástica, con la función ElasticTransform de torchvision y
+  sus valores por defecto (alpha 50 y sigma 5), aplicada solo en el eje del
+  tiempo, porque deformar la frecuencia cambiaría justamente lo que distingue a
+  un LP de un VT (Figura~\ref{fig:elastica}).
+\end{itemize}
+
+No se usa el recorte aleatorio, porque podría quitar el inicio o el fin del
+evento. Los límites del rango de magnitud y el eje de la deformación son
+decisiones de este trabajo: se eligieron como variaciones moderadas alrededor
+de los valores del espectrograma original, para que el aumento cambie poco la
+imagen, y no se ajustaron mirando resultados.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.85\textwidth]{images/figura_rangos_db.png}
+\caption{Un mismo LP coloreado con distintos rangos de dB. Al centro, el rango
+de las imágenes sin aumento. La figura usa límites más amplios que los del
+entrenamiento, para que se note el efecto.}
+\label{fig:rangos}
+\end{figure}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/figura_elastica.png}
+\caption{Deformación elástica sobre el mismo LP. Arriba, en los dos ejes: las
+líneas de frecuencia se ondulan. Abajo, solo en el eje del tiempo, que es la
+opción usada: las frecuencias quedan en su lugar.}
+\label{fig:elastica}
+\end{figure}
+
+\subsection{Parada temprana y evaluación con el mejor modelo de cada fold}
+\label{subsec:parada}
+
+\textbf{Solicitado.} Detener el entrenamiento si no mejora en validación
+durante cinco épocas, entrenar con cuatro partes y validar con la quinta, y
+evaluar en test el mejor modelo de cada parte.
+
+\textbf{Cómo quedó.} Así se hizo, con un máximo de 50 épocas. En cada época se
+mide el F1 macro de VT, LP y TR en el fold de validación; si no mejora durante
+cinco épocas seguidas, el entrenamiento se detiene y se conserva el modelo de
+la mejor época. Cada red se entrena cinco veces, una por fold, y cada uno de
+esos cinco modelos se evalúa en test. Así se obtienen cinco valores de cada
+métrica, de los que se informan el promedio, el mínimo, el máximo y la
+desviación estándar.
+
+\subsection{Validación en registro continuo}
+\label{subsec:traza}
+
+\textbf{Solicitado.} Validar el sistema en tiempo continuo, además de en el
+conjunto de test.
+
+\textbf{Cómo quedó.} La cadena completa se aplicó a las 9,74 horas válidas de
+la traza continua de FRE, que nunca se usó para entrenar. Un evento cuenta como
+bien resuelto por el sistema completo si se detecta, su recorte tiene un IoU de
+0,3 o más y el clasificador le asigna su clase
+(Cuadros~\ref{tab:res-sistema} y~\ref{tab:res-sistema-fija};
+Figura~\ref{fig:matrices-traza}).
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
+\caption{Sistema completo en la traza continua, con el recorte. Entre
+paréntesis, cuántos recortes o eventos entran en cada cifra.}\label{tab:res-sistema}\\
+\cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Clasificación de los recortes con IoU de 0,3 o más}}\\*
+F1 macro de VT, LP y TR & 0,717 $\pm$ 0,023 & 0,770 $\pm$ 0,029 & 0,719 $\pm$ 0,037 \\
+Sensibilidad VT (35) & 0,594 & 0,691 & 0,583 \\
+Sensibilidad LP (50) & 0,932 & 0,892 & 0,872 \\
+Sensibilidad TR (24) & 0,667 & 0,800 & 0,700 \\
+Sensibilidad rechazo (40) & 0,465 & 0,540 & 0,595 \\
+\midrule
+\multicolumn{4}{l}{\textit{Sensibilidad completa}}\\*
+VT (36) & 0,578 & 0,672 & 0,567 \\
+LP (52) & 0,896 & 0,858 & 0,838 \\
+TR (37) & 0,432 & 0,519 & 0,454 \\
+Volcánicos (125) & 0,667 $\pm$ 0,012 & 0,704 $\pm$ 0,020 & 0,646 $\pm$ 0,031 \\
+AV (6) & 0,533 & 0,467 & 0,400 \\
+IC (48) & 0,321 & 0,392 & 0,446 \\
+\midrule
+Recortes sin caja clasificados como volcánicos, por hora & 67,9 & 64,5 & 60,0 \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
+\caption{Sistema completo en la traza continua, con la ventana fija de
+60\,s.}\label{tab:res-sistema-fija}\\
+\cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Clasificación de los recortes con IoU de 0,3 o más}}\\*
+F1 macro de VT, LP y TR & 0,710 $\pm$ 0,028 & 0,708 $\pm$ 0,038 & 0,720 $\pm$ 0,013 \\
+Sensibilidad VT (35) & 0,680 & 0,680 & 0,743 \\
+Sensibilidad LP (50) & 0,904 & 0,836 & 0,860 \\
+Sensibilidad TR (24) & 0,625 & 0,642 & 0,642 \\
+Sensibilidad rechazo (40) & 0,470 & 0,600 & 0,510 \\
+\midrule
+\multicolumn{4}{l}{\textit{Sensibilidad completa}}\\*
+VT (36) & 0,661 & 0,661 & 0,722 \\
+LP (52) & 0,869 & 0,804 & 0,827 \\
+TR (37) & 0,405 & 0,416 & 0,416 \\
+Volcánicos (125) & 0,672 $\pm$ 0,020 & 0,648 $\pm$ 0,032 & 0,675 $\pm$ 0,009 \\
+AV (6) & 0,467 & 0,767 & 0,567 \\
+IC (48) & 0,333 & 0,404 & 0,354 \\
+\midrule
+Recortes sin caja clasificados como volcánicos, por hora & 65,5 & 52,0 & 64,2 \\
+\end{longtable}
+}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/matrices_traza.png}
+\caption{Matrices de confusión en la traza continua, normalizadas por fila
+(suma de los cinco modelos de cada red). Arriba, con la ventana fija de
+60\,s; abajo, con el recorte.}
+\label{fig:matrices-traza}
+\end{figure}
+
+Con el recorte, la sensibilidad completa volcánica queda entre 0,646 y 0,704
+según la red, por debajo de lo que logra cada etapa por separado. En TR la
+mayor parte de la pérdida viene del recorte; en VT, de la clasificación. Para
+medir cuánto se pierde por recortar de forma automática, cada evento se
+clasificó también con el inicio y el fin que marca el catálogo
+(Cuadro~\ref{tab:res-referencia}). Con todos los eventos, el sistema pierde
+entre 0,056 y 0,098 de sensibilidad volcánica frente a ese recorte de
+referencia, casi todo en TR. Cuando el recorte automático calza con su evento,
+la clasificación de los volcánicos en conjunto rinde lo mismo que con el de
+referencia; en TR sigue perdiendo entre 0,108 y 0,133.
+
+\needspace{12\baselineskip}
+{\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{lrrrrl}
+\caption{Todos los eventos: sensibilidad con el recorte de referencia, con el
+sistema completo (recorte automático) y diferencia (automático menos
+referencia), con su intervalo del 95\,\% por \emph{bootstrap}. Promedio de los
+cinco modelos de cada red.}\label{tab:res-referencia}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Referencia} & \textbf{Automático} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0}}\\*
+VT & 36 & 0,567 & 0,578 & +0,011 & [$-$0,094; +0,111] \\
+LP & 52 & 0,888 & 0,896 & +0,008 & [$-$0,058; +0,065] \\
+TR & 37 & 0,784 & 0,432 & $-$0,351 & [$-$0,497; $-$0,211] \\
+Volcánicos & 125 & 0,765 & 0,667 & $-$0,098 & [$-$0,163; $-$0,035] \\
+AV & 6 & 0,533 & 0,533 & 0,000 & [$-$0,133; +0,133] \\
+IC & 48 & 0,479 & 0,321 & $-$0,158 & [$-$0,242; $-$0,079] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50}}\\*
+VT & 36 & 0,589 & 0,672 & +0,083 & [$-$0,033; +0,200] \\
+LP & 52 & 0,808 & 0,858 & +0,050 & [$-$0,035; +0,131] \\
+TR & 37 & 0,859 & 0,519 & $-$0,341 & [$-$0,481; $-$0,205] \\
+Volcánicos & 125 & 0,760 & 0,704 & $-$0,056 & [$-$0,128; +0,014] \\
+AV & 6 & 0,567 & 0,467 & $-$0,100 & [$-$0,467; +0,267] \\
+IC & 48 & 0,458 & 0,392 & $-$0,067 & [$-$0,158; +0,025] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16}}\\*
+VT & 36 & 0,567 & 0,567 & 0,000 & [$-$0,150; +0,144] \\
+LP & 52 & 0,819 & 0,838 & +0,019 & [$-$0,054; +0,088] \\
+TR & 37 & 0,805 & 0,454 & $-$0,351 & [$-$0,497; $-$0,205] \\
+Volcánicos & 125 & 0,742 & 0,646 & $-$0,096 & [$-$0,170; $-$0,024] \\
+AV & 6 & 0,433 & 0,400 & $-$0,033 & [$-$0,300; +0,167] \\
+IC & 48 & 0,550 & 0,446 & $-$0,104 & [$-$0,204; $-$0,008] \\
+\end{longtable}
+}
+
+El procesamiento completo de la traza toma entre 47,2 y 101,8\,s en el
+procesador de un computador personal, según la red: entre 340 y 740 veces más
+rápido que el tiempo real.
+
+\subsection{Comparación con el estado del arte}
+\label{subsec:comparacion}
+
+\textbf{Solicitado.} Comparar con los resultados publicados sobre el mismo
+volcán, y no con otros trabajos en curso.
+
+\textbf{Cómo quedó.} Espinosa-Curilem y coautores (2026) segmentan con una
+UNet ventanas de 81,92\,s armadas con la componente vertical de hasta ocho
+estaciones, y obtienen un F1 macro de 0,91 sobre cinco clases (TR 0,93).
+Espinosa-Curilem y coautores (2025) combinan un VGG16 con un detector de señales
+desconocidas y reportan un 84,3\,\% de acierto en las clases volcánicas. En
+este trabajo, el F1 macro de VT, LP y TR en test va de 0,834 a 0,843, con F1 de
+TR entre 0,79 y 0,82. Las cifras no se pueden comparar directamente: aquí se usa
+una sola estación, cada evento llega recortado por el detector con su error de
+inicio y fin, y los conjuntos de prueba difieren. Soto (2016), con una estación
+en el volcán Llaima, midió en operación continua 77,30\,\% de sensibilidad de
+clasificación y 66,04\,\% para el sistema completo; aquí la sensibilidad
+completa volcánica va de 0,646 a 0,704. En los dos casos el sistema completo
+queda claramente por debajo de lo que cada etapa logra por separado
+(Sección 4.5).
+
+% =====================================================================
+\section{Experimentos adicionales}
+\label{sec:experimentos}
 
 Cada experimento cambia una sola cosa respecto de la tesis y deja todo lo
 demás igual: los mismos datos, las mismas particiones, las mismas redes y las
@@ -270,18 +687,15 @@ ventanas de desarrollo, y test y la traza se miden una sola vez al final. La
 segunda: cada valor nuevo que no venga de una librería se declara, con su
 razón.
 
-\section{Desarrollo}
-\label{sec:desarrollo}
-
 \subsection{Experimento 1: recortes sin caja en la clase de rechazo}
 \label{subsec:exp-sin-caja}
 
 \textbf{Por qué.} En la tesis, el clasificador aprende a separar VT, LP y TR
 solo de AV e IC. En operación, en cambio, la mayor parte de lo que le llega son
 recortes sin caja: 87,8 por hora en la traza continua, de los que el
-clasificador llama volcánicos a entre 60,0 y 67,9 por hora, según la red. El experimento mide si
-la red aprende a rechazarlos cuando los ve al entrenar, y cuánta sensibilidad
-cuesta.
+clasificador llama volcánicos a entre 60,0 y 67,9 por hora, según la red. El
+experimento mide si la red aprende a rechazarlos cuando los ve al entrenar, y
+cuánta sensibilidad cuesta.
 
 Hay una medición previa, hecha con el protocolo anterior a la búsqueda de
 parámetros (EfficientNet-B0, fold 1, validación): con los sin caja en el
@@ -295,13 +709,12 @@ usa.
 \begin{enumerate}
 \item Los recortes sin caja de 5\,s o más de las ventanas de desarrollo entran
   al entrenamiento con la etiqueta de rechazo. Los de menos de 5\,s quedan
-  fuera, igual que en la tesis, y cuentan como rechazados por esa regla.
-\item Cada red usa la mejor combinación de su búsqueda (Sección 3.4.1), sin
-  repetirla: EfficientNet-B0 con AdamW, tasa 0,001, dropout 0,3, lote 16 y
-  pérdida focal; ResNet50 con SGD, tasa 0,01, dropout 0,3, lote 32 y entropía
-  con pesos; VGG16 con AdamW, tasa 0,00001, dropout 0,3, lote 16,
-  \emph{weight decay} 0,0001 y entropía con pesos. Los pesos por clase se
-  recalculan con los nuevos conteos, porque el rechazo crece varias veces.
+  fuera, igual que en la tesis.
+\item Cada red usa la mejor combinación de su búsqueda
+  (Cuadro~\ref{tab:res-busqueda}), sin repetirla. Los pesos por clase de la
+  entropía cruzada se recalculan con los nuevos conteos, porque el rechazo
+  crece varias veces: en el fold 1 pasa de 956 a 8.434 recortes de
+  entrenamiento.
 \item Mismo aumento de datos, parada temprana con paciencia 5, mismos cinco
   folds y el mejor modelo de cada fold evaluado en test. Solo con el recorte,
   sin la ventana fija.
@@ -337,8 +750,7 @@ Sin caja volcánicos por hora & 67,9 / \falta{} & 64,5 / \falta{} & 60,0 / \falt
 \end{longtable}
 }
 
-\pendiente{lectura de los resultados: cuánto bajan las falsas volcánicas, cuánto
-cuesta en sensibilidad por clase y si el orden entre las redes cambia.}
+\pendiente{lectura de los resultados.}
 
 \subsection{Experimento 2: tolerancia de 10\,s}
 \label{subsec:exp-tolerancia}
@@ -347,9 +759,9 @@ cuesta en sensibilidad por clase y si el orden entre las redes cambia.}
 había un aviso a 5\,s o menos de su inicio. Ese valor no viene de ninguna
 librería y el resultado dependía de él: con PhaseNet y umbral 0,10, la
 sensibilidad volcánica era 0,904 con 5\,s y 0,968 con 10\,s. La tesis cuenta
-por intersección, como pidió el profesor guía. El experimento muestra qué
-configuración se habría elegido contando con 10\,s y qué cambia en el sistema
-completo.
+por intersección: un evento se detecta si algún intervalo del detector comparte
+al menos un instante con él. El experimento muestra qué configuración se habría
+elegido contando con 10\,s y qué cambia en el sistema completo.
 
 Con 10\,s ya se había medido, barriendo solo los umbrales, que PhaseNet llega a
 0,95 con \texttt{P\_threshold} 0,30, que es su valor por defecto, y
@@ -359,9 +771,9 @@ con ese mismo criterio.
 \textbf{Qué se hace.}
 \begin{enumerate}
 \item Con el criterio de 10\,s se aplica la misma regla de elección de la tesis
-  (Sección 2.8.2): solo umbrales contra umbrales y ventanas, elección por la
-  rotación de tramos y, dentro de la opción elegida, la combinación con menos
-  falsas alarmas que llega a 0,95.
+  (Sección 2.8.2) sobre la misma grilla de umbrales y ventanas: solo umbrales
+  contra umbrales y ventanas, elección por la rotación de tramos y, dentro de
+  la opción elegida, la combinación con menos falsas alarmas que llega a 0,95.
 \item La configuración elegida se cuenta también por intersección, para
   compararla con la de la tesis con la misma regla.
 \item Se recorta con el mismo recorte por energía, se generan los
@@ -375,13 +787,14 @@ con ese mismo criterio.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
-\caption{Experimento 2 contra la tesis, en la traza continua.}\label{tab:exp2}\\
-\cabecera{\textbf{Medida} & \textbf{Tesis (intersección)} & \textbf{Elegida con 10\,s}}{3}
+\caption{Experimento 2 contra la tesis, en la traza continua. El recorte se
+mide con el procedimiento del sistema, en ventanas de 5 minutos.}\label{tab:exp2}\\
+\cabecera{\textbf{Medida} & \textbf{Tesis} & \textbf{Elegida con 10\,s}}{3}
 Configuración de PhaseNet & P 0,40, S 0,05, ventanas por defecto & \falta{} \\
 Sensibilidad volcánica contando con 10\,s & \falta{} & \falta{} \\
 Sensibilidad volcánica contando por intersección & 0,952 & \falta{} \\
 Falsas alarmas por hora, por intersección & 69,0 & \falta{} \\
-Recorte bien delimitado (IoU de 0,3 o más) & 108/125 & \falta{} \\
+Recorte bien delimitado (IoU de 0,3 o más) & 109/125 & \falta{} \\
 Sistema completo, volcánicos (tres redes) & 0,667; 0,704; 0,646 & \falta{} \\
 Sin caja volcánicos por hora (tres redes) & 67,9; 64,5; 60,0 & \falta{} \\
 \end{longtable}
@@ -410,9 +823,10 @@ TR. Lo medido en la tesis apunta a tres causas:
   baja de 49 a 37, porque entonces los eventos seguidos quedan dentro de un
   mismo recorte (Sección 3.2).
 \item \textbf{El aviso llega tarde cuando lo da la onda S.} En la configuración
-  de la tesis, 52 volcánicos tienen un recorte que parte de un aviso de la onda
-  S, y 35 de esos recortes empiezan después del inicio del evento. Con el
-  umbral 0,10 se había visto lo mismo: 21 de 28, casi todos TR.
+  de la tesis, 52 volcánicos de la traza tienen un recorte que parte de un
+  aviso de la onda S, y 35 de esos recortes empiezan después del inicio del
+  evento. En las ventanas de desarrollo pasa lo mismo con los eventos centrales:
+  1.045 de 1.355.
 \item \textbf{Algunos tremores casi no sobresalen del ruido.} Con el umbral
   0,10, 6 TR quedan cortos porque su energía en FRE llega solo a entre 0,8 y
   1,6 veces el nivel del ruido. Ninguna regla de energía con una sola estación
@@ -469,7 +883,7 @@ umbral de ruido. La mediana es una decisión nueva, para que un pico aislado de
 
 El riesgo es el contrario al que resuelve: un VT o un LP pequeño que ocurre en
 medio de un tremor grande podría no duplicar la energía y quedar absorbido,
-sin recorte propio. Por eso el diseño revisa que VT y LP no empeoren.
+sin recorte propio. Por eso el diseño revisa cuánto cambian VT y LP.
 
 \subsubsection*{Regla B: el recorte de un aviso de la S busca hacia atrás el inicio}
 
@@ -492,15 +906,13 @@ ese inicio con la misma condición que hoy decide el fin, aplicada hacia atrás:
 \end{enumerate}
 
 $L$ es el único valor nuevo de la propuesta. Se prueba con 10, 20, 30 y 60\,s
-en las ventanas de desarrollo, y se queda el que deje más volcánicos bien
-recortados. Los avisos de la P no cambian.
+en las ventanas de desarrollo. Los avisos de la P no cambian.
 
 La Figura~\ref{fig:esquema} muestra las dos reglas sobre un tremor de ejemplo.
 
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[x=0.09cm, y=0.55cm, font=\footnotesize]
-% envolvente de ejemplo
 \draw[azul, thick] plot[smooth, tension=0.4] coordinates {
   (0,1.0) (5,1.1) (8,0.9) (10,1.1) (13,1.6) (16,2.3) (20,3.0) (25,3.3) (30,3.6)
   (35,3.2) (40,3.7) (45,3.4) (50,3.1) (55,3.4) (60,3.3) (65,3.8) (70,3.4)
@@ -508,19 +920,15 @@ La Figura~\ref{fig:esquema} muestra las dos reglas sobre un tremor de ejemplo.
   (110,0.9) (120,1.0)};
 \draw[dashed, black!70] (0,2) -- (120,2) node[right, align=left] {umbral\\(2 veces\\el ruido)};
 \node[azul, anchor=west] at (2,4.3) {envolvente};
-% avisos
 \foreach \t/\n in {30/{aviso de S}, 55/{aviso}, 75/{aviso}} {
   \draw[naranjo, very thick] (\t,0.4) -- (\t,4.2);
   \node[naranjo, above] at (\t,4.2) {\n};
 }
-% ventanas de 5 s alrededor de un aviso (regla A)
 \draw[black!60, |-|] (50,0.6) -- (55,0.6);
 \draw[black!60, |-|] (55,0.6) -- (60,0.6);
 \node[black!60, below] at (55,0.55) {antes / después};
-% tramo de calma hacia atras (regla B)
 \draw[black!60, |-|] (9.7,0.6) -- (14.7,0.6);
 \node[black!60, below] at (12.2,0.55) {5\,s bajo el umbral};
-% filas de intervalos
 \node[anchor=east] at (-2,-1.2) {Evento del catálogo};
 \fill[black!25] (10,-1.45) rectangle (96,-0.95);
 \node[anchor=east] at (-2,-2.2) {Recorte actual};
@@ -529,7 +937,6 @@ La Figura~\ref{fig:esquema} muestra las dos reglas sobre un tremor de ejemplo.
 \fill[naranjo!80] (72.6,-2.45) rectangle (91,-1.95);
 \node[anchor=east] at (-2,-3.2) {Con las reglas A y B};
 \fill[azul!70] (12.2,-3.45) rectangle (91,-2.95);
-% eje
 \draw[->, black!60] (0,-4.0) -- (122,-4.0) node[right] {s};
 \foreach \x in {0,20,40,60,80,100,120} {
   \draw[black!60] (\x,-4.0) -- (\x,-4.15) node[below] {\x};
@@ -552,17 +959,16 @@ porque la energía no se duplica, y queda un solo recorte.}
   configuración de la tesis. El ruido se toma solo dentro de cada ventana, como
   en la tesis.
 \item \textbf{Variantes.} Recorte actual; solo regla A; solo regla B con $L$ de
-  10, 20, 30 y 60\,s; y las dos reglas juntas con el mejor $L$.
-\item \textbf{Medidas en desarrollo, por clase.} Eventos con IoU de 0,3 o más
-  y de 0,5 o más, en las cajas centrales y en todas; recortes por ventana; y
-  cuántos recortes de avisos de la S empiezan después del inicio del evento.
-\item \textbf{Elección.} La variante con más volcánicos bien recortados (IoU de
-  0,3 o más en las cajas centrales). Si dos quedan iguales, la de menos
-  recortes. Se informa junto a cada variante cuánto cambian VT y LP.
+  10, 20, 30 y 60\,s; y las dos reglas juntas con cada uno de esos límites.
+\item \textbf{Medidas en desarrollo, por clase.} Eventos centrales con IoU de
+  0,3 o más y de 0,5 o más; recortes por ventana; y cuántos recortes de avisos
+  de la S empiezan después del inicio del evento.
+\item \textbf{Elección.} La variante con más volcánicos centrales bien
+  recortados (IoU de 0,3 o más). Si dos quedan iguales, la de menos recortes.
 \item \textbf{Evaluación, una sola vez.} La variante elegida se mide en las
-  1.161 ventanas de test y en la traza continua, con las mismas medidas de las
-  Secciones 3.2 y 3.3. La detección no cambia, porque las reglas solo tocan el
-  recorte.
+  1.161 ventanas de test y en la traza continua, junto con el recorte actual,
+  que sirve de control porque debe repetir las cifras de la tesis. La detección
+  no cambia, porque las reglas solo tocan el recorte.
 \item \textbf{Sistema completo.} Con los recortes nuevos se generan los
   espectrogramas con los mismos parámetros y se clasifica con los 15 modelos de
   la tesis, sin reentrenar: en test, sobre los recortes que calzan con su
@@ -574,46 +980,71 @@ porque la energía no se duplica, y queda un solo recorte.}
 
 Todo, menos el reentrenamiento, corre en el procesador de un computador
 personal. La propuesta no alcanza a los tremores que casi no sobresalen del
-ruido, a los de más de 300\,s, que no están en las ventanas, ni a los avisos de
-la P que también llegan tarde, porque eso no se midió.
+ruido ni a los de más de 300\,s, que no están en las ventanas.
 
-\textbf{Resultados.}
+\subsubsection*{Resultados del diseño}
+
+El Cuadro~\ref{tab:exp3-desarrollo} muestra las diez variantes en las ventanas
+de desarrollo. Estas cifras sirven solo para elegir; no son una evaluación.
 
 {\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{3.8cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{1.8cm}}
-\caption{Diseño en las ventanas de desarrollo: volcánicos de las cajas
-centrales con IoU de 0,3 o más.}\label{tab:exp3-desarrollo}\\
-\cabecera{\textbf{Variante} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{Recortes por ventana}}{6}
-Recorte actual & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
-Regla A & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
-Regla B, $L$ = 10\,s & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
-Regla B, $L$ = 20\,s & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
-Regla B, $L$ = 30\,s & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
-Regla B, $L$ = 60\,s & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
-Reglas A y B & \falta{} & \falta{} & \falta{} & \falta{} & \falta{} \\
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.7cm}rrrrrr}
+\caption{Diseño en las 4.508 ventanas de desarrollo: eventos centrales con IoU
+de 0,3 o más, recortes por ventana y recortes de avisos de la S que empiezan
+después del inicio del evento.}\label{tab:exp3-desarrollo}\\
+\cabecera{\textbf{Variante} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{Recortes/ventana} & \textbf{S tarde}}{7}
+Eventos & 1.169 & 1.127 & 1.115 & 3.411 & & \\
+\midrule
+Recorte actual & 1.119 & 1.088 & 752 & 2.959 (0,867) & 6,57 & 1.045 / 1.355 \\
+Regla A & 1.099 & 1.056 & 851 & 3.006 (0,881) & 5,80 & 900 / 1.255 \\
+Regla B, $L$ = 10\,s & 1.116 & 1.092 & 760 & 2.968 (0,870) & 6,57 & 939 / 1.356 \\
+Regla B, $L$ = 20\,s & 1.117 & 1.091 & 768 & 2.976 (0,872) & 6,57 & 915 / 1.358 \\
+Regla B, $L$ = 30\,s & 1.117 & 1.090 & 767 & 2.974 (0,872) & 6,57 & 910 / 1.358 \\
+Regla B, $L$ = 60\,s & 1.117 & 1.091 & 767 & 2.975 (0,872) & 6,57 & 901 / 1.359 \\
+Reglas A y B, $L$ = 10\,s & 1.097 & 1.058 & 865 & 3.020 (0,885) & 5,80 & 775 / 1.259 \\
+\textbf{Reglas A y B, $L$ = 20\,s} & \textbf{1.098} & \textbf{1.059} & \textbf{873} & \textbf{3.030 (0,888)} & \textbf{5,80} & \textbf{745 / 1.260} \\
+Reglas A y B, $L$ = 30\,s & 1.098 & 1.058 & 872 & 3.028 (0,888) & 5,80 & 739 / 1.260 \\
+Reglas A y B, $L$ = 60\,s & 1.098 & 1.059 & 872 & 3.029 (0,888) & 5,80 & 726 / 1.261 \\
 \end{longtable}
 }
 
-\needspace{10\baselineskip}
+La regla de elección se queda con las dos reglas juntas y $L$ = 20\,s: 3.030
+volcánicos bien recortados contra 2.959 del recorte actual. Los TR pasan de 752
+a 873 (de 0,674 a 0,783), a cambio de 21 VT y 29 LP menos. Casi toda la
+ganancia viene de la regla A; la regla B sola suma como máximo 16 TR, y desde
+20\,s en adelante el límite casi no cambia el resultado. La regla A también baja
+los recortes por ventana de 6,57 a 5,80, porque une los avisos de un mismo
+tremor, y los recortes sin caja por ventana, de 4,99 a 4,23. La pérdida en VT y
+LP es el riesgo que se anticipó: eventos que quedan dentro de un recorte más
+largo.
+
+\subsubsection*{Resultados de la evaluación}
+
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{4.0cm}}
-\caption{Variante elegida contra el recorte de la tesis, medida una sola
-vez.}\label{tab:exp3-evaluacion}\\
-\cabecera{\textbf{Medida} & \textbf{Tesis} & \textbf{Variante elegida}}{3}
-Test: TR con IoU de 0,3 o más & 183/281 & \falta{} \\
-Test: volcánicos con IoU de 0,3 o más & 757/869 & \falta{} \\
+\caption{Reglas A y B con $L$ = 20\,s contra el recorte de la tesis, medidas
+una sola vez.}\label{tab:exp3-evaluacion}\\
+\cabecera{\textbf{Medida} & \textbf{Tesis} & \textbf{Reglas A y B}}{3}
+Test: TR centrales con IoU de 0,3 o más & 183/281 & \falta{} \\
+Test: volcánicos centrales con IoU de 0,3 o más & 757/869 & \falta{} \\
+Test: F1 macro de VT, LP y TR (tres redes) & 0,840; 0,834; 0,843 & \falta{} \\
 Traza: TR con IoU de 0,3 o más & 24/37 & \falta{} \\
-Traza: volcánicos con IoU de 0,3 o más & 108/125 & \falta{} \\
+Traza: volcánicos con IoU de 0,3 o más & 109/125 & \falta{} \\
 Traza: sistema completo, volcánicos (tres redes) & 0,667; 0,704; 0,646 & \falta{} \\
 Traza: sistema completo, TR (tres redes) & 0,432; 0,519; 0,454 & \falta{} \\
 Traza: sin caja volcánicos por hora (tres redes) & 67,9; 64,5; 60,0 & \falta{} \\
 \end{longtable}
 }
 
+En la traza, el sistema procesa la señal en ventanas de 5 minutos, y con ese
+procedimiento el recorte de la tesis deja 109 volcánicos bien recortados; 108
+es la cifra con la traza completa de una vez.
+
 \pendiente{lectura de los resultados.}
 
+% =====================================================================
 \section{Conclusiones y preguntas}
 \label{sec:preguntas}
 
@@ -623,11 +1054,8 @@ Quedan planteadas para el profesor guía estas preguntas:
 
 \begin{enumerate}
 \item Si aprueba el recorte propuesto para los tremores y, según lo que
-  muestren los resultados, si entra a la tesis o queda como trabajo futuro.
-\item Si los límites del aumento de datos le parecen adecuados: corrimiento
-  del máximo de $\pm5$\,dB, ancho del rango entre 50 y 70\,dB y deformación
-  elástica solo en el eje del tiempo, con los valores por defecto de
-  torchvision.
+  muestren los resultados, si entra a la tesis o queda como trabajo futuro. Si
+  entra, si las redes se reentrenan con los recortes nuevos.
 \item Si el experimento 1 reduce las falsas volcánicas con poca pérdida de
   sensibilidad, si se incorpora a la tesis o se informa como alternativa.
 \end{enumerate}
