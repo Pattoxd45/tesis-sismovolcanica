@@ -622,8 +622,9 @@ RF-16 & Aplicar y documentar un tratamiento explícito del desbalance entre clas
 Conteos del conjunto &
 Reporte de métricas macro y por clase antes y después del tratamiento \\
 \addlinespace
-RF-17 & Ajustar por transferencia de aprendizaje una CNN preentrenada, bajo un
-protocolo de entrenamiento y evaluación reproducible & OE3 &
+RF-17 & Ajustar por transferencia de aprendizaje y comparar tres CNN
+preentrenadas, VGG16, ResNet50 y EfficientNet-B0, bajo un protocolo de
+entrenamiento y evaluación reproducible & OE3 &
 La re-ejecución con la misma semilla reproduce las métricas dentro de la
 tolerancia declarada \\
 \bottomrule
@@ -1015,8 +1016,9 @@ HU-08 & Como analista del observatorio, quiero que las avalanchas y los sismos d
 hielo no se reporten como eventos volcánicos, para no revisar manualmente falsas
 identificaciones & EP-4 & B-16, B-17, B-27 \\
 \addlinespace
-HU-09 & Como responsable del estudio, quiero ajustar una CNN preentrenada bajo
-un protocolo reproducible, para que el resultado sea replicable & EP-4 & B-19,
+HU-09 & Como responsable del estudio, quiero ajustar y comparar tres CNN
+preentrenadas bajo un protocolo reproducible, para que el resultado sea
+replicable & EP-4 & B-19,
 B-20, B-22, B-23 \\
 \addlinespace
 HU-10 & Como analista del observatorio, quiero saber cuánto se degrada el
@@ -1383,14 +1385,16 @@ Sección~\ref{subsec:protocolo-deteccion} \\
 \addlinespace
 El entrenamiento usa ventanas etiquetadas de 300\,s con las tres componentes
 de FRE, en vez de las ventanas de 81,92\,s del conjunto publicado &
-Necesidad de usar la misma estación y las mismas componentes que la
-detección &
+Decisión del profesor guía; permite usar la misma estación y las mismas
+componentes que la detección &
 Sección~\ref{subsec:ventanas} \\
 \addlinespace
 Se comparan VGG16, ResNet50 y EfficientNet-B0, con búsqueda de la
-configuración, aumento de datos, parada temprana y cinco folds &
+configuración, aumento de datos, parada temprana y cinco folds; el OE3 nombra
+las tres redes &
 Pedido del profesor guía &
-Secciones~\ref{sec:clasificador-transferencia} y~\ref{sec:res-clasificador} \\
+Secciones~\ref{sec:objetivos}, \ref{sec:clasificador-transferencia}
+y~\ref{sec:res-clasificador} \\
 \addlinespace
 Los recortes que no corresponden a ningún evento quedan fuera del
 entrenamiento y de las métricas, y se informa a qué clase los asigna el
