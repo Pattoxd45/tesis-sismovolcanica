@@ -25,8 +25,8 @@ import pandas as pd
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
-sys.path.insert(0, os.path.join(AQUI, "..", "fre3c"))
 import variantes_lib as vl
+sys.path.insert(0, os.path.join(AQUI, "..", "fre3c"))
 import grilla_fre3c as gr
 import interseccion_fre3c as ix
 

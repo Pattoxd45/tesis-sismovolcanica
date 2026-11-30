@@ -16,7 +16,7 @@ import pandas as pd
 from scipy.signal import butter, sosfiltfilt
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, AQUI)
+sys.path.insert(0, os.path.join(AQUI, "..", "sistema"))
 sys.path.insert(0, os.path.join(AQUI, "..", "clasificacion"))
 import recorte_ventanas_jose as rv
 import sistema_traza as st
