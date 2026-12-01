@@ -393,34 +393,13 @@ en STA/LTA y 5 en EQTransformer.
 
 El corte en el aviso siguiente se agregó porque, sin él, muchos recortes
 salían demasiado largos: con eventos seguidos, el recorte se tragaba al
-siguiente (Figura~\ref{fig:res-fallas}, arriba). El corte sube LP de 37 a 49,
+siguiente. El corte sube LP de 37 a 49,
 pero baja TR de 27 a 24, probablemente porque PhaseNet da varios avisos dentro
 de un mismo tremor. Eso ocurre en casi todos los TR de la traza: 32 de los 37
 quedan tocados por dos o más recortes, con una mediana de cuatro, como el de la
-Figura~\ref{fig:recorte-pasos}, abajo. Además, con umbral 0,10 se vio que 6 TR quedan cortos
-porque en FRE casi no sobresalen del ruido: su energía llega solo a entre 0,8 y
-1,6 veces el nivel del ruido (Figura~\ref{fig:res-fallas}, abajo). La
-Figura~\ref{fig:res-ejemplos} muestra un caso típico de cada clase.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.78\textwidth]{figuras/fig5_recortes.png}
-\caption{Recorte por energía, sin el corte en el aviso siguiente, y ventana
-fija en un caso típico de cada clase volcánica, con los avisos de PhaseNet en
-umbral 0,10. En el panel de TR, desde los 89\,s aparece una señal mucho mayor
-que sale de la escala.}
-\label{fig:res-ejemplos}
-\end{figure}
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.80\textwidth]{figuras/fig6_fallas.png}
-\caption{Dos fallas del recorte por energía, con los avisos de PhaseNet en
-umbral 0,10: un LP con recorte demasiado largo y un TR con recorte demasiado
-corto. La energía está medida en veces el ruido previo; el recorte termina
-cuando baja de la línea punteada durante 5\,s.}
-\label{fig:res-fallas}
-\end{figure}
+Figura~\ref{fig:recorte-pasos}, abajo. Además, con umbral 0,10 se vio que 6 TR
+quedan cortos porque en FRE casi no sobresalen del ruido: su energía llega solo
+a entre 0,8 y 1,6 veces el nivel del ruido.
 
 \subsection{Calidad con varios umbrales de IoU}
 
