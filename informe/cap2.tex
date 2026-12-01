@@ -125,6 +125,30 @@ entrenadas, PhaseNet \parencite{zhu2019phasenet} y EQTransformer
 dos redes se reentrenó. La comparación y la elección se presentan en el
 Capítulo~\ref{cap:resultados}; el sistema usa PhaseNet.
 
+STA/LTA se aplica a la componente vertical, filtrada entre 1 y 20\,Hz, con la
+función \texttt{classic\_sta\_lta} de ObsPy \parencite{beyreuther2010obspy}.
+Si $x_i$ es el valor de la señal en la muestra $i$, en cada muestra $n$ se
+calculan el promedio de la energía en una ventana corta (STA) y en una larga
+(LTA), ambas terminadas en $n$, y la razón entre las dos:
+\begin{equation}
+\begin{gathered}
+\mathrm{STA}(n) = \frac{1}{n_{\mathrm{sta}}} \sum_{i=n-n_{\mathrm{sta}}+1}^{n} x_i^{2},
+\qquad
+\mathrm{LTA}(n) = \frac{1}{n_{\mathrm{lta}}} \sum_{i=n-n_{\mathrm{lta}}+1}^{n} x_i^{2},
+\\[4pt]
+R(n) = \frac{\mathrm{STA}(n)}{\mathrm{LTA}(n)} .
+\end{gathered}
+\label{eq:stalta}
+\end{equation}
+Aquí $n_{\mathrm{sta}}$ y $n_{\mathrm{lta}}$ son los parámetros \texttt{nsta}
+y \texttt{nlta} de ObsPy, el largo de cada ventana en muestras: 200 y 6.000, es
+decir, 2 y 60\,s. Elevar al cuadrado deja todos los valores positivos, para que
+las oscilaciones no se cancelen al promediar. Con ruido parejo, las dos
+ventanas ven lo mismo y $R(n)$ queda cerca de 1; cuando llega un evento, la
+ventana corta lo nota primero y la razón sube. El aviso empieza cuando $R(n)$
+llega a \texttt{thres1}, 4,0, y dura mientras se mantenga sobre
+\texttt{thres2}, 1,05.
+
 PhaseNet recibe Z, N y E y entrega, para cada instante, la probabilidad de que
 en ese momento llegue una onda P (la primera onda de un sismo) y la de que
 llegue una onda S (la segunda, más lenta). No entrega el fin del evento. Solo
@@ -138,35 +162,83 @@ por su cuenta. La configuración usada es P\_threshold 0,40 y S\_threshold
 0,05.
 
 Cada vez que la probabilidad de P o de S supera su umbral se registra un
-\emph{aviso} en el punto más alto de esa subida. Los avisos a 5\,s o menos
-uno de otro se juntan en uno, porque suelen ser las ondas P y S de un mismo
-evento.
+\emph{aviso} en el punto más alto de esa subida. Si $p(t)$ es la probabilidad
+que entrega PhaseNet para una de las ondas en el instante $t$ y $u$ es su
+umbral, la subida es el intervalo $[a, b]$ que empieza en el primer instante
+en que $p(t)$ llega a $u$ y termina en el último instante antes de que $p(t)$
+baje de $u/2$, que es la regla de SeisBench. El aviso queda en
+\begin{equation}
+t^{*} = \operatorname*{arg\,max}_{a \leq t \leq b} \; p(t),
+\label{eq:aviso}
+\end{equation}
+es decir, en el instante del intervalo en que la probabilidad alcanza su valor
+más alto. Los avisos a 5\,s o menos uno de otro se juntan en uno, porque suelen
+ser las ondas P y S de un mismo evento: se parte del aviso más temprano, se
+juntan con él los que caen en los 5\,s siguientes y se conserva solo ese
+primero; el grupo siguiente empieza en el primer aviso que quedó fuera.
 
 La traza continua se entrega a PhaseNet en ventanas de 300\,s que avanzan de a
-55\,s. Como el evento más largo del catálogo dura 240,8\,s, todo evento
-queda completo dentro de al menos una ventana.
+55\,s, y la última ventana de cada tramo se alinea con el fin del tramo. Para
+cualquier evento hay una ventana que empieza menos de 55\,s antes que él, y
+dentro de ella le quedan más de $300 - 55 = 245$\,s. Como el evento más largo
+del catálogo dura 240,8\,s, todo evento queda completo dentro de al menos una
+ventana.
 
 \section{Recorte por energía}
 \label{sec:recorte}
 
 PhaseNet dice dónde empieza un evento, pero no dónde termina. Para delimitarlo
-se usa un recorte por energía, un método propio pedido por el profesor guía,
-que sigue estos pasos:
+se usa un recorte por energía, un método propio pedido por el profesor guía.
+En lo que sigue, $t_0$ es el instante de un aviso, $Z(t)$, $N(t)$ y $E(t)$ son
+las tres componentes filtradas en 1--15\,Hz y los tiempos van en segundos. El
+método sigue estos pasos:
 
 \begin{enumerate}
 \item Se calcula la \emph{envolvente} de la señal: en cada instante, la raíz
-  de la energía promedio de Z, N y E durante el segundo que lo rodea.
-\item Se mide el nivel del ruido antes del evento: el percentil 20 de la
-  envolvente entre 120\,s y 5\,s antes del aviso. El percentil 20 se elige
-  porque no lo altera la cola de un evento anterior. En las ventanas
-  etiquetadas, ese periodo se toma solo dentro de la ventana.
-\item El recorte empieza 2,5\,s antes del aviso, margen que cubre el error de
-  inicio medido en la detección (entre 1,7 y 2,4\,s).
+  de la energía promedio de Z, N y E durante el segundo que lo rodea,
+  \begin{equation}
+  e(t) = \sqrt{\frac{1}{|V_t|} \sum_{s \in V_t}
+  \bigl[\, Z(s)^{2} + N(s)^{2} + E(s)^{2} \,\bigr]} ,
+  \label{eq:envolvente}
+  \end{equation}
+  donde $V_t$ son las muestras entre $t - 0{,}5$ y $t + 0{,}5$\,s (101
+  muestras a 100\,Hz) y $|V_t|$ es cuántas son. Este promedio sobre un
+  intervalo que se desplaza con $t$ se llama \emph{media móvil}. Sumar las
+  tres componentes hace que el método vea la energía del evento aunque llegue
+  más fuerte en las horizontales, y la raíz devuelve el resultado a las
+  unidades de la señal.
+\item Se mide el nivel del ruido antes del evento, $r$, y se fija el umbral
+  $u$ en el doble de ese nivel:
+  \begin{equation}
+  r = P_{20}\bigl\{\, e(t) \;:\; t_0 - 120 \leq t < t_0 - 5 \,\bigr\},
+  \qquad u = 2\,r ,
+  \label{eq:ruido}
+  \end{equation}
+  donde $P_{20}$ es el percentil 20, el valor bajo el cual queda el 20\,\% de
+  los valores de la envolvente en ese periodo. Se usa el percentil 20 y no el
+  promedio porque lo altera poco la cola de un evento anterior: mientras esa
+  cola ocupe menos del 80\,\% del periodo, el percentil 20 sigue siendo un
+  valor de ruido. Se usan solo muestras válidas, sin huecos del registro, y en
+  las ventanas etiquetadas solo las que están dentro de la ventana. Si en ese
+  periodo hay menos de 1\,s de señal válida, el aviso no se recorta.
+\item El recorte empieza 2,5\,s antes del aviso, en $a = t_0 - 2{,}5$, margen
+  que cubre el error de inicio medido en la detección (entre 1,7 y 2,4\,s).
+  Si ese instante cae antes del comienzo de la ventana o del tramo, el recorte
+  empieza en ese comienzo.
 \item El recorte termina donde empieza el primer tramo de 5\,s en que la
-  envolvente se mantiene bajo el doble del nivel del ruido, buscando entre 2 y
-  300\,s después del aviso.
-\item Si antes de ese fin llega otro aviso, el recorte se corta 2,5\,s antes
-  de ese aviso, para no mezclar dos eventos.
+  envolvente se mantiene bajo el umbral, buscando desde 2\,s después del
+  aviso:
+  \begin{equation}
+  b = \min \bigl\{\, t \geq t_0 + 2 \;:\; e(s) < u
+  \ \text{para todo } s \text{ entre } t \text{ y } t + 5 \,\bigr\} .
+  \label{eq:fin}
+  \end{equation}
+  La búsqueda no pasa de 300\,s después del aviso, del fin de la ventana o del
+  tramo, ni del primer hueco del registro; si no aparece un tramo así, el
+  recorte termina en ese límite.
+\item Si antes de ese fin llega otro aviso, en $t_1$, el recorte se corta
+  2,5\,s antes de él, para no mezclar dos eventos: el fin pasa a ser el menor
+  de $b$ y $t_1 - 2{,}5$.
 \end{enumerate}
 
 El recorte no usa ninguna información del catálogo: solo la señal y los
@@ -178,9 +250,24 @@ avisos de PhaseNet.
 Para entrenar y evaluar, cada recorte recibe una etiqueta según cuánto se
 parece a una caja del catálogo. La medida es el IoU (\emph{intersection over
 union}): el tiempo que el recorte y la caja tienen en común, dividido por el
-tiempo total que cubren entre los dos. Vale 1 si coinciden exactamente y 0 si
-no se tocan. Recortes y cajas se emparejan de a uno, empezando por los pares
-de mayor IoU. Con ese emparejamiento:
+tiempo total que cubren entre los dos. Si el recorte va de $a_R$ a $b_R$ y la
+caja de $a_C$ a $b_C$, el tiempo en común $I$ y el IoU son
+\begin{equation}
+\begin{gathered}
+I = \max\bigl(0,\ \min(b_R, b_C) - \max(a_R, a_C)\bigr),
+\\[4pt]
+\mathrm{IoU} = \frac{I}{(b_R - a_R) + (b_C - a_C) - I} .
+\end{gathered}
+\label{eq:iou}
+\end{equation}
+El tiempo en común va desde el mayor de los dos inicios hasta el menor de los
+dos fines, y es cero si no se tocan. El denominador es el tiempo total que
+cubren los dos: la suma de sus duraciones, descontando una vez el tiempo en
+común, que si no se contaría dos veces. Por ejemplo, un recorte de 10 a 40\,s y
+una caja de 20 a 50\,s comparten 20\,s y cubren entre los dos
+$30 + 30 - 20 = 40$\,s, así que su IoU es $20/40 = 0{,}5$. El IoU vale 1 si
+coinciden exactamente y 0 si no se tocan. Recortes y cajas se emparejan de a
+uno, empezando por los pares de mayor IoU. Con ese emparejamiento:
 
 \begin{itemize}
 \item si el IoU es 0,3 o más, el recorte toma la clase de la caja; AV e IC
@@ -244,21 +331,75 @@ de Hann y 512 puntos de frecuencia, y se conservan las frecuencias de 0 a
 15\,Hz. Resultan 77 filas de frecuencia y 465 columnas de tiempo por ventana,
 una columna cada 0,64\,s.
 
-Los colores siguen la escala \emph{jet}, que va del azul oscuro al rojo. El
-rojo corresponde a la energía máxima de cada componente en la ventana y el
-azul más oscuro a 60\,dB bajo ese máximo; lo que queda más abajo se ve del
-mismo azul. Z, N y E se apilan una sobre otra, de modo que cada imagen tiene
-231 filas.
+Cada columna resume un tramo corto de la señal. Si $x(n)$ es la señal
+filtrada, el tramo $m$ empieza en la muestra $mH$ y su energía en la frecuencia
+$f_k$ es
+\begin{equation}
+P(f_k, m) = \frac{c_k}{f_s\, W}
+\left| \sum_{n=0}^{N-1} w(n) \bigl[\, x(mH + n) - \bar{x}_m \,\bigr]
+\, e^{-i 2\pi k n / N_f} \right|^{2} ,
+\label{eq:psd}
+\end{equation}
+donde $N = 256$ es el largo del tramo, $H = 64$ cuánto avanza un tramo respecto
+del anterior, $N_f = 512$ el número de puntos de frecuencia, $f_s = 100$\,Hz la
+frecuencia de muestreo, $\bar{x}_m$ el promedio del tramo, que se resta para
+quitarle su nivel constante, y $W = \sum_{n=0}^{N-1} w(n)^{2}$. La función
+$w(n) = 0{,}5 - 0{,}5\cos(2\pi n/N)$ es
+la \emph{ventana de Hann}: vale cero en los extremos del tramo y uno al centro,
+para que el corte brusco del tramo no aparezca como frecuencias que la señal
+no tiene. La suma interior es la \emph{transformada de Fourier} del tramo, que
+mide cuánto se parece el tramo a una oscilación de frecuencia
+$f_k = k\, f_s / N_f$. El factor $c_k$ vale 1 para $k = 0$ y 2 para las demás
+frecuencias, porque se guarda solo la mitad positiva del espectro, y la
+división por $f_s W$ deja el resultado como energía por hercio, lo que se
+llama \emph{densidad espectral de potencia}. Es el cálculo que hace la función
+\texttt{spectrogram} de SciPy \parencite{virtanen2020scipy} con estos
+parámetros.
 
-La imagen de un recorte son las columnas de la ventana que caen dentro de él.
-Como los eventos duran distinto, las imágenes tienen anchos distintos, y las
-redes necesitan una entrada de 224\,$\times$\,224 píxeles, el tamaño con que
-fueron preentrenadas. Cada imagen se redimensiona a ese tamaño con
-interpolación bilineal: se estira si tiene menos de 224 columnas y se comprime
-si tiene más, sin cortar nada. No se usa el recorte central que traen las
-redes por defecto, porque cortaría el inicio y el fin del evento. La
-Figura~\ref{fig:estiramiento} muestra el proceso con un recorte corto y uno
-largo.
+De ahí salen los tamaños de la imagen. Dos frecuencias seguidas están
+separadas por $100/512 \approx 0{,}195$\,Hz, y entre 0 y 15\,Hz caben las de
+$k = 0$ a $k = 76$: 77 filas, la última en 14,84\,Hz. Una ventana de 300\,s
+tiene $L = 30.000$ muestras, y el número de columnas es
+\begin{equation}
+M = \left\lfloor \frac{L - N}{H} \right\rfloor + 1
+  = \left\lfloor \frac{30.000 - 256}{64} \right\rfloor + 1 = 465 ,
+\label{eq:columnas}
+\end{equation}
+donde $\lfloor\cdot\rfloor$ indica que se descartan los decimales. La columna
+$m$ representa el instante central de su tramo,
+$t_m = (N/2 + mH)/f_s = 1{,}28 + 0{,}64\,m$ segundos desde el inicio de la
+ventana.
+
+Los colores siguen la escala \emph{jet}, que va del azul oscuro al rojo. La
+energía se pasa a decibelios, $D = 10 \log_{10} P$, de modo que cada 10\,dB
+más equivalen a diez veces más energía. Si $D_{\max}$ es el valor más alto de
+una componente en la ventana, entre 0 y 15\,Hz, cada valor se lleva a la
+escala de colores con
+\begin{equation}
+v = \min\!\left(1,\ \max\!\left(0,\ \frac{D - (D_{\max} - 60)}{60}\right)\right) ,
+\label{eq:color}
+\end{equation}
+que vale 1, el rojo, en el máximo, y 0, el azul más oscuro, a 60\,dB bajo él;
+lo que queda más abajo se ve del mismo azul. Z, N y E se apilan una sobre otra,
+de modo que cada imagen tiene $3 \times 77 = 231$ filas.
+
+La imagen de un recorte son las columnas de la ventana cuyo instante central
+$t_m$ cae dentro de él. Como los eventos duran distinto, las imágenes tienen
+anchos distintos, y las redes necesitan una entrada de 224\,$\times$\,224
+píxeles, el tamaño con que fueron preentrenadas. Cada imagen se redimensiona a
+ese tamaño con \emph{interpolación bilineal}, que calcula cada píxel nuevo
+como un promedio ponderado de los cuatro píxeles originales más cercanos: se
+estira si tiene menos de 224 columnas y se comprime si tiene más, sin cortar
+nada. Si el recorte dura $d$ segundos y tiene $M_R$ columnas, el factor de
+cambio en el eje del tiempo es
+\begin{equation}
+\lambda = \frac{224}{M_R}, \qquad M_R \approx \frac{d}{0{,}64} ,
+\label{eq:factor}
+\end{equation}
+y en el eje de la frecuencia es siempre $224/231 \approx 0{,}97$. No se usa el
+recorte central que traen las redes por defecto, porque cortaría el inicio y
+el fin del evento. La Figura~\ref{fig:estiramiento} muestra el proceso con un
+recorte corto y uno largo.
 
 \begin{figure}[!ht]
 \centering
@@ -271,9 +412,9 @@ el recorte entre las líneas blancas, el recorte a su tamaño y la imagen de
 \label{fig:estiramiento}
 \end{figure}
 
-Los recortes de menos de 5\,s se dejan fuera: al estirarlos, unas pocas
-columnas se repiten decenas de veces y la imagen queda reducida a franjas
-horizontales.
+Los recortes de menos de 5\,s se dejan fuera. Un recorte de 5\,s tiene unas 8
+columnas, y al estirarlo cada una ocupa unos $224/8 = 28$ píxeles de ancho; con
+menos columnas, la imagen queda reducida a franjas horizontales.
 
 Como alternativa, el profesor guía pidió probar una duración fija: desde el
 inicio de cada recorte se toman 60\,s de la ventana, sin importar cuánto dure
@@ -302,6 +443,20 @@ una red liviana. En las tres se reemplaza la última capa por una nueva con
 cuatro salidas, una por clase: VT, LP, TR y rechazo. Se ajusta la red completa,
 no solo la capa nueva. Las imágenes se normalizan con la media y la desviación
 de ImageNet, igual que al preentrenar.
+
+Las cuatro salidas son números sin escala fija, $z_1, \dots, z_4$. Para
+convertirlos en probabilidades se usa la función \emph{softmax},
+\begin{equation}
+p_c = \frac{e^{z_c}}{\sum_{j=1}^{4} e^{z_j}} ,
+\label{eq:softmax}
+\end{equation}
+que deja cada $p_c$ entre 0 y 1 y hace que las cuatro sumen 1; la salida más
+alta queda con la probabilidad más alta. La clase elegida es la de mayor
+probabilidad. Con la pérdida focal, descrita más abajo, cada
+salida se convierte por separado con la función \emph{sigmoide},
+$p_c = 1/(1 + e^{-z_c})$, porque esa pérdida trata cada clase como una
+pregunta de sí o no; en ese caso las cuatro probabilidades no tienen por qué
+sumar 1, y también se elige la clase de mayor probabilidad.
 
 \subsection{Entrenamiento}
 
@@ -332,6 +487,46 @@ son los siguientes; todos son parámetros de PyTorch o torchvision
   difíciles, con sus valores por defecto en torchvision.
 \end{itemize}
 
+Las dos funciones de pérdida se escriben así. En un lote de $B$ imágenes, la
+imagen $i$ tiene clase real $y_i$, y $p_{i,c}$ es la probabilidad que la red le
+da a la clase $c$. La entropía cruzada con pesos por clase es
+\begin{equation}
+L_{\mathrm{EC}} = -\,\frac{\sum_{i=1}^{B} w_{y_i} \ln p_{i,y_i}}{\sum_{i=1}^{B} w_{y_i}} ,
+\qquad
+w_c = \frac{N}{4\, n_c} ,
+\label{eq:entropia}
+\end{equation}
+donde $\ln$ es el logaritmo natural, $n_c$ el número de imágenes de
+entrenamiento de la clase $c$ y $N$ el total. Si la red da probabilidad 1 a la
+clase correcta, $\ln 1 = 0$ y esa imagen no suma error; mientras más baja esa
+probabilidad, mayor el error. El peso $w_c$ vale 1 cuando la clase tiene
+justo el promedio de imágenes por clase, $N/4$, y es mayor que 1 cuando tiene
+menos: una clase con la mitad de ese promedio recibe peso 2, y cada error en
+ella cuenta el doble.
+
+La pérdida focal de torchvision, \texttt{sigmoid\_focal\_loss}, trata cada una
+de las cuatro clases como una pregunta de sí o no, con $p_{i,c}$ dada por la
+sigmoide:
+\begin{equation}
+\begin{gathered}
+L_{\mathrm{F}} = -\,\frac{1}{4B} \sum_{i=1}^{B} \sum_{c=1}^{4}
+\alpha_{i,c} \,\bigl(1 - q_{i,c}\bigr)^{\gamma} \ln q_{i,c} ,
+\\[4pt]
+q_{i,c} =
+\begin{cases}
+p_{i,c} & \text{si } c = y_i, \\
+1 - p_{i,c} & \text{si } c \neq y_i,
+\end{cases}
+\end{gathered}
+\label{eq:focal}
+\end{equation}
+donde $q_{i,c}$ es la probabilidad que la red le da a la respuesta correcta de
+cada pregunta. Con los valores por defecto, $\gamma = 2$, y $\alpha_{i,c}$ vale
+0,25 cuando $c = y_i$ y 0,75 en las otras tres clases. El factor
+$(1 - q)^{\gamma}$ es el que da más peso a los ejemplos difíciles: si la red
+ya acierta con $q = 0{,}9$, el factor vale $0{,}1^{2} = 0{,}01$; si se
+equivoca con $q = 0{,}1$, vale $0{,}9^{2} = 0{,}81$, 81 veces más.
+
 Las imágenes ``sin caja'' no se usan en el entrenamiento: la clase de rechazo
 se forma solo con AV e IC.
 
@@ -353,7 +548,20 @@ usan siempre las imágenes sin modificar. Se usan dos variaciones:
 \item Rango de colores. En vez de cambiar los colores de la imagen
   ya hecha, se cambia el rango en dB con que se colorea el espectrograma: el
   máximo se corre al azar entre $-5$ y $+5$\,dB y el ancho del rango se elige
-  al azar entre 50 y 70\,dB, igual para las tres componentes. Así el mismo
+  al azar entre 50 y 70\,dB, igual para las tres componentes. En la
+  Ecuación~\eqref{eq:color}, el rango de cada componente pasa de
+  $[D_{\max} - 60,\ D_{\max}]$ a
+  \begin{equation}
+  \begin{gathered}
+  \bigl[\, D_{\max} + \delta - A,\ \ D_{\max} + \delta \,\bigr] ,
+  \\[4pt]
+  \delta \sim \mathcal{U}(-5,\, 5), \qquad A \sim \mathcal{U}(50,\, 70) ,
+  \end{gathered}
+  \label{eq:jitter}
+  \end{equation}
+  donde $\mathcal{U}(p, q)$ indica un valor sorteado entre $p$ y $q$, con la
+  misma probabilidad para cualquier valor de ese rango. Los valores $\delta$ y
+  $A$ se sortean de nuevo cada vez que la imagen se usa. Así el mismo
   evento aparece con sus componentes más o menos marcadas, como un evento con
   más o menos ruido. La Figura~\ref{fig:rangos} muestra el efecto con límites
   más amplios que los usados.
@@ -436,7 +644,18 @@ valida con un fold distinto y se entrena con los otros cuatro. El mejor modelo
 de cada una de esas cinco corridas se evalúa sobre las ventanas de test, que
 no participaron en ninguna decisión. Así se obtienen cinco valores de cada
 métrica, de los que se informan el promedio, el mínimo, el máximo y la
-desviación estándar. Todo se repite con la ventana fija de 60\,s.
+desviación estándar. Con los valores $x_1, \dots, x_5$ de los cinco modelos,
+el promedio y la desviación estándar son
+\begin{equation}
+\bar{x} = \frac{1}{5} \sum_{j=1}^{5} x_j ,
+\qquad
+s = \sqrt{\frac{1}{5 - 1} \sum_{j=1}^{5} \bigl(x_j - \bar{x}\bigr)^{2}} .
+\label{eq:desviacion}
+\end{equation}
+La desviación mide cuánto cambia el resultado según el fold con que se validó.
+Se divide por $5 - 1$ y no por 5 porque el promedio se calculó con los mismos
+cinco valores, lo que los acerca a él; es la desviación estándar muestral
+habitual. Todo se repite con la ventana fija de 60\,s.
 
 El entrenamiento se hizo en un servidor con una GPU NVIDIA RTX 5090 de la
 universidad, con PyTorch 2.14 y CUDA 13.0, enviando cada corrida a la cola de
@@ -467,6 +686,32 @@ catálogo:
   sensibilidad de cada clase y el resto muestra con qué se confunde.
 \end{itemize}
 
+Todas salen de la matriz de confusión $M$, en que $M_{ij}$ es el número de
+eventos de clase real $i$ que el sistema asignó a la clase $j$; las filas son
+VT, LP, TR y rechazo. Para una clase $c$, la sensibilidad $S_c$, la precisión
+$P_c$ y el F1 son
+\begin{equation}
+S_c = \frac{M_{cc}}{\sum_{j} M_{cj}} ,
+\qquad
+P_c = \frac{M_{cc}}{\sum_{i} M_{ic}} ,
+\qquad
+F1_c = \frac{2\, P_c\, S_c}{P_c + S_c} .
+\label{eq:metricas}
+\end{equation}
+La sensibilidad divide los aciertos de la clase por todos sus eventos reales,
+que son la suma de su fila; la precisión los divide por todo lo que se asignó
+a la clase, que es la suma de su columna e incluye los eventos de rechazo
+asignados a ella. El F1 queda cerca del menor de los dos valores: con
+$P_c = 0{,}9$ y $S_c = 0{,}5$, el F1 es 0,64 y no 0,70, que sería el promedio
+simple. El F1 macro y la matriz normalizada por fila son
+\begin{equation}
+F1_{\mathrm{macro}} = \frac{F1_{\mathrm{VT}} + F1_{\mathrm{LP}} + F1_{\mathrm{TR}}}{3} ,
+\qquad
+\widetilde{M}_{ij} = \frac{M_{ij}}{\sum_{k} M_{ik}} ,
+\label{eq:macro}
+\end{equation}
+de modo que la diagonal $\widetilde{M}_{cc}$ es la sensibilidad $S_c$.
+
 No se usa la exactitud global (el porcentaje total de aciertos), porque las
 clases tienen tamaños muy distintos: LP reúne cerca de la mitad de los
 eventos, y una red podría acertar mucho LP y fallar TR con una exactitud alta.
@@ -486,16 +731,37 @@ función \texttt{trigger\_onset} de ObsPy.
 
 Un evento cuenta como detectado si alguno de esos intervalos se cruza con él,
 es decir, si comparten al menos un instante (Figura~\ref{fig:interseccion}).
-Cuánto se cruzan no importa para contar la detección; eso lo mide después el
-IoU del recorte. Cada intervalo cuenta para un solo evento y cada evento para
-un solo intervalo, de modo que un intervalo largo no cuente como varios
-eventos detectados. Una \emph{falsa alarma} es un intervalo que no se cruza
-con ningún evento del catálogo, sea volcánico o no: un intervalo sobre un AV
-o un IC no es falsa alarma, porque esos eventos existen y deben ir a la clase
-de rechazo. Las falsas alarmas se cuentan por hora de registro (FP/h). La FDR
-(\emph{false discovery rate}) es la parte de las detecciones que son falsas
-alarmas: las falsas alarmas divididas por la suma de volcánicos detectados y
-falsas alarmas. La misma forma de contar se aplica a los tres detectores.
+Un intervalo del detector que va de $a_d$ a $b_d$ y un evento que va de $a_e$ a
+$b_e$ se cruzan cuando
+\begin{equation}
+a_d \leq b_e \quad \text{y} \quad b_d \geq a_e ,
+\label{eq:cruce}
+\end{equation}
+o sea, cuando el intervalo empieza antes de que el evento termine y termina
+después de que el evento empieza. Cuánto se cruzan no importa para contar la
+detección; eso lo mide después el IoU del recorte. Cada intervalo cuenta para
+un solo evento y cada evento para un solo intervalo, de modo que un intervalo
+largo no cuente como varios eventos detectados; entre todas las formas de
+emparejarlos así, se usa la que deja más eventos detectados. Una \emph{falsa
+alarma} es un intervalo que no se cruza con ningún evento del catálogo, sea
+volcánico o no: un intervalo sobre un AV o un IC no es falsa alarma, porque
+esos eventos existen y deben ir a la clase de rechazo. Las falsas alarmas se
+cuentan por hora de registro (FP/h). La FDR (\emph{false discovery rate}) es la
+parte de las detecciones que son falsas alarmas: las falsas alarmas divididas
+por la suma de volcánicos detectados y falsas alarmas. En símbolos,
+\begin{equation}
+S = \frac{k}{n} ,
+\qquad
+\mathrm{FP/h} = \frac{F}{H} ,
+\qquad
+\mathrm{FDR} = \frac{F}{k_v + F} ,
+\label{eq:deteccion}
+\end{equation}
+donde $k$ es el número de eventos detectados de un grupo de $n$ eventos, $F$ el
+número de falsas alarmas, $H$ las horas de registro válido (9,74 en la traza
+continua) y $k_v$ el número de volcánicos detectados. Los intervalos que caen
+sobre un AV o un IC no entran en la FDR. La misma forma de contar se aplica a
+los tres detectores.
 
 \begin{figure}[!ht]
 \centering
@@ -557,7 +823,8 @@ prefiere la de menos falsas alarmas, porque cada una es un recorte más que el
 clasificador tiene que descartar.
 
 La calidad del recorte se mide con el IoU entre el recorte y el evento del
-catálogo. Recortes y eventos se emparejan de a uno, y un evento queda bien
+catálogo, según la Ecuación~\eqref{eq:iou}. Recortes y eventos se emparejan de
+a uno, y un evento queda bien
 recortado si su recorte tiene un IoU de 0,3 o más; como ese valor es una
 decisión propia, también se informan otros umbrales, de 0,1 a 0,9.
 
@@ -591,9 +858,21 @@ Se informan tres medidas. La primera es la clasificación de los recortes que
 calzan con un evento del catálogo (IoU de 0,3 o más). La segunda es la
 \emph{sensibilidad completa} de cada clase: la fracción de sus eventos que el
 sistema detecta, recorta con IoU de 0,3 o más y clasifica en la clase
-correcta, todo a la vez. La tercera son los recortes sin caja que el
-clasificador llama volcánicos, por hora de registro. Además se mide el tiempo
-de cada etapa.
+correcta, todo a la vez. Para una clase $c$ con $n_c$ eventos en el catálogo,
+\begin{equation}
+S^{\mathrm{comp}}_c = \frac{1}{n_c} \sum_{e \in c} A_e ,
+\label{eq:completa}
+\end{equation}
+donde $A_e$ vale 1 si el evento $e$ tiene un recorte con IoU de 0,3 o más que
+el clasificador asigna a su clase, y 0 si no; para AV e IC, su clase es la de
+rechazo. Un evento sin recorte, o con
+un recorte de IoU menor que 0,3, cuenta como error aunque el clasificador
+hubiera acertado con un recorte mejor. La tercera medida son los recortes sin
+caja que el clasificador llama volcánicos, por hora de registro: $F_v/H$, con
+$F_v$ el número de recortes sin caja asignados a VT, LP o TR. Las tres medidas
+se calculan por separado con cada uno de los cinco modelos de una red, y de
+esos cinco valores se informan el promedio y la desviación de la
+Ecuación~\eqref{eq:desviacion}. Además se mide el tiempo de cada etapa.
 
 Para medir cuánto se pierde por usar el recorte automático, cada evento del
 catálogo se clasifica también con su \emph{recorte de referencia}: el inicio y
@@ -607,16 +886,51 @@ solo si el sistema detecta el evento, lo recorta con IoU de 0,3 o más y lo
 clasifica bien, es decir, su sensibilidad completa. Con solo los eventos cuyo
 recorte automático calza, la diferencia muestra el efecto del recorte sobre la
 clasificación, sin el de la detección. Para cada evento se usa el promedio de
-los cinco modelos de la red.
+los cinco modelos de la red: si $r_e$ y $a_e$ son la fracción de los cinco
+modelos que acierta el evento $e$ con el recorte de referencia y con el
+automático, la diferencia sobre $n$ eventos es
+\begin{equation}
+\Delta = \frac{1}{n} \sum_{e=1}^{n} \bigl( a_e - r_e \bigr) .
+\label{eq:pareada}
+\end{equation}
+Un valor negativo indica que con el recorte automático se acierta menos.
 
 El intervalo de confianza de esa diferencia se obtiene por \emph{bootstrap}
 \parencite{efron1993bootstrap}: se sortean con reemplazo 10.000 grupos de
 eventos del mismo tamaño que el original, se calcula la diferencia en cada uno
 y se toman los valores que dejan fuera el 2,5\,\% más bajo y el 2,5\,\% más
-alto. Si el intervalo no incluye el cero, la diferencia no se explica por el
+alto. Si en el sorteo $b$ salen los eventos $e^{(b)}_1, \dots, e^{(b)}_n$, que
+pueden repetirse, la diferencia de ese sorteo y el intervalo son
+\begin{equation}
+\begin{gathered}
+\Delta^{(b)} = \frac{1}{n} \sum_{j=1}^{n} \Bigl( a_{e^{(b)}_j} - r_{e^{(b)}_j} \Bigr),
+\qquad b = 1, \dots, 10.000 ,
+\\[4pt]
+\mathrm{IC}_{95} = \Bigl[\, P_{2{,}5}\bigl\{\Delta^{(b)}\bigr\},\ \
+P_{97{,}5}\bigl\{\Delta^{(b)}\bigr\} \,\Bigr] ,
+\end{gathered}
+\label{eq:bootstrap}
+\end{equation}
+donde $P_{2{,}5}$ y $P_{97{,}5}$ son los percentiles 2,5 y 97,5 de las 10.000
+diferencias. El sorteo usa una semilla fija, de modo que el intervalo se puede
+repetir. Si el intervalo no incluye el cero, la diferencia no se explica por el
 azar de qué eventos tocaron en la traza.
 
 Como la traza tiene pocos eventos por clase (entre 24 y 50 recortes que calzan
 con un evento), cada sensibilidad se acompaña de su intervalo de confianza de
 95\,\% según el método de \textcite{wilson1927}, para distinguir las
-diferencias reales de las que se deben al tamaño de la muestra.
+diferencias reales de las que se deben al tamaño de la muestra. Para $k$
+aciertos en $n$ eventos, con $\hat{p} = k/n$, el intervalo es
+\begin{equation}
+\frac{\hat{p} + \dfrac{z^{2}}{2n} \;\pm\; z \sqrt{\dfrac{\hat{p}\,(1 - \hat{p})}{n} + \dfrac{z^{2}}{4n^{2}}}}
+{1 + \dfrac{z^{2}}{n}} ,
+\label{eq:wilson}
+\end{equation}
+con $z = 1{,}96$, el valor que deja el 95\,\% central de una distribución
+normal. El signo $\pm$ da los dos extremos: con $-$ el inferior y con $+$ el
+superior. A diferencia del intervalo más simple,
+$\hat{p} \pm z\sqrt{\hat{p}(1 - \hat{p})/n}$, este no se sale de 0 ni de 1 y no
+se reduce a un solo punto cuando aciertan todos los eventos o ninguno, lo que
+importa con grupos tan pequeños. Por ejemplo, para los 119 de 125 volcánicos
+que detecta PhaseNet (Capítulo~\ref{cap:resultados}), $\hat{p} = 0{,}952$ y el
+intervalo va de 0,899 a 0,978.
