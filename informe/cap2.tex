@@ -30,6 +30,26 @@ volcánicas: las avalanchas (AV) y los ice-quakes (IC), que son fracturas del
 hielo del glaciar. Las métricas principales de este trabajo usan solo VT, LP y
 TR; AV e IC se agrupan en una clase llamada \emph{rechazo}.
 
+La Figura~\ref{fig:clases} muestra un evento de cada clase tomado de la traza
+continua: en cada clase, el de duración más cercana a la mediana de su clase.
+Arriba está la señal vertical y abajo su espectrograma, una imagen de cómo se
+reparte la energía entre las frecuencias a lo largo del tiempo que se explica
+en la Sección~\ref{sec:recorte-espectrogramas}. En estos ejemplos, el VT dura
+15,7\,s y tiene energía hasta unos 10\,Hz; el LP, de 32,7\,s, la concentra bajo
+unos 5\,Hz; el TR se mantiene durante 84,1\,s con energía bajo unos 4\,Hz; el
+AV reparte su energía en casi toda la banda, y el IC es breve, de 8,6\,s, con
+su energía más alta sobre los 7\,Hz.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_clases.png}
+\caption[Un evento de cada clase de la traza continua]{Un evento de cada clase de la traza continua de FRE. Arriba, la
+componente vertical, normalizada por su valor máximo, con el evento del
+catálogo sombreado; abajo, su espectrograma, con el inicio y el fin del evento
+en líneas blancas. Cada panel incluye 10\,s antes y después del evento.}
+\label{fig:clases}
+\end{figure}
+
 La traza publicada contiene solo la componente vertical de varias estaciones.
 Para tener Z, N y E reales de FRE se usaron los registros originales de la
 estación (``crudos''), que se alinearon con la traza publicada comparando la
@@ -37,6 +57,22 @@ componente vertical de ambos (correlación cruzada) en cada tramo. Los crudos
 tienen huecos; quedan 9,74 horas válidas con las tres componentes. Diecisiete
 avalanchas del primer tramo no tienen señal en el crudo y no se usan. Los
 eventos volcánicos que se evalúan son 125: 36 VT, 52 LP y 37 TR.
+
+Los tres tramos no tienen los mismos eventos, como muestra la
+Figura~\ref{fig:linea}. El primero reúne casi todos los LP y los TR (48 de 52
+LP y 33 de 37 TR con señal); el segundo, la mayoría de los VT (22 de 36), y el
+tercero tiene casi solo IC (27 de 48). Las horas válidas son 5,75 en el primer
+tramo, 2,82 en el segundo y 1,16 en el tercero.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_linea_tiempo.png}
+\caption[Eventos del catálogo en los tres tramos de la traza]{Eventos del catálogo en los tres tramos de la traza continua, por
+clase. Cada barra va del inicio al fin del evento; las barras vacías son los
+AV que no tienen señal en el registro de FRE. Las franjas grises son huecos del
+registro y la línea negra vertical, el fin de cada tramo.}
+\label{fig:linea}
+\end{figure}
 
 La traza continua se usa solo para evaluar el sistema completo. Ningún dato de
 ella se usa para entrenar ni para ajustar parámetros.
@@ -243,6 +279,30 @@ método sigue estos pasos:
 
 El recorte no usa ninguna información del catálogo: solo la señal y los
 avisos de PhaseNet.
+
+La Figura~\ref{fig:recorte-pasos} aplica los pasos a dos eventos reales de la
+traza. Arriba, un LP de 38,7\,s: el ruido se mide en la franja gris, el umbral
+queda en el doble de ese nivel, el recorte parte 2,5\,s antes del aviso y
+termina donde empiezan 5\,s seguidos bajo el umbral (franja rayada). Su IoU con
+el evento del catálogo, la medida de coincidencia que se define en la
+Sección~\ref{sec:etiquetado}, es 0,73, casi igual a la mediana de los LP
+(0,74). Abajo, un TR de 75,1\,s: PhaseNet da varios avisos dentro del mismo
+tremor, y el paso 5 corta el recorte en cada uno, de modo que el tremor queda
+repartido en cuatro recortes y solo el primero coincide con él. El
+Capítulo~\ref{cap:resultados} mide cuánto pesa este problema.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_recorte_pasos.png}
+\caption[Recorte por energía sobre un LP y un TR de la traza]{Recorte por energía sobre dos eventos de la traza continua, con la
+envolvente en escala logarítmica. a) LP: franja gris, periodo con que se mide
+el ruido; línea gris, nivel del ruido; línea roja, umbral; línea punteada,
+aviso; franja naranja, recorte; franja rayada, primeros 5\,s bajo el umbral;
+barra negra, evento del catálogo. b) TR cortado en cuatro recortes, uno por
+aviso (líneas punteadas); bajo cada recorte, su IoU con el evento con que
+quedó emparejado.}
+\label{fig:recorte-pasos}
+\end{figure}
 
 \section{Etiquetado de los recortes}
 \label{sec:etiquetado}

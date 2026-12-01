@@ -395,7 +395,9 @@ El corte en el aviso siguiente se agregó porque, sin él, muchos recortes
 salían demasiado largos: con eventos seguidos, el recorte se tragaba al
 siguiente (Figura~\ref{fig:res-fallas}, arriba). El corte sube LP de 37 a 49,
 pero baja TR de 27 a 24, probablemente porque PhaseNet da varios avisos dentro
-de un mismo tremor. Además, con umbral 0,10 se vio que 6 TR quedan cortos
+de un mismo tremor. Eso ocurre en casi todos los TR de la traza: 32 de los 37
+quedan tocados por dos o más recortes, con una mediana de cuatro, como el de la
+Figura~\ref{fig:recorte-pasos}, abajo. Además, con umbral 0,10 se vio que 6 TR quedan cortos
 porque en FRE casi no sobresalen del ruido: su energía llega solo a entre 0,8 y
 1,6 veces el nivel del ruido (Figura~\ref{fig:res-fallas}, abajo). La
 Figura~\ref{fig:res-ejemplos} muestra un caso típico de cada clase.
@@ -686,6 +688,23 @@ el mejor y el peor de los cinco modelos de una misma red, que llega a 0,030;
 con estos datos ninguna de las tres redes supera claramente a las otras. La
 ventana fija de 60\,s queda entre 0,831 y 0,835.
 
+La Figura~\ref{fig:curvas} muestra el entrenamiento de los cinco modelos de
+cada red con el recorte. La pérdida de entrenamiento baja en todas las
+corridas; el F1 macro de validación, en cambio, sube en las primeras épocas y
+después oscila de una época a otra. Por eso la parada temprana detuvo el
+entrenamiento entre las épocas 8 y 20, lejos del máximo de 50, y la mejor época
+quedó entre la 3 y la 15. La pérdida de EfficientNet-B0 está en otra escala
+porque es la pérdida focal.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_curvas.png}
+\caption[Curvas de entrenamiento de las tres redes]{F1 macro de VT, LP y TR en el fold de validación (arriba) y pérdida de
+entrenamiento (abajo) en cada época, para los cinco modelos de cada red con el
+recorte. El punto marca la mejor época, cuyos pesos se conservan.}
+\label{fig:curvas}
+\end{figure}
+
 Los Cuadros~\ref{tab:res-clases-recorte} y~\ref{tab:res-clases-fija} separan
 por clase la sensibilidad y el F1 en test.
 
@@ -778,6 +797,30 @@ Total & 1.155 \\
 \end{longtable}
 }
 
+La Figura~\ref{fig:cadena} muestra la cadena sobre una ventana real de 300\,s
+del primer tramo, elegida de forma automática entre las que no tienen huecos y
+contienen enteras las tres clases volcánicas: la de más eventos. El LP que
+empieza a los 103,9\,s queda bien recortado (IoU 0,93) y los cinco modelos de
+EfficientNet-B0 lo clasifican como LP; lo mismo ocurre con el LP de los
+247,2\,s (IoU 0,75). Los dos VT quedan recortados con IoU de 0,53 y 0,66,
+pero el primero va a rechazo y el segundo a VT, en ambos casos con tres de
+cinco votos. El TR que va de 149,9 a 251,9\,s muestra el problema principal:
+PhaseNet da varios avisos dentro de él, el recorte se parte en cuatro, ninguno
+llega a un IoU de 0,3 y los cuatro se clasifican como LP.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_cadena.png}
+\caption[Cadena completa sobre una ventana de la traza]{Cadena completa sobre una ventana de 300\,s del primer tramo de la
+traza continua. 1) Z, N y E filtradas en 1--15\,Hz y normalizadas, con los
+eventos del catálogo sombreados por clase. 2) Probabilidad de onda P y de onda
+S de PhaseNet, con sus umbrales en línea discontinua y los avisos
+(triángulos). 3) Envolvente y recortes por energía, coloreados según la clase
+que les da la mayoría de los cinco modelos de EfficientNet-B0, con cuántos
+votaron por ella. 4) Espectrograma de Z de la ventana.}
+\label{fig:cadena}
+\end{figure}
+
 \subsection{Clasificación y sensibilidad completa}
 \label{subsec:res-sistema-clases}
 
@@ -859,6 +902,27 @@ como rechazo. Del rechazo, el 26\,\% va a VT y entre el 14 y el 27\,\%, a LP.
 (suma de los cinco modelos de cada red). Arriba, con la ventana fija de
 60\,s; abajo, con el recorte.}
 \label{fig:res-matrices-traza}
+\end{figure}
+
+La Figura~\ref{fig:ejemplos-traza} muestra imágenes de recortes de la traza
+bien y mal clasificados por EfficientNet-B0. De los 35 recortes VT que calzan
+con su evento, 14 los clasifican bien los cinco modelos y 15 quedan mal
+clasificados por la mayoría; en LP son 41 y 3 de 50, y en TR, 12 y 8 de 24. En
+estos ejemplos, el VT mal clasificado concentra su energía en las frecuencias
+más altas, y el TR mal clasificado empieza con una subida brusca seguida de una
+caída, una forma parecida a la de un LP.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_ejemplos.png}
+\caption[Recortes de la traza bien y mal clasificados]{Recortes de la traza continua clasificados por los cinco modelos de
+EfficientNet-B0. Arriba, uno de cada clase bien clasificado por los cinco;
+abajo, uno mal clasificado por la mayoría, con la clase asignada y cuántos
+modelos la eligieron. Cada imagen apila Z, N y E, separadas por líneas
+blancas, con las frecuencias de 0 a 15\,Hz de abajo hacia arriba, a su ancho
+original y antes de llevarla a 224\,$\times$\,224. En cada caso se tomó el
+recorte con el IoU más cercano a la mediana de su grupo.}
+\label{fig:ejemplos-traza}
 \end{figure}
 
 Los 855 recortes sin caja son 87,8 por hora de registro. El clasificador manda
