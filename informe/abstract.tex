@@ -10,8 +10,9 @@ classifies it with a convolutional neural network fine-tuned through transfer
 learning into four classes: volcano-tectonic (VT), long-period (LP), tremor
 (TR), and a rejection class for avalanches and ice-quakes.
 
-Three detectors were compared on 10.18 hours of labeled continuous record:
-STA/LTA, EQTransformer, and PhaseNet. Only PhaseNet reached the target of
+Three detectors, STA/LTA, EQTransformer, and PhaseNet, were compared on a
+10.18-hour labeled continuous record, 9.74 hours of which have signal at the
+station used. Only PhaseNet reached the target of
 detecting 95\,\% of the volcanic events (0.952), at a cost of 69 false alarms
 per hour; its energy-based cut correctly delimited 86\,\% of the volcanic events. For
 classification, VGG16, ResNet50, and EfficientNet-B0 were fine-tuned with
