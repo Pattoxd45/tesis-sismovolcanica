@@ -15,6 +15,75 @@ estación tiene tres componentes: una vertical (Z) y dos horizontales, norte--su
 100 veces por segundo (100\,Hz). En este trabajo se usa una sola estación del
 Complejo Volcánico Nevados de Chillán, llamada FRE, con sus tres componentes.
 
+\subsection{Tipos de eventos}
+\label{subsec:tipos}
+
+Los eventos que registra una estación en un volcán se agrupan en clases según
+el proceso que los produce. En el Complejo Volcánico Nevados de Chillán se usan
+cinco. Tres son volcánicas, porque nacen de la actividad del volcán, y dos no
+lo son, aunque aparecen en el mismo registro y con energía comparable. El
+Cuadro~\ref{tab:clases} resume cuánto dura cada clase y en qué frecuencias
+concentra su energía, medido por \textcite{espinosacurilem2026segmentacion}
+sobre los 9.102 eventos del conjunto publicado de este complejo.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.4cm}rrrr}
+\caption[Duración y frecuencia de cada clase de evento]{Duración y
+frecuencia de cada clase en el conjunto publicado del Complejo Volcánico
+Nevados de Chillán, según \textcite{espinosacurilem2026segmentacion}: duración
+mínima, media y máxima; frecuencia del máximo de energía, en promedio; y banda
+que contiene el 95\,\% de la energía.}\label{tab:clases}\\
+\cabecera{\textbf{Clase} & \textbf{Origen} & \textbf{Mín. (s)} & \textbf{Media (s)} & \textbf{Máx. (s)} & \textbf{Frecuencia (Hz)}}{6}
+VT & Fractura de roca en los conductos del volcán & 7,5 & 16,6 & 32,1 & 5,7 (1,9--12,1) \\
+LP & Movimiento brusco de fluidos magmáticos o hidrotermales & 10,5 & 27,6 & 59,0 & 2,6 (1,4--6,5) \\
+TR & Presión sostenida de esos fluidos & 75,9 & 143,3 & 279,2 & 2,2 (1,3--5,9) \\
+AV & Nieve, hielo o material volcánico que baja por las laderas & 11,0 & 31,9 & 83,2 & 5,4 (2,3--11,7) \\
+IC & Fractura repentina de masas de hielo & 3,1 & 7,5 & 15,2 & 9,1 (3,8--14,1) \\
+\end{longtable}
+}
+
+Los volcano-tectónicos (VT) son fracturas de roca en los conductos del volcán.
+Son los volcánicos de frecuencias más altas y los más breves, y en el
+espectrograma se ven como una mancha corta que alcanza frecuencias altas.
+
+Los de largo período (LP) se producen por movimientos bruscos de fluidos
+magmáticos o hidrotermales, es decir, de magma, gases o agua caliente bajo el
+volcán. Duran más que los VT y concentran su energía en frecuencias más bajas,
+bajo unos 6,5\,Hz.
+
+El tremor (TR) se debe a perturbaciones sostenidas de la presión de esos
+mismos fluidos. Puede ser una vibración continua o una sucesión de señales
+parecidas a LP \parencite{espinosacurilem2026segmentacion}, y es la clase más
+larga: dura minutos. En el espectrograma se ve como una franja de frecuencias
+bajas que se mantiene en el tiempo. Por su duración es la clase que más exige
+al recorte: en la traza continua su mediana es de 87,8\,s, más que la ventana
+fija de 81,92\,s del conjunto publicado.
+
+Las avalanchas (AV) ocurren cuando masas de nieve, hielo o material volcánico
+bajan rápido por las laderas, y los sismos de hielo (\emph{ice-quakes}, IC),
+cuando una masa de hielo se fractura de golpe, a menudo por el movimiento del
+glaciar \parencite{espinosacurilem2026segmentacion}. Las AV reparten su
+energía en casi toda la banda, y los IC son los eventos más breves y de
+frecuencias más altas.
+
+Las bandas de frecuencia se superponen: VT y AV ocupan frecuencias parecidas,
+y lo mismo LP y TR. La frecuencia sola no basta para separarlas, y la duración
+y la forma de la señal en el tiempo también cuentan; por eso importa que el
+recorte siga la duración real de cada evento (Sección~\ref{sec:recorte}). Las
+métricas principales de este trabajo usan solo VT, LP y TR; AV e IC se agrupan
+en una clase llamada \emph{rechazo}.
+
+Fuera de los eventos, la estación registra \emph{ruido de fondo}: la vibración
+permanente del suelo por fuentes como la actividad humana
+\parencite{mcnamara2004ruido}, más señales demasiado pequeñas para
+catalogarse. Su nivel cambia con el tiempo y es lo que define cuándo una señal
+sobresale. Por eso el recorte por energía mide el ruido antes de cada aviso
+para decidir dónde termina el evento (Sección~\ref{sec:recorte}). Por la misma
+razón, parte de las falsas alarmas de un detector puede ser ruido o eventos
+tan pequeños que no se catalogaron; en este trabajo no se revisó cuál de las
+dos.
+
 \subsection{Traza continua de evaluación}
 \label{subsec:traza}
 
@@ -22,13 +91,8 @@ La traza continua es un registro de 10,18 horas publicado junto con el
 conjunto de datos de \textcite{espinosacurilem2025dataset}. Une tres tramos
 de fechas distintas: 6 horas del 9 de febrero de 2018, 3 horas del 14 de enero
 de 2020 y 1,18 horas del 10 de enero de 2017. Trae un catálogo de 205 eventos,
-cada uno con su inicio, su fin y su clase. Las clases son cinco. Tres son
-volcánicas: los volcano-tectónicos (VT), que son fracturas de roca bajo el
-volcán; los de largo período (LP), asociados al movimiento de fluidos; y el
-tremor (TR), una vibración sostenida que puede durar minutos. Dos no son
-volcánicas: las avalanchas (AV) y los ice-quakes (IC), que son fracturas del
-hielo del glaciar. Las métricas principales de este trabajo usan solo VT, LP y
-TR; AV e IC se agrupan en una clase llamada \emph{rechazo}.
+cada uno con su inicio, su fin y una de las cinco clases de la
+Sección~\ref{subsec:tipos}.
 
 La Figura~\ref{fig:clases} muestra un evento de cada clase tomado de la traza
 continua: en cada clase, el de duración más cercana a la mediana de su clase.
@@ -98,8 +162,15 @@ que se reserva para la evaluación final. Separar por ventana, y no por evento
 recortado, evita que recortes de una misma ventana queden a la vez en
 entrenamiento y en evaluación.
 
-Para cada ventana se extrajeron Z, N y E de FRE desde la base de datos del
-registro continuo. Se usan solo las ventanas con las tres componentes
+Para cada ventana se extrajeron Z, N y E de FRE desde la base de datos que
+guarda el registro continuo. Esa base usa Winston, un servidor de datos
+sísmicos de código abierto del Servicio Geológico de Estados Unidos (USGS) que
+funciona en sus observatorios volcánicos \parencite{usgswinston}; los
+scripts de la carpeta \texttt{scripts/winston} leen una copia de sus tablas y
+arman la señal a 100\,Hz. Como comprobación de esa lectura, se armó FRE del 9
+de febrero de 2018 desde esas tablas y se comparó con el registro original de
+la estación en el primer tramo de la traza, de la misma fecha: el 100\,\% de
+las muestras coincide en Z, N y E. Se usan solo las ventanas con las tres componentes
 completas: 5.669 (4.508 de desarrollo y 1.161 de test). Como comprobación, se
 verificó que ninguna de estas ventanas comparte tiempo con la traza continua.
 
@@ -157,8 +228,9 @@ método clásico que compara la energía reciente de la señal con la de un
 periodo más largo \parencite{allen1978stalta}, y dos redes neuronales ya
 entrenadas, PhaseNet \parencite{zhu2019phasenet} y EQTransformer
 \parencite{mousavi2020eqtransformer}, usadas a través de la librería SeisBench
-\parencite{woollam2022seisbench} con sus pesos ``original''. Ninguna de las
-dos redes se reentrenó. La comparación y la elección se presentan en el
+\parencite{woollam2022seisbench} con sus pesos ``original'', que son los que
+publicaron los autores de cada red, entrenados con sismos tectónicos. Ninguna de
+las dos redes se reentrenó. La comparación y la elección se presentan en el
 Capítulo~\ref{cap:resultados}; el sistema usa PhaseNet.
 
 STA/LTA se aplica a la componente vertical, filtrada entre 1 y 20\,Hz, con la
@@ -258,7 +330,7 @@ método sigue estos pasos:
   las ventanas etiquetadas solo las que están dentro de la ventana. Si en ese
   periodo hay menos de 1\,s de señal válida, el aviso no se recorta.
 \item El recorte empieza 2,5\,s antes del aviso, en $a = t_0 - 2{,}5$, margen
-  que cubre el error de inicio medido en la detección (entre 1,7 y 2,4\,s).
+  que cubre el error de inicio (\emph{onset}) medido en la detección (entre 1,7 y 2,4\,s).
   Si ese instante cae antes del comienzo de la ventana o del tramo, el recorte
   empieza en ese comienzo.
 \item El recorte termina donde empieza el primer tramo de 5\,s en que la
@@ -383,9 +455,11 @@ vertical la frecuencia y el color la energía, en decibelios (dB), una escala
 logarítmica.
 
 Los espectrogramas se calculan sobre la ventana de 300\,s completa, con los
-mismos parámetros con que se prepararon las ventanas etiquetadas: la señal se
-filtra entre 1 y 15\,Hz con un filtro Butterworth de orden 15 aplicado hacia
-adelante y hacia atrás, para no desplazarla en el tiempo; el espectrograma se
+mismos parámetros en el entrenamiento y en la traza continua: la señal se
+filtra entre 1 y 15\,Hz con un filtro Butterworth, que deja pasar esa banda
+casi sin alterarla y atenúa el resto, de orden 15 (a mayor orden, más brusco el
+corte en los bordes de la banda), aplicado hacia adelante y hacia atrás, para
+no desplazar la señal en el tiempo; el espectrograma se
 calcula en tramos de 256 muestras (2,56\,s) que avanzan de a 64, con ventana
 de Hann y 512 puntos de frecuencia, y se conservan las frecuencias de 0 a
 15\,Hz. Resultan 77 filas de frecuencia y 465 columnas de tiempo por ventana,
@@ -418,7 +492,16 @@ parámetros.
 
 De ahí salen los tamaños de la imagen. Dos frecuencias seguidas están
 separadas por $100/512 \approx 0{,}195$\,Hz, y entre 0 y 15\,Hz caben las de
-$k = 0$ a $k = 76$: 77 filas, la última en 14,84\,Hz. Una ventana de 300\,s
+$k = 0$ a $k = 76$: 77 filas, la última en 14,84\,Hz. Esa separación entre
+filas no es el detalle real que se puede ver. Un tramo de 256 muestras, 2,56\,s,
+solo distingue frecuencias separadas por unos $f_s/N = 100/256 \approx
+0{,}39$\,Hz; los 512 puntos de frecuencia rellenan el tramo con ceros y ponen
+una fila intermedia entre cada dos, lo que suaviza la imagen sin agregar
+detalle. El largo del tramo reparte el detalle entre el tiempo y la
+frecuencia: un tramo más corto ubica mejor cuándo ocurre cada cosa, pero
+separa peor las frecuencias, y uno más largo hace lo contrario. Con 2,56\,s,
+la banda de 1,3 a 6,5\,Hz donde se concentran LP y TR
+(Cuadro~\ref{tab:clases}) queda en unas 13 franjas distinguibles. Una ventana de 300\,s
 tiene $L = 30.000$ muestras, y el número de columnas es
 \begin{equation}
 M = \left\lfloor \frac{L - N}{H} \right\rfloor + 1
@@ -428,7 +511,9 @@ M = \left\lfloor \frac{L - N}{H} \right\rfloor + 1
 donde $\lfloor\cdot\rfloor$ indica que se descartan los decimales. La columna
 $m$ representa el instante central de su tramo,
 $t_m = (N/2 + mH)/f_s = 1{,}28 + 0{,}64\,m$ segundos desde el inicio de la
-ventana.
+ventana. Con una columna cada 0,64\,s, el VT de la Figura~\ref{fig:clases},
+de 15,7\,s, ocupa unas 25 columnas; el TR, de 84,1\,s, unas 131, y un IC de
+7,5\,s, la duración media de su clase, unas 12.
 
 Los colores siguen la escala \emph{jet}, que va del azul oscuro al rojo. La
 energía se pasa a decibelios, $D = 10 \log_{10} P$, de modo que cada 10\,dB
@@ -479,8 +564,8 @@ menos columnas, la imagen queda reducida a franjas horizontales.
 Como alternativa, el profesor guía pidió probar una duración fija: desde el
 inicio de cada recorte se toman 60\,s de la ventana, sin importar cuánto dure
 el evento. Si no alcanzan dentro de la ventana, se toman sus últimos 60\,s.
-Estos resultados se muestran aparte, sin compararlos directamente con los del
-recorte.
+Esta alternativa se entrena y se evalúa con el mismo protocolo que el recorte,
+y sus resultados se informan en tablas aparte.
 
 \section{Clasificador por transferencia de aprendizaje}
 \label{sec:clasificador-transferencia}
@@ -717,10 +802,10 @@ Se divide por $5 - 1$ y no por 5 porque el promedio se calculó con los mismos
 cinco valores, lo que los acerca a él; es la desviación estándar muestral
 habitual. Todo se repite con la ventana fija de 60\,s.
 
-El entrenamiento se hizo en un servidor con una GPU NVIDIA RTX 5090 de la
-universidad, con PyTorch 2.14 y CUDA 13.0, enviando cada corrida a la cola de
+El entrenamiento se hizo en un servidor de la universidad con una GPU NVIDIA
+RTX 5090, con PyTorch 2.14 y CUDA 13.0, enviando cada corrida a la cola de
 trabajos del servidor (Slurm). La semilla de los generadores de números al azar se fija para que
-cada corrida se pueda repetir.
+cada corrida se pueda repetir, aunque no se comprobó repitiendo una corrida.
 
 \section{Protocolo de evaluación}
 \label{sec:protocolo}
@@ -731,10 +816,10 @@ Para cada clase se cuentan los aciertos y los errores del sistema contra el
 catálogo:
 
 \begin{itemize}
-\item Sensibilidad: de los eventos de una clase, la fracción que el
-  sistema encuentra o clasifica bien. Es la métrica de la meta del trabajo,
-  que es llegar a 0,95.
-\item Precisión: de lo que el sistema asigna a una clase, la
+\item Sensibilidad (\emph{recall}): de los eventos de una clase, la fracción que el
+  sistema encuentra o clasifica bien. Es la métrica de la meta de detección
+  del trabajo, que es llegar a 0,95 en los eventos volcánicos.
+\item Precisión (\emph{precision}): de lo que el sistema asigna a una clase, la
   fracción que de verdad es de esa clase.
 \item F1: combina las dos anteriores en un solo número (su media
   armónica); es alto solo si ambas lo son.
@@ -904,12 +989,12 @@ continuos. Para eso la cadena completa se aplica a la traza de FRE:
   energía de la Sección~\ref{sec:recorte}.
 \item Para cada recorte, una ventana de 300\,s centrada en él, como las
   ventanas etiquetadas, que tienen su evento principal al centro; sin salir de
-  su tramo. Su espectrograma se calcula sobre la señal de FRE sin filtrar,
-  para aplicar el mismo filtro y los mismos parámetros que en el entrenamiento,
+  su tramo. Su espectrograma se calcula partiendo de la señal original de FRE,
+  todavía sin filtrar, para aplicarle el mismo filtro y los mismos parámetros
+  que en el entrenamiento,
   y el rango de dB se toma del máximo de esa ventana.
 \item Cada recorte se clasifica con los cinco modelos de cada red (uno por
-  fold), y se informan el promedio, el mínimo, el máximo y la desviación entre
-  los cinco.
+  fold), y se informan el promedio y la desviación entre los cinco.
 \item Los recortes se etiquetan contra el catálogo con la misma regla de la
   Sección~\ref{sec:etiquetado}.
 \end{enumerate}

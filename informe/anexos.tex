@@ -74,6 +74,8 @@ recorte por energía la usa para decidir dónde termina un evento. \\
 EQTransformer & Red neuronal publicada para detectar sismos y marcar sus ondas
 P y S. Además de las ondas, entrega una curva de detección con el inicio y el
 fin del evento. \\
+Error de inicio (\emph{onset}) & Distancia, en segundos, entre el aviso de un
+detector y el inicio del evento marcado en el catálogo. \\
 Espectrograma & Imagen que muestra cómo se reparte la energía de una señal
 entre las frecuencias a lo largo del tiempo: el eje horizontal es el tiempo,
 el vertical la frecuencia y el color la energía. \\
@@ -159,7 +161,7 @@ Pesos & Números internos de una red neuronal que se ajustan durante el
 entrenamiento. \\
 PhaseNet & Red neuronal publicada para marcar las ondas P y S de un sismo:
 entrega, para cada instante, la probabilidad de que llegue cada onda. \\
-Precisión & De lo que el sistema asigna a una clase, la parte que de verdad es
+Precisión (\emph{precision}) & De lo que el sistema asigna a una clase, la parte que de verdad es
 de esa clase. \\
 Preentrenada (red) & Red que ya fue entrenada con otros datos y se usa como
 punto de partida. \\
@@ -176,13 +178,13 @@ que facilita entrenar redes profundas. \\
 Rotación de tramos & Elegir los parámetros de un detector con dos de los tres
 tramos de la traza y medirlos en el tercero, repitiendo con las tres
 combinaciones. \\
-Ruido & Señal de fondo que no corresponde a un evento: viento, oleaje,
+Ruido de fondo & Señal que no corresponde a un evento: viento, oleaje,
 actividad humana o el propio sensor. \\
 SeisBench & Librería de Python que reúne redes sísmicas preentrenadas, como
 PhaseNet y EQTransformer, con una forma común de usarlas. \\
 Semilla & Número que fija la secuencia de valores al azar de un programa, para
 que una corrida se pueda repetir. \\
-Sensibilidad & De los eventos de una clase, la parte que el sistema encuentra o
+Sensibilidad (\emph{recall}) & De los eventos de una clase, la parte que el sistema encuentra o
 clasifica bien. La sensibilidad completa es la parte que el sistema detecta,
 recorta y clasifica bien a la vez. \\
 SERNAGEOMIN & Servicio Nacional de Geología y Minería de Chile. \\
@@ -236,6 +238,8 @@ frecuencias más altas que el LP. \\
 se ajuste de más a los ejemplos de entrenamiento. \\
 Wilson (intervalo de) & Método para calcular el intervalo de confianza de una
 proporción que funciona bien con pocos datos. \\
+Winston & Servidor de datos sísmicos de código abierto del Servicio Geológico
+de Estados Unidos (USGS), usado para guardar registro sísmico continuo. \\
 Zenodo & Repositorio público de datos científicos donde está publicado el
 conjunto de datos usado en este trabajo. \\
 \end{longtable}
@@ -320,9 +324,9 @@ a los otros dos detectores.
 \endfoot
 \bottomrule
 \endlastfoot
-E1 & El recall global de los tres detectores es estadísticamente indistinguible:
+E1 & La sensibilidad (\emph{recall}) global de los tres detectores es estadísticamente indistinguible:
 0,542; 0,527 y 0,581, con intervalos de confianza del 95\,\% solapados &
-El detector no puede seleccionarse por su recall global \\
+El detector no puede seleccionarse por su sensibilidad global \\
 \addlinespace
 E2 & Por clase existen diferencias significativas de signo opuesto que se cancelan
 al promediar: un detector aventaja en LP y TR, el otro en VT, AV e IC &
@@ -347,14 +351,14 @@ El rechazo no puede ocurrir en la detección; debe resolverse en la clasificaci�
 E7 & De 106 falsas alarmas analizadas, un 20,8\,\% son fragmentos de eventos
 catalogados, un 35,8\,\% son adyacentes y un 43,4\,\% aisladas &
 Las falsas alarmas son material de entrenamiento aprovechable como negativos
-duros \\
+duros (\emph{hard negatives}): ejemplos sin evento que la red tiende a confundir con eventos \\
 \addlinespace
-E8 & La estrategia de relleno de componentes altera el techo de recall y su efecto
+E8 & La estrategia de relleno de componentes altera la sensibilidad máxima alcanzable y su efecto
 depende del modelo: uno pasa de 0,527 a 0,946, el otro se comporta de forma
 inversa &
 El preprocesamiento es un parámetro del sistema, no una constante \\
 \addlinespace
-E9 & El error de onset se sitúa entre 1,7~s y 2,0~s en los modelos profundos y en
+E9 & El error de inicio (\emph{onset}), la distancia entre el aviso y el inicio del evento, se sitúa entre 1,7~s y 2,0~s en los modelos profundos y en
 2,4~s en STA/LTA &
 El recorte debe incorporar margen de contexto previo \\
 \bottomrule
@@ -404,11 +408,12 @@ Recorte por energía que sigue la duración de cada evento; la ventana fija de
 \addlinespace
 D4 & Representación de entrada &
 Forma de onda cruda; espectrograma; escalograma &
-Representación espectral: mantiene comparabilidad con la línea base publicada \\
+Representación espectral: mantiene comparabilidad con el trabajo de referencia
+publicado \\
 \addlinespace
 D5 & Estrategia de entrenamiento del clasificador &
 Entrenar desde cero; transferencia desde ImageNet; transferencia desde los
-pesos de la línea base &
+pesos del trabajo de referencia &
 Transferencia desde ImageNet, comparando VGG16, ResNet50 y EfficientNet-B0 \\
 \addlinespace
 D6 & Uso de detectores profundos &
@@ -442,7 +447,7 @@ el trabajo de referencia \parencite{espinosacurilem2025ood}, exige calibración
 adicional y desaprovecha los ejemplos etiquetados de esas clases. Entrenar una
 clase de rechazo supervisada los aprovecha. Se opta por la tercera, entrenada
 con AV e IC. Los recortes que no corresponden a ningún evento del catálogo no
-se usan para entrenar, por decisión de método: no se sabe qué son. La
+se usan para entrenar, por decisión del profesor guía, porque no se sabe qué son. La
 limitación de esta elección debe declararse: un rechazo supervisado no
 generaliza a clases nunca observadas, cosa que un detector de datos fuera de
 distribución sí aspira a hacer.
@@ -461,19 +466,20 @@ rinden lo mismo en promedio (Sección~\ref{sec:res-clasificador}).
 D4. Representación de entrada. Las alternativas eran alimentar la red
 con la forma de onda cruda o con una representación tiempo-frecuencia. Se opta
 por la representación espectral porque el trabajo de referencia sobre este mismo
-complejo volcánico la emplea \parencite{espinosacurilem2026segmentacion} y mantener esa elección permite atribuir las diferencias de desempeño al recorte
+complejo volcánico la emplea, sola o junto con la forma de onda
+\parencite{espinosacurilem2025ood}, y mantener esa elección permite atribuir las diferencias de desempeño al recorte
 y no a la representación. La comparación empírica entre representaciones queda
 fuera del alcance por presupuesto de tiempo: es una decisión de
 comparabilidad, no un resultado medido.
 
 D5. Estrategia de entrenamiento del clasificador. Se consideraron tres
 caminos: entrenar la red desde cero, ajustarla por transferencia de aprendizaje
-desde pesos preentrenados en ImageNet, o ajustarla desde los pesos de la línea
-base publicada sobre este mismo complejo volcánico
+desde pesos preentrenados en ImageNet, o ajustarla desde los pesos del trabajo
+de referencia publicado sobre este mismo complejo volcánico
 \parencite{espinosacurilem2025ood}. Entrenar desde cero exigiría más datos y
 más cómputo que los disponibles. Se adopta la transferencia desde ImageNet, que
 da a todas las redes el mismo punto de partida, y, a pedido del profesor guía,
-se comparan tres redes: VGG16, la de la línea base; ResNet50; y
+se comparan tres redes: VGG16, la del trabajo de referencia; ResNet50; y
 EfficientNet-B0, una red liviana. Las tres infieren en CPU sin dificultad, lo
 que atiende la restricción del entorno de ejecución.
 
@@ -494,7 +500,8 @@ Se listan los veinte requerimientos funcionales y los ocho no funcionales
 sintetizados en la Sección~\ref{sec:sintesis-req}. La columna \emph{Origen}
 remite a los hallazgos del Cuadro~\ref{tab:evidencia}, a los aspectos del
 problema o a una restricción del entorno. La columna \emph{Verificación} indica
-el procedimiento con el que se comprobará el cumplimiento.
+el procedimiento previsto para comprobar el cumplimiento; el resultado se
+revisa en la Sección~\ref{sec:anexo-cumplimiento}.
 
 {\small
 \begin{longtable}{>{\raggedright\arraybackslash}p{1.2cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{3.7cm}}
@@ -524,7 +531,7 @@ Informe de estadísticos por canal que sustente cada exclusión \\
 \addlinespace
 RF-03 & Construir la entrada de tres componentes que exigen los detectores
 profundos mediante una estrategia de relleno declarada y configurable por modelo &
-E8 & Reproducir los techos de recall medidos bajo cada estrategia \\
+E8 & Reproducir la sensibilidad (\emph{recall}) máxima medida bajo cada estrategia \\
 \addlinespace
 RF-04 & Excluir las guardas de unión entre bloques temporales al construir el
 conjunto de evaluación & Estructura del archivo &
@@ -596,7 +603,7 @@ ventana nominal, sin truncamiento arbitrario & E5, P3 &
 Prueba sobre los eventos de mayor duración, con inspección visual \\
 \addlinespace
 RF-11 & Incorporar margen de contexto previo al inicio estimado para tolerar el
-error de onset del detector & E9 &
+error de inicio (\emph{onset}) del detector & E9 &
 Ensayo de sensibilidad frente a desplazamientos controlados del inicio \\
 \addlinespace
 RF-12 & Resolver el solapamiento entre detecciones consecutivas mediante una regla
@@ -775,13 +782,13 @@ de desplazamientos controlados, se midió cuándo empieza el recorte según la
 onda que avisa (Sección~\ref{sec:res-recorte}). \\
 RF-12 & Cumple & El recorte se corta en el aviso siguiente; la regla se probó
 con casos sintéticos. \\
-RF-13 & Parcial & La imagen tiene tamaño fijo, pero la duración absoluta no se
-agrega como dato aparte; se comparó con una ventana fija de 60\,s
-(Sección~\ref{sec:res-clasificador}). \\
+RF-13 & Cumple con cambios & La imagen tiene tamaño fijo. La duración absoluta
+no se agrega como dato aparte: la conserva la ventana fija de 60\,s, que se
+comparó con el recorte (Sección~\ref{sec:res-clasificador}). \\
 RF-14 & Cumple & Cuatro salidas: VT, LP, TR y rechazo, con matrices de
 confusión de cuatro clases. \\
-RF-15 & Parcial & El rechazo se entrena con AV e IC. Por decisión de método no
-se usan ventanas de fondo ni falsas alarmas, porque no se sabe qué son. \\
+RF-15 & Parcial & El rechazo se entrena con AV e IC. Por decisión del profesor
+guía no se usan ventanas de fondo ni falsas alarmas, porque no se sabe qué son. \\
 RF-16 & Cumple con cambios & El desbalance se trata con pesos por clase o con
 la pérdida focal, elegidos en la búsqueda; no se midió un antes y un después
 aislado. \\
@@ -933,8 +940,8 @@ La capacidad de trabajo se estimó al inicio en 20~horas semanales, valor medio 
 una disponibilidad declarada entre 15 y 25~horas, sobre la que se aplica un factor
 de disponibilidad efectiva de 0,8 para absorber interrupciones y tareas
 administrativas. Resultaban 16~horas comprometibles por semana y una capacidad
-total cercana a 208~horas para las 13,1 semanas que restan hasta la entrega final,
-repartidas en tres sprints de cuatro semanas.
+total cercana a 208~horas para las 13,1 semanas que quedaban hasta la entrega
+final, repartidas en tres sprints de cuatro, cuatro y cinco semanas.
 
 Esa cifra dejó de ser válida durante la Etapa 2. El inicio de la práctica
 profesional del autor, mayormente remota, situó la disponibilidad real cerca de
@@ -1025,7 +1032,7 @@ HU-06 & Como responsable del estudio, quiero que la representación de entrada
 conserve la duración del evento, para no perder un rasgo discriminante entre
 clases & EP-3 & B-14, B-15 \\
 \addlinespace
-HU-07 & Como responsable del estudio, quiero saber cuánto afecta el error de onset
+HU-07 & Como responsable del estudio, quiero saber cuánto afecta el error de inicio (\emph{onset})
 a la clasificación, para dimensionar el margen de contexto del recorte & EP-3 &
 B-13, B-21 \\
 \addlinespace
@@ -1176,7 +1183,7 @@ de rechazo & Imp. & RF-14, RF-15 & 7 & Debe \\
 \addlinespace
 B-18 & Redactar el avance documental del sprint & Doc. & --- & 5 & Debe \\
 \addlinespace
-B-19 & Entrenar el clasificador de línea base sobre ventana fija & Imp. & CA-01 &
+B-19 & Entrenar el clasificador de línea base (punto de comparación) sobre ventana fija & Imp. & CA-01 &
 6 & Debe \\
 \midrule
 \multicolumn{4}{r}{\textbf{Comprometido}} & \textbf{58} & \\
@@ -1254,12 +1261,14 @@ Doc. & --- & 8 & Debe \\
 \label{sec:anexo-estado-backlog}
 
 El Cuadro~\ref{tab:estado-backlog} compara cada tarea del backlog con lo que se
-hizo. De las 30 tareas, 18 se completaron como estaban planificadas, 7 se
-completaron con cambios, 2 quedaron parciales y 3 no se hicieron. Las tres no
-hechas responden a decisiones de método: los recortes sin evento quedaron fuera
-del entrenamiento, la duración se evaluó con una ventana fija en vez de
-agregarla como dato, y el efecto del error de inicio se midió con el IoU y con
-la onda que da el aviso en vez de con desplazamientos controlados.
+hizo. De las 30 tareas, 18 se completaron como estaban planificadas, 9 se
+completaron con cambios, 2 quedaron parciales y 1 se descartó por decisión del
+profesor guía: los recortes sin evento quedaron fuera del entrenamiento. En dos
+de las completadas con cambios, la medición planificada se reemplazó por otra
+que responde la misma pregunta: la duración se evaluó con una ventana fija de
+60\,s en vez de agregarla como dato, y el efecto del error de inicio se midió
+con los recortes reales del sistema en vez de con desplazamientos
+controlados.
 
 {\small
 \setlength{\tabcolsep}{4pt}
@@ -1288,17 +1297,19 @@ B-12 & Hecha & Recorte por energía con corte en el aviso siguiente \\
 B-13 & Hecha & Casos sintéticos de solapamiento \\
 B-14 & Hecha & Espectrograma de tamaño fijo a partir de recortes de duración
 variable \\
-B-15 & No hecha & La duración no se agregó como dato aparte; se comparó con una
-ventana fija de 60\,s \\
-B-16 & No hecha & Los recortes sin evento no se usan para entrenar, por
-decisión de método \\
+B-15 & Hecha con cambios & La duración no se agregó como dato aparte: la
+conserva la ventana fija de 60\,s, que se comparó con el recorte \\
+B-16 & Descartada & Los recortes sin evento no se usan para entrenar, por
+decisión del profesor guía \\
 B-17 & Hecha & Conjunto de cuatro clases a partir de las ventanas etiquetadas \\
 B-18 & Hecha & Informe de la Etapa 3 \\
 B-19 & Hecha con cambios & La línea base de ventana fija es de 60\,s, evaluada
 con el mismo protocolo \\
 B-20 & Hecha & Clasificador sobre el recorte, comparado con la ventana fija \\
-B-21 & No hecha & Se reemplazó por la sensibilidad según el IoU del recorte y
-el inicio del recorte según la onda que avisa \\
+B-21 & Hecha con cambios & En vez de desplazamientos controlados, se midieron
+los errores reales: la comparación pareada entre el recorte de referencia y el
+automático, la sensibilidad según el IoU del recorte y el inicio del recorte
+según la onda que avisa \\
 B-22 & Parcial & Pesos por clase y pérdida focal dentro de la búsqueda, sin
 una medición aislada de su efecto \\
 B-23 & Hecha con cambios & Se ajustaron tres redes en vez de una: VGG16,
@@ -1441,3 +1452,132 @@ Capítulo~\ref{cap:diseno} y Anexo~\ref{sec:anexo-glosario} \\
 \end{longtable}
 }
 
+\section{Código y reproducción}
+\label{sec:anexo-codigo}
+
+Todo el código del trabajo está en el repositorio
+\url{https://github.com/Pattoxd45/tesis-sismovolcanica}, junto con este
+documento en la carpeta \texttt{informe}. La traza continua y su catálogo
+están publicados en Zenodo \parencite{espinosacurilem2025dataset}. Los
+registros originales de FRE y las ventanas etiquetadas provienen de la base de
+datos de registro continuo de la universidad, a la que solo se accede desde su
+red, por lo que no están en el repositorio. Los resultados intermedios, las
+curvas de las redes y los pesos de los modelos entrenados quedan en una
+carpeta \texttt{resultados} fuera del repositorio, por su tamaño; cada
+script vuelve a generar lo que le corresponde.
+
+Los scripts se organizan en carpetas según la etapa:
+
+\begin{itemize}
+\item \texttt{scripts/fre3c}: preparación de los datos de FRE y evaluación de
+  los tres detectores sobre la traza continua.
+\item \texttt{scripts/sistema}: detección en ventanas de 300\,s, recorte y
+  espectrogramas de las ventanas etiquetadas, detección en test y sistema
+  completo sobre la traza.
+\item \texttt{scripts/clasificacion}: armado del conjunto de imágenes,
+  búsqueda de la configuración, validación cruzada y resúmenes del
+  clasificador, con los archivos que envían los trabajos a la cola del
+  servidor.
+\item \texttt{scripts/informe}: figuras de este documento hechas con los datos
+  medidos.
+\item \texttt{scripts/winston}: lectura de las tablas Winston de la base de
+  datos de registro continuo, extracción de Z, N y E de las ventanas
+  etiquetadas y comprobación contra el registro original de FRE.
+\item \texttt{scripts/evaluacion}, \texttt{scripts/ventanas} y
+  \texttt{scripts/diagnostico}: evaluación inicial de detectores, de la que se
+  siguen usando algunas funciones comunes.
+\end{itemize}
+
+Cada script empieza con una descripción de lo que hace y de cómo se usa, y los
+scripts con lógica propia, como el recorte por energía o la detección por
+intersección, tienen pruebas con casos sintéticos de resultado conocido en los
+archivos que empiezan por \texttt{test\_}. El Cuadro~\ref{tab:anexo-scripts}
+indica qué script produce cada resultado del documento, en el orden en que se
+corren.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{7.2cm}}
+\caption{Resultados del documento y scripts que los producen.}\label{tab:anexo-scripts}\\
+\cabecera{\textbf{Resultado} & \textbf{Script}}{2}
+Z, N y E de FRE alineadas con la traza y eventos del catálogo
+(Sección~\ref{subsec:traza}) &
+\texttt{fre3c/preparar\_fre3c.py} \\
+Curvas de probabilidad de PhaseNet y EQTransformer &
+\texttt{fre3c/anotar\_fre3c.py} \\
+Comparación de detectores, grilla de umbrales y ventanas, rotación de tramos
+(Sección~\ref{sec:res-detectores}) &
+\texttt{fre3c/grilla\_fre3c.py}, \texttt{fre3c/interseccion\_fre3c.py},
+\texttt{fre3c/barrido\_ps\_fre3c.py}, \texttt{fre3c/tolerancia\_fre3c.py} \\
+Configuración elegida y detección por clase y por onda &
+\texttt{fre3c/configuracion\_fre3c.py} \\
+Calidad del recorte y cómo falla (Sección~\ref{sec:res-recorte}) &
+\texttt{fre3c/recorte\_fre3c.py}, \texttt{fre3c/iou\_fre3c.py},
+\texttt{fre3c/recorte\_detalle\_fre3c.py} \\
+Figuras de la detección y del recorte del Capítulo~\ref{cap:resultados} &
+\texttt{fre3c/figuras\_fre3c.py},
+\texttt{fre3c/figuras\_interseccion\_fre3c.py} \\
+Detección en ventanas de 300\,s sobre la traza &
+\texttt{sistema/ventanas\_fre3c.py} \\
+Espectrogramas de los recortes de las ventanas etiquetadas
+(Sección~\ref{sec:recorte-espectrogramas}) &
+\texttt{sistema/espectrogramas\_recortes.py},
+\texttt{clasificacion/paquete\_db.py} \\
+Detección y recorte en las ventanas de test &
+\texttt{sistema/deteccion\_test.py} \\
+Entrenamiento de una red en un fold &
+\texttt{clasificacion/entrenar\_cnn.py} \\
+Búsqueda de la configuración (Sección~\ref{subsec:res-busqueda}) &
+\texttt{clasificacion/buscar\_cnn.py} \\
+Validación cruzada y test (Sección~\ref{subsec:res-folds}) &
+\texttt{clasificacion/folds\_cnn.py},
+\texttt{clasificacion/resumen\_folds.py} \\
+Figuras del tamaño de entrada y del aumento de datos &
+\texttt{clasificacion/figuras\_aumento.py} \\
+Sistema completo sobre la traza (Sección~\ref{sec:res-sistema}) &
+\texttt{sistema/sistema\_traza.py} \\
+Recorte de referencia contra recorte automático &
+\texttt{sistema/referencia\_traza.py} \\
+Comprobaciones de la diferencia entre test y la traza &
+\texttt{clasificacion/comprobaciones.py} \\
+Figuras hechas con los datos medidos en los Capítulos~\ref{cap:diseno}
+y~\ref{cap:resultados} &
+\texttt{informe/figuras\_tesis.py} \\
+\end{longtable}
+}
+
+La extracción de Z, N y E de las ventanas etiquetadas se hace con los scripts
+de \texttt{scripts/winston}, que leen una copia de las tablas de la base de
+datos de registro continuo. Esa base solo es accesible dentro de la red de la
+universidad, por lo que esos pasos no se pueden reproducir desde fuera de
+ella.
+
+El Cuadro~\ref{tab:anexo-versiones} reúne las versiones usadas. La detección,
+el recorte, el sistema completo y las figuras se corrieron en un computador
+personal con procesador AMD y sin GPU NVIDIA; el entrenamiento de las redes, en
+el servidor de la universidad con una GPU NVIDIA RTX 5090. Las versiones del
+servidor son las que quedaron registradas en el archivo de resultados de cada
+modelo entrenado; las que no quedaron registradas se indican así.
+
+{\small
+\begin{longtable}{lll}
+\caption{Versiones de Python y de las librerías.}\label{tab:anexo-versiones}\\
+\cabecera{\textbf{Componente} & \textbf{Computador personal} & \textbf{Servidor}}{3}
+Python & 3.14.4 & 3.12.3 \\
+PyTorch & 2.13.0 (CPU) & 2.14.1 (CUDA 13.0) \\
+torchvision & 0.28.0 & 0.29.1 \\
+SeisBench & 0.12.3 & no se usa \\
+ObsPy & 1.5.0 & no se usa \\
+NumPy & 2.5.2 & no registrada \\
+SciPy & 1.18.0 & no registrada \\
+pandas & 3.0.5 & no registrada \\
+Optuna & 5.1.0 & no registrada \\
+\end{longtable}
+}
+
+Las semillas de los generadores de números al azar están fijas en los scripts
+que sortean, de modo que el entrenamiento, el aumento de datos y el
+\emph{bootstrap} se pueden repetir. El entrenamiento fija además el modo
+determinista de cuDNN, la librería de NVIDIA que hace los cálculos de la red en
+la GPU; no se comprobó que dos corridas con la misma semilla den exactamente
+los mismos pesos.

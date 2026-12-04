@@ -171,13 +171,14 @@ compara los tramos 1 y 2, que tienen eventos de distinto tipo.
 {\small
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{lrrrrrrr}
-\caption{Eventos evaluados por tramo y horas con registro.}\label{tab:res-tramos}\\
+\caption[Eventos evaluados por tramo y horas con registro]{Eventos evaluados por tramo y horas con registro. Las horas de cada
+tramo están redondeadas; el total exacto es 9,74.}\label{tab:res-tramos}\\
 \cabecera{\textbf{Tramo} & \textbf{Horas} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{AV} & \textbf{IC}}{8}
 1 & 5,75 & 12 & 48 & 33 & 93 & 2 & 12 \\
 2 & 2,82 & 22 & 4 & 4 & 30 & 2 & 9 \\
 3 & 1,16 & 2 & 0 & 0 & 2 & 2 & 27 \\
 \midrule
-Total & 9,73 & 36 & 52 & 37 & 125 & 6 & 48 \\
+Total & 9,74 & 36 & 52 & 37 & 125 & 6 & 48 \\
 \end{longtable}
 }
 
@@ -385,7 +386,7 @@ EQTransformer, unido a 5\,s & 11/36 & 10/52 & 15/37 & 36 = 0,288 & 0,48 & 20,4 &
 
 El mejor es el recorte por energía con corte: 108 de 125 volcánicos bien
 recortados (0,864). La ventana fija solo gana en TR, porque con 81,92\,s cubre
-casi cualquier evento largo; en VT, que duran unos 12\,s, acierta 3 de 36.
+casi cualquier evento largo; en VT, que duran unos 16\,s en mediana, acierta 3 de 36.
 STA/LTA pierde casi todos los TR (4 de 37). Los recortes de EQTransformer duran
 18,4\,s en mediana, y los eventos, 32,6\,s, así que se quedan cortos: recorta
 bien solo 31 volcánicos. Unir los intervalos a 5\,s cambia poco: 2 eventos más
@@ -528,9 +529,10 @@ Cuando el aviso viene de la S, el recorte empieza después del inicio en 35 de 5
 casos, porque la S llega en mediana 4,4\,s después; en esos casos el recorte
 pierde la onda P. Casi todos son TR: en 25 de los 29 TR avisados por la S, el
 recorte empieza tarde, con el aviso 12,9\,s después del inicio en
-mediana. Bajar \texttt{P\_threshold} casi no lo corrige: con 0,02, en 4 de los
-21 recortes que empezaban tarde con 0,10 para las dos ondas el aviso pasa a
-venir de la P, pero solo 1 empieza antes del inicio. En estos eventos, casi
+mediana. Bajar \texttt{P\_threshold} casi no lo corrige. En una medición anterior, con
+umbral 0,10 para las dos ondas, 21 recortes empezaban tarde; con
+\texttt{P\_threshold} en 0,02, en 4 de ellos el aviso pasa a venir de la P,
+pero solo 1 empieza antes del inicio. En estos eventos, casi
 todos TR, PhaseNet no marca una onda P temprana ni con umbrales muy bajos.
 
 % =====================================================================
@@ -1032,7 +1034,7 @@ cinco modelos de cada red.
 \cabecera{\textbf{Etapa} & \textbf{Tiempo total (s)} & \textbf{Por recorte (ms)}}{3}
 Detección con PhaseNet & 10,3 & --- \\
 Recorte por energía & 0,3 & --- \\
-Espectrogramas e imágenes & 13,1 & 11 \\
+Espectrogramas e imágenes & 13,1 & 11,3 \\
 Clasificación con EfficientNet-B0 & 23,5 & 20,4 \\
 Clasificación con ResNet50 & 52,1 & 45,1 \\
 Clasificación con VGG16 & 78,1 & 67,6 \\

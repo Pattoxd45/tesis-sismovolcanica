@@ -15,7 +15,7 @@ permite concentrar su atención en la actividad relevante. En el Complejo
 Volcánico Nevados de Chillán (NVChVC) concurren cinco tipos de señal de interés
 para esa vigilancia: tres de origen volcánico, volcano-tectónicos (VT), de largo
 período (LP) y tremor (TR), y dos que no lo son pero aparecen en el mismo
-registro y con energía comparable, avalanchas (AV) y eventos de hielo o
+registro y con energía comparable, avalanchas (AV) y sismos de hielo o
 \emph{ice-quakes} (IC). El sistema debe distinguir unas de otras, porque solo las
 primeras informan sobre el estado interno del volcán. El punto de partida de
 esta tesis fue \texttt{ovdas-core} \parencite{aracena2025ovdascore}, una
@@ -34,8 +34,8 @@ junto con las siglas, en el glosario del Anexo~\ref{sec:anexo-glosario}.
 \label{subsec:limitaciones}
 
 Esa arquitectura arrastra cuatro limitaciones que no son defectos de
-implementación, sino consecuencias de decisiones de diseño que nunca fueron
-contrastadas empíricamente sobre datos del volcán objetivo.
+implementación, sino consecuencias de decisiones de diseño que, hasta donde se pudo revisar, no
+se habían contrastado con mediciones sobre datos de este volcán.
 
 La primera es que el umbral de detección decide sobre energía y no
 sobre clase. Una avalancha es un transitorio de banda ancha y un
@@ -46,8 +46,9 @@ poblaciones se solapan en la variable sobre la que el umbral decide. La segunda
 es que la elección del detector no está respaldada por evidencia local:
 STA/LTA fue calibrado manualmente y los detectores profundos disponibles hoy
 fueron entrenados con catálogos tectónicos, y \textcite{jiang2021comparacion}
-documentan caídas de \emph{recall} de entre 13\,\% y 56\,\% al aplicarlos fuera
-de su región de entrenamiento.
+documentan caídas de entre 13\,\% y 56\,\% en su sensibilidad (\emph{recall}),
+es decir, en la fracción de los eventos que el detector encuentra, al
+aplicarlos fuera de su región de entrenamiento.
 
 La tercera es que la ventana de análisis es de longitud fija: el
 clasificador opera sobre segmentos de 8\,192 muestras, equivalentes a 81,92\,s
@@ -64,11 +65,12 @@ que es la condición real de uso.
 
 Antes de diseñar el sistema se midieron algunas de esas limitaciones sobre el
 registro. Se usó la traza continua de 10,18\,h del conjunto de datos público
-asociado a \textcite{espinosacurilem2026segmentacion}
-\parencite{espinosacurilem2025dataset}, con su catálogo de eventos. Tres hechos
+que acompaña al trabajo de \textcite{espinosacurilem2026segmentacion},
+publicado por \textcite{espinosacurilem2025dataset}, con su catálogo de
+eventos. Tres hechos
 fijan el problema. El primero es que cerca de un tercio de los eventos del
-catálogo son avalanchas o \emph{ice-quakes}: 73 de los 203 eventos utilizables
-en la evaluación inicial, un 36\,\%. Las clases no volcánicas no son un caso
+catálogo son avalanchas o \emph{ice-quakes}: 73 de los 203 eventos que se pudieron
+usar en la evaluación inicial, de los 205 del catálogo, un 36\,\%. Las clases no volcánicas no son un caso
 marginal, y los detectores las encuentran tan bien como a las volcánicas. El
 segundo es que la duración de los eventos va de 3,4 a 240,8\,s, y la mediana de
 los tremores, 87,8\,s, supera los 81,92\,s de la ventana fija: una ventana de
@@ -98,8 +100,8 @@ alterar la lectura del estado del volcán.
 operativos: el objetivo es el reconocimiento en tiempo real sobre registro
 continuo, no la clasificación de eventos previamente aislados por un analista.
 
-A esa evidencia documental se suma una medición propia sobre el sistema en
-operación: al ejecutar \texttt{ovdas-core} sobre sus archivos de prueba, el
+A esa evidencia documental se suma una medición propia sobre
+\texttt{ovdas-core}: al ejecutarlo sobre sus archivos de prueba, el
 módulo OOD rechaza entre el 59\,\% y el 100\,\% de los eventos detectados según
 el archivo, asignándoles la etiqueta \enquote{OT}. Un sistema que descarta esa
 proporción de lo que él mismo detecta traslada al analista el trabajo que
@@ -108,7 +110,7 @@ debía ahorrarle.
 Las partes interesadas de este trabajo son dos. La primera es el profesor guía,
 que actúa como contraparte académica y fija el criterio con el que se evaluará
 el resultado. La segunda son los profesionales del área de geología, que serían
-quienes emplearan el sistema y sobre quienes recae hoy la carga de detectar y
+quienes usarían el sistema y sobre quienes recae hoy la carga de detectar y
 clasificar manualmente los eventos del registro continuo.
 
 El valor que ambos esperan es el mismo: un detector y un clasificador
@@ -116,8 +118,8 @@ automáticos no reemplazan el juicio del especialista, sino que reducen el
 volumen de señal que debe revisar a mano y le devuelven tiempo para las tareas
 que sí exigen su criterio, como la interpretación del estado del volcán. En ese
 sentido este trabajo se plantea como herramienta de apoyo y no de reemplazo, y
-por la misma razón la clase de rechazo pesa tanto como las tres clases
-volcánicas: cada avalancha o sismo de hielo que el sistema propague como
+por la misma razón la clase de rechazo también importa, aunque las métricas
+principales se calculen sobre las tres clases volcánicas: cada avalancha o sismo de hielo que el sistema propague como
 evento volcánico es una revisión manual que el especialista no debería haber
 tenido que hacer, y cada evento volcánico que descarte es información que no
 llega a quien debe interpretarla. Corresponde declarar el alcance de esta
@@ -152,26 +154,32 @@ entrenamiento y sigue siendo el detector desplegado en numerosos
 observatorios, pero su desempeño depende de la calibración manual de umbrales
 y ventanas, y no se adapta a cambios en el régimen de ruido.
 
-\textcite{zhu2019phasenet} presentan PhaseNet, un método de \emph{picking} de
-fases P y S basado en una U-Net unidimensional que produce, para cada instante,
-una distribución de probabilidad sobre arribo P, arribo S y ruido. Fue entrenado
+\textcite{zhu2019phasenet} presentan PhaseNet, un método para marcar el instante
+de llegada (\emph{picking}) de las ondas P y S, las dos primeras ondas
+que llegan de un sismo. Se basa en una U-Net unidimensional, una red que
+comprime la señal y la vuelve a expandir para dar una respuesta en cada
+instante: la probabilidad de que llegue una onda P, una onda S o solo ruido. Fue entrenado
 con más de 700\,000 formas de onda del norte de California, un catálogo
 puramente tectónico, y reporta F1$_P$ = 0,896 y F1$_S$ = 0,801 en esa misma
-región. Es el más liviano de los detectores profundos considerados, factor
+región; el F1 es una medida entre 0 y 1 que combina cuántos eventos se
+encuentran y cuántos de los avisos son correctos, y se define en la
+Sección~\ref{sec:protocolo}. Es el más liviano de los detectores profundos considerados, factor
 relevante bajo la restricción de inferencia en CPU de la
 Sección~\ref{sec:alcances}. \textcite{mousavi2020eqtransformer} presentan
-EQTransformer, que resuelve simultáneamente detección y \emph{picking} mediante
-atención jerárquica sobre el catálogo STEAD y, a diferencia de PhaseNet, entrega
+EQTransformer, que resuelve a la vez la detección y el marcado de las ondas,
+entrenado con STEAD, un conjunto mundial de sismos tectónicos etiquetados, y
+usando mecanismos de atención (\emph{attention}), que deciden qué partes de la señal pesan más en
+cada respuesta. A diferencia de PhaseNet, entrega
 un canal de detección que delimita el evento además de los arribos. La
 distinción es determinante aquí: solo los detectores que delimitan pueden
 alimentar directamente un recorte. Ambos se emplean a través de
-\texttt{seisbench} \parencite{woollam2022seisbench}, que unifica su interfaz.
+SeisBench \parencite{woollam2022seisbench}, que unifica su interfaz.
 
 \subsection{Generalización fuera del dominio de entrenamiento}
 
 \textcite{jiang2021comparacion} comparan ambos modelos sobre las réplicas de
 los terremotos de Yangbi y Maduo, fuera de su región de entrenamiento, y
-documentan caídas de \emph{recall} de entre 13\,\% y 56\,\% respecto de lo
+documentan caídas de sensibilidad de entre 13\,\% y 56\,\% respecto de lo
 publicado, además de que PhaseNet supera a EQTransformer en ese contexto pese a
 su menor complejidad. Este resultado es la justificación metodológica central de
 OE1: el desempeño publicado no se asume, se verifica sobre datos locales.
@@ -201,7 +209,9 @@ pese a existir ejemplos etiquetados de ellas.
 clasificación en una sola pasada: apilan las formas de onda de hasta ocho
 estaciones en una imagen bidimensional y aplican segmentación semántica que
 asigna una clase por píxel entre fondo y cinco tipos de evento, con F1 = 0,91 e
-IoU = 0,88 usando UNet sobre ventanas de 80\,s. El enfoque se toma como punto de
+IoU = 0,88 usando una U-Net sobre ventanas de 81,92\,s; el IoU mide cuánto
+coincide lo delimitado con el evento real y se define en la
+Sección~\ref{sec:etiquetado}. El enfoque se toma como punto de
 comparación de resultados pero no se adopta: al fundir detección y clasificación
 en un solo modelo eliminaría la comparación independiente de detectores, que es
 el objeto de OE1. El conjunto de datos publicado junto a ese trabajo
@@ -232,7 +242,7 @@ trabajos revisados, para un clasificador de máquinas de vectores de soporte en
 otro volcán \parencite{soto2016llaima}; para redes convolucionales y en el
 NVChVC no se ha medido, pese a que esa es la condición de operación real. Tercero, la ventana de longitud
 fija es una convención heredada de la visión computacional y no una propiedad
-de los datos sísmicos, cuyas duraciones abarcan dos órdenes de magnitud. La
+de los datos sísmicos, cuyas duraciones abarcan casi dos órdenes de magnitud. La
 contribución de esta tesis, en consecuencia, no consiste en proponer
 arquitecturas de red nuevas sino en configurar, adaptar y evaluar componentes
 existentes para construir un sistema integrado ajustado a este problema, y en
@@ -287,7 +297,8 @@ respectivamente, todos iguales o inferiores al del objetivo general.
 Los cuatro objetivos específicos se formularon verificando los cinco criterios
 SMART: que sean específicos, medibles, alcanzables, relevantes y con un plazo.
 El Cuadro~\ref{tab:smart} resume, para cada uno, el criterio medible con el que
-se comprueba su cumplimiento y la etapa del trabajo en que se cerró. El
+se comprueba su cumplimiento y la etapa del trabajo en que se cerró; el
+calendario académico divide la evaluación del trabajo en cuatro etapas. El
 desglose completo de los cinco criterios está en el Anexo~\ref{sec:anexo-smart},
 y los cambios respecto de la formulación inicial, en el
 Anexo~\ref{sec:anexo-cambios}.
@@ -440,7 +451,8 @@ componentes, dos hallazgos cambiaron: los detectores ya no son
 indistinguibles (E1 y E2), porque PhaseNet llega a una sensibilidad que los
 otros dos no alcanzan (Sección~\ref{sec:res-detectores}).
 
-Conviene explicitar aquí la tensión de diseño que surge de E5. Una red
+Conviene explicitar aquí la tensión de diseño que surge de E5, según el cual los
+eventos duran entre 3,4 y 240,8\,s. Una red
 convolucional exige entrada de dimensiones fijas, mientras que las duraciones
 observadas abarcan casi dos órdenes de magnitud. Reconciliar ambas exigencias es
 el problema central del bloque C y la razón de ser del segundo objetivo
@@ -560,7 +572,7 @@ implementación y el tercero la validación y el cierre documental. Ante una
 desviación se aplicó la política de detener una tarea que superara su
 estimación en más del 50\,\% y reevaluar el alcance, en lugar de absorber la
 holgura de forma silenciosa. Al cierre, de las 30 tareas del backlog, 18 se
-completaron como estaban planificadas, 7 se completaron con cambios, 2 quedaron
-parciales y 3 no se hicieron, por decisiones de método que se explican en el
+completaron como estaban planificadas, 9 se completaron con cambios, 2 quedaron
+parciales y 1 se descartó por decisión del profesor guía, como se explica en el
 Anexo~\ref{sec:anexo-estado-backlog}. Los cambios respecto de la planificación
 inicial están en el Anexo~\ref{sec:anexo-cambios}.

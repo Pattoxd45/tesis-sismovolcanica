@@ -125,7 +125,7 @@ acierta mucho menos que uno bien recortado.
 
 El punto más débil del clasificador para operar sobre registro continuo son
 los recortes sin caja, es decir, los que no tocan ningún evento del catálogo.
-Por decisión de método no se usaron para entrenar, porque no se sabe qué son,
+Por decisión del profesor guía no se usaron para entrenar, porque no se sabe qué son,
 y el clasificador manda a la clase de rechazo solo entre un cuarto y un tercio
 de ellos. En la traza eso deja entre 60 y 68 recortes por hora llamados
 volcánicos sin un evento del catálogo detrás. Una parte podría ser eventos
@@ -175,7 +175,7 @@ no por costo.
 \label{sec:disc-comparacion}
 
 Los trabajos más cercanos usan el mismo volcán y el mismo conjunto publicado.
-\textcite{espinosacurilem2026segmentacion} segmentan con una UNet ventanas de
+\textcite{espinosacurilem2026segmentacion} segmentan con una U-Net ventanas de
 81,92\,s armadas con la componente vertical de hasta ocho estaciones, y
 obtienen en su conjunto de prueba un F1 macro de 0,91 sobre cinco clases (VT
 0,92, LP 0,88, TR 0,93, AV 0,90 e IC 0,93) y un IoU medio de 0,88.
