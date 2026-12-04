@@ -284,6 +284,16 @@ Todo el sistema usa una sola estación, FRE. Los trabajos con varias
 estaciones rinden más, y la asociación entre estaciones es la forma habitual de
 descartar falsas alarmas, pero queda fuera del alcance de este trabajo.
 
+Las ventanas etiquetadas se repartieron entre desarrollo y test de a una, no por
+fecha. De las 1.159 ventanas de test que tienen recortes, 78 (6,7\,\%) se cruzan
+en el tiempo con alguna ventana de desarrollo, y en 35 (3,0\,\%) el evento
+principal de test cae dentro de una ventana de desarrollo, así que su señal se
+vio al entrenar. Por clase, eso ocurre en 14 de 300 VT, 2 de 288 LP, 2 de 279
+TR, 6 de 120 AV y 11 de 172 IC. El efecto sobre test es menor y lo haría algo
+optimista, pero no explica la caída de VT en la traza: aunque esos 14 VT se
+hubieran acertado solo por haberse visto, son menos del 5\,\% de los VT de
+test, y la diferencia con la traza va de 0,2 a 0,3.
+
 La traza continua tiene 125 eventos volcánicos, y algunas clases quedan con
 pocos recortes (24 TR bien recortados, 35 VT). Los intervalos de confianza
 son anchos y varias diferencias no se pueden distinguir del azar. Además, los

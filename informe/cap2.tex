@@ -163,7 +163,9 @@ Las ventanas vienen separadas en dos grupos: \emph{desarrollo}, para entrenar
 y validar, dividido a su vez en cinco partes (\emph{folds}), y \emph{test},
 que se reserva para la evaluación final. Separar por ventana, y no por evento
 recortado, evita que recortes de una misma ventana queden a la vez en
-entrenamiento y en evaluación.
+entrenamiento y en evaluación. Como las ventanas se reparten de a una y no por
+fecha, dos ventanas cercanas en el tiempo pueden quedar en grupos distintos y
+cruzarse; cuánto ocurre se mide en la Sección~\ref{sec:disc-limitaciones}.
 
 Para cada ventana se extrajeron Z, N y E de FRE desde la base de datos que
 guarda el registro continuo. Esa base usa Winston, un servidor de datos
