@@ -32,7 +32,7 @@ sobre los 9.102 eventos del conjunto publicado de este complejo.
 \caption[Duración y frecuencia de cada clase de evento]{Duración y
 frecuencia de cada clase en el conjunto publicado del Complejo Volcánico
 Nevados de Chillán, según \textcite{espinosacurilem2026segmentacion}: duración
-mínima, media y máxima; frecuencia del máximo de energía, en promedio; y banda
+mínima, media y máxima; frecuencia del máximo de energía; y banda
 que contiene el 95\,\% de la energía.}\label{tab:clases}\\
 \cabecera{\textbf{Clase} & \textbf{Origen} & \textbf{Mín. (s)} & \textbf{Media (s)} & \textbf{Máx. (s)} & \textbf{Frecuencia (Hz)}}{6}
 VT & Fractura de roca en los conductos del volcán & 7,5 & 16,6 & 32,1 & 5,7 (1,9--12,1) \\
@@ -433,13 +433,13 @@ conjunto.}\label{tab:recortes-folds}\\
 \endhead
 \bottomrule
 \endlastfoot
-VT & 245 & 235 & 240 & 262 & 256 & 336 & 1.574 \\
-LP & 563 & 541 & 512 & 514 & 520 & 676 & 3.326 \\
-TR & 210 & 203 & 221 & 200 & 188 & 244 & 1.266 \\
-AV & 94 & 103 & 104 & 95 & 102 & 133 & 631 \\
-IC & 123 & 151 & 142 & 127 & 145 & 191 & 879 \\
-Fuera & 1.063 & 1.141 & 1.116 & 1.033 & 1.042 & 1.355 & 6.750 \\
-Sin caja & 3.629 & 3.519 & 3.551 & 3.650 & 3.767 & 4.686 & 22.802 \\
+VT & 245 & 235 & 240 & 262 & 256 & 336 & 1.574 \\*
+LP & 563 & 541 & 512 & 514 & 520 & 676 & 3.326 \\*
+TR & 210 & 203 & 221 & 200 & 188 & 244 & 1.266 \\*
+AV & 94 & 103 & 104 & 95 & 102 & 133 & 631 \\*
+IC & 123 & 151 & 142 & 127 & 145 & 191 & 879 \\*
+Fuera & 1.063 & 1.141 & 1.116 & 1.033 & 1.042 & 1.355 & 6.750 \\*
+Sin caja & 3.629 & 3.519 & 3.551 & 3.650 & 3.767 & 4.686 & 22.802 \\*
 \midrule
 Total & 5.927 & 5.893 & 5.886 & 5.881 & 6.020 & 7.621 & 37.228 \\
 \end{longtable}
@@ -769,12 +769,12 @@ Cuadro~\ref{tab:espacio} muestra los valores probados.
 \endhead
 \bottomrule
 \endlastfoot
-Optimizador & AdamW; SGD con momentum 0,9 \\
-Tasa de aprendizaje & 0,01; 0,001; 0,0001; 0,00001 \\
-Dropout & 0,2; 0,3 \\
-Tamaño de lote & 16; 32 \\
-Weight decay & 0; 0,0001 \\
-Función de pérdida & entropía cruzada con pesos por clase; pérdida focal \\
+Optimizador & AdamW; SGD con momentum 0,9 \\*
+Tasa de aprendizaje & 0,01; 0,001; 0,0001; 0,00001 \\*
+Dropout & 0,2; 0,3 \\*
+Tamaño de lote & 16; 32 \\*
+Weight decay & 0; 0,0001 \\*
+Función de pérdida & entropía cruzada con pesos por clase; pérdida focal \\*
 \midrule
 Fijos & ajuste de la red completa; duración mínima de 5\,s; sin las imágenes
 ``sin caja''; máximo 50 épocas; parada temprana con paciencia 5; aumento de
