@@ -56,8 +56,6 @@ entrenamiento de redes neuronales. CUDA es el sistema de NVIDIA para usarla. \\
 Decibel (dB) & Escala para expresar energía en la que cada 10\,dB equivalen a
 multiplicar la energía por diez. Aquí, la energía de cada frecuencia en el
 espectrograma. \\
-Densidad espectral de potencia & Energía de la señal por cada hercio de
-frecuencia. Es lo que muestra cada columna del espectrograma. \\
 Desviación estándar & Medida de cuánto se alejan los valores de su promedio. \\
 Detector & Programa que recorre la señal continua y marca dónde parece haber
 un evento. \\
@@ -106,9 +104,6 @@ IC (\emph{ice-quake}) & Sismo producido por la fractura del hielo de los
 glaciares del volcán. No es volcánico, así que va a la clase de rechazo. \\
 ImageNet & Colección de más de un millón de fotografías etiquetadas, usada para
 preentrenar redes de imágenes. \\
-Interpolación bilineal & Forma de cambiar el tamaño de una imagen: cada píxel
-nuevo es un promedio ponderado de los cuatro píxeles originales más
-cercanos. \\
 Intersección (detección por) & Criterio con que se cuenta una detección: un
 evento está detectado si algún intervalo del detector comparte al menos un
 instante con él. \\
@@ -124,8 +119,6 @@ movimiento de fluidos dentro del volcán; suele durar menos de un minuto. \\
 Matriz de confusión & Tabla que cruza la clase real, en las filas, con la
 clase que asignó el clasificador, en las columnas. Normalizada por fila, cada
 fila muestra a dónde va cada clase. \\
-Media móvil & Promedio de los valores dentro de un intervalo que se desplaza
-a lo largo de la señal. La envolvente es una media móvil de 1\,s. \\
 Mediana & Valor que queda al medio cuando se ordenan los datos: la mitad queda
 bajo él y la otra mitad sobre él. \\
 Muestra & Cada valor registrado de la señal. A 100\,Hz hay 100 muestras por
@@ -196,10 +189,6 @@ terrestre, no por un volcán. PhaseNet y EQTransformer se entrenaron con
 sismos de este tipo. \\
 Slurm & Sistema que ordena en una cola los trabajos que se envían a un servidor
 compartido. \\
-Softmax y sigmoide & Funciones que convierten las salidas de la red en
-probabilidades. La softmax reparte la probabilidad entre las cuatro clases, de
-modo que suman 1; la sigmoide da a cada clase una probabilidad propia, entre 0
-y 1. \\
 \emph{Stacking} & Parámetro de SeisBench: cómo se juntan las predicciones de
 ventanas que se solapan, por promedio o por máximo. \\
 STA/LTA & Detector clásico que compara la energía media de una ventana corta
@@ -213,9 +202,6 @@ TR (tremor) & Señal volcánica continua, de minutos a horas, asociada al
 movimiento sostenido de fluidos dentro del volcán. \\
 Transferencia de aprendizaje & Partir de una red ya entrenada para otra tarea
 y ajustarla a la nueva. \\
-Transformada de Fourier & Cálculo que descompone un tramo de señal en
-oscilaciones de distintas frecuencias e indica cuánta energía hay en cada
-una. Es la base del espectrograma. \\
 Traza continua & Registro sísmico sin cortes de un periodo. Aquí, 10,18\,h en
 tres tramos de fechas distintas. \\
 Umbral & Valor que una medida debe superar para tomar una decisión, por
@@ -224,9 +210,6 @@ Validación & Datos que no se usan para entrenar y sirven para decidir cuándo
 parar y qué configuración elegir. \\
 Ventana & Tramo de señal de largo fijo. Una ventana etiquetada es un tramo de
 300\,s con un evento al centro y las cajas de los eventos que contiene. \\
-Ventana de Hann & Curva que pondera cada tramo de señal antes de la
-transformada de Fourier: vale cero en los extremos y uno al centro, para que
-el corte del tramo no agregue frecuencias falsas. \\
 VGG16 & Red convolucional de 16 capas, de diseño simple y con muchos
 parámetros. \\
 VT (volcano-tectónico) & Evento volcánico producido por la ruptura de roca
@@ -639,9 +622,8 @@ RF-16 & Aplicar y documentar un tratamiento explícito del desbalance entre clas
 Conteos del conjunto &
 Reporte de métricas macro y por clase antes y después del tratamiento \\
 \addlinespace
-RF-17 & Ajustar por transferencia de aprendizaje y comparar tres CNN
-preentrenadas, VGG16, ResNet50 y EfficientNet-B0, bajo un protocolo de
-entrenamiento y evaluación reproducible & OE3 &
+RF-17 & Ajustar por transferencia de aprendizaje una CNN preentrenada, bajo un
+protocolo de entrenamiento y evaluación reproducible & OE3 &
 La re-ejecución con la misma semilla reproduce las métricas dentro de la
 tolerancia declarada \\
 \bottomrule
@@ -1033,9 +1015,8 @@ HU-08 & Como analista del observatorio, quiero que las avalanchas y los sismos d
 hielo no se reporten como eventos volcánicos, para no revisar manualmente falsas
 identificaciones & EP-4 & B-16, B-17, B-27 \\
 \addlinespace
-HU-09 & Como responsable del estudio, quiero ajustar y comparar tres CNN
-preentrenadas bajo un protocolo reproducible, para que el resultado sea
-replicable & EP-4 & B-19,
+HU-09 & Como responsable del estudio, quiero ajustar una CNN preentrenada bajo
+un protocolo reproducible, para que el resultado sea replicable & EP-4 & B-19,
 B-20, B-22, B-23 \\
 \addlinespace
 HU-10 & Como analista del observatorio, quiero saber cuánto se degrada el
@@ -1402,16 +1383,14 @@ Sección~\ref{subsec:protocolo-deteccion} \\
 \addlinespace
 El entrenamiento usa ventanas etiquetadas de 300\,s con las tres componentes
 de FRE, en vez de las ventanas de 81,92\,s del conjunto publicado &
-Decisión del profesor guía; permite usar la misma estación y las mismas
-componentes que la detección &
+Necesidad de usar la misma estación y las mismas componentes que la
+detección &
 Sección~\ref{subsec:ventanas} \\
 \addlinespace
 Se comparan VGG16, ResNet50 y EfficientNet-B0, con búsqueda de la
-configuración, aumento de datos, parada temprana y cinco folds; el OE3 nombra
-las tres redes &
+configuración, aumento de datos, parada temprana y cinco folds &
 Pedido del profesor guía &
-Secciones~\ref{sec:objetivos}, \ref{sec:clasificador-transferencia}
-y~\ref{sec:res-clasificador} \\
+Secciones~\ref{sec:clasificador-transferencia} y~\ref{sec:res-clasificador} \\
 \addlinespace
 Los recortes que no corresponden a ningún evento quedan fuera del
 entrenamiento y de las métricas, y se informa a qué clase los asigna el
