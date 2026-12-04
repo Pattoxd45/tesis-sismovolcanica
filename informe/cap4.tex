@@ -243,9 +243,9 @@ clase peor recortada: 0,65 en la traza y en test
 (Sección~\ref{sec:recorte-espectrogramas} y
 Sección~\ref{sec:res-deteccion-test}). \\
 \addlinespace
-OE3 & Ajustar por transferencia una CNN que clasifique en VT, LP, TR y
-rechazo, con protocolo reproducible &
-Cumplido con tres redes (VGG16, ResNet50 y EfficientNet-B0), búsqueda de la
+OE3 & Ajustar por transferencia y comparar VGG16, ResNet50 y EfficientNet-B0
+para clasificar en VT, LP, TR y rechazo, con protocolo reproducible &
+Cumplido con las tres redes, búsqueda de la
 configuración y validación cruzada de cinco folds. F1 macro de VT, LP y TR en
 test de 0,834 a 0,843. Los datos, las particiones y la semilla quedan fijos;
 no se comprobó repitiendo una corrida que dé exactamente lo mismo
@@ -281,6 +281,13 @@ umbral de IoU de 0,3 y los límites del aumento de datos (desplazamiento del
 rango de colores de hasta 5\,dB, ancho de 50 a 70\,dB y deformación solo en el
 tiempo) son decisiones propias de este trabajo, explicadas en el
 Capítulo~\ref{cap:diseno}, y otras elecciones podrían cambiar los resultados.
+
+Las redes se entrenaron solo con recortes automáticos. La comparación con el
+recorte de referencia mide cuánto cambia la clasificación de esas redes al
+recibir el inicio y el fin del catálogo, pero no cuánto pierde una red
+entrenada con el inicio y el fin marcados por los analistas al recibir recortes
+automáticos, que es la condición que describe la
+Sección~\ref{subsec:limitaciones}.
 
 Los recortes sin caja no se usaron para entrenar, y el clasificador llama
 volcánicos a la mayoría de ellos. El catálogo se tomó como la verdad, sin

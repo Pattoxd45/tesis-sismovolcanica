@@ -10,7 +10,7 @@ en el Capítulo~\ref{cap:introduccion} señalaba que faltaban tres cosas: eviden
 local de qué detector conviene usar, un recorte que se ajuste a la duración
 real de los eventos y una medición de cuánto desempeño pierde el clasificador
 al pasar de recortes de referencia a recortes automáticos. Las tres quedaron
-medidas.
+medidas; la tercera, para clasificadores entrenados con recortes automáticos.
 
 \section{Conclusiones por objetivo}
 
@@ -59,6 +59,11 @@ falsas alarmas que el clasificador no rechaza.
 \section{Recomendaciones y trabajo futuro}
 
 Las recomendaciones salen de lo que los resultados mostraron como más débil.
+
+Entrenar las redes con el inicio y el fin que marcaron los analistas y medir
+cuánto pierden al recibir recortes automáticos. Es la otra mitad de la
+pregunta del OE4: en este trabajo se midió el caso contrario, redes entrenadas
+con recortes automáticos que reciben el recorte de referencia.
 
 Entrenar la clase de rechazo también con recortes que no corresponden a ningún
 evento, o agregar una etapa que descarte falsas detecciones antes del
