@@ -195,6 +195,22 @@ prueba difieren en composición y en balance de clases. Aun así, la diferencia
 mayor está en TR (0,93 contra 0,79 a 0,82), que es justamente la clase que el
 recorte automático delimita peor.
 
+Sobre esta misma traza continua, \textcite{espinosacurilem2026segmentacion}
+evaluaron también su sistema completo, con hasta ocho estaciones. Con la
+U-Net, su mejor red, la sensibilidad media por clase (el promedio de la
+sensibilidad de las cinco clases, incluidas AV e IC) es 0,68 si se exige la
+clase correcta, y 0,78 si basta con encontrar el evento. Aquí, con una sola
+estación, la sensibilidad completa volcánica va de 0,646 a 0,704, y la
+detección llega a 0,952. Las medidas tampoco son iguales: allá un evento
+cuenta como encontrado si al menos la mitad de lo que el sistema marcó cae
+dentro de él, las cifras se promedian sobre nueve formas de recorrer la traza
+y las detecciones de amplitud baja se descartan con un umbral; aquí se exige un IoU
+de 0,3 o más y se cuentan solo los volcánicos. Aun así, los dos sistemas
+quedan en el mismo orden sobre el mismo registro, y los dos encuentran en las
+falsas detecciones una de las principales dificultades del registro continuo. Allá la
+traza se procesa en entre 4\,s y 5\,min con una tarjeta gráfica; aquí, en
+entre 47 y 102\,s con el procesador de un computador personal.
+
 El trabajo de \textcite{soto2016llaima}, sobre el volcán Llaima y con una
 estación, enfrentó la misma pregunta con un clasificador de máquinas de
 vectores de soporte. Entrenado con recortes del detector, rindió 85,05\,\% de

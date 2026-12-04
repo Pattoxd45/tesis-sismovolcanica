@@ -812,56 +812,60 @@ bien a la vez: aunque el clasificador acertara todos los recortes, el sistema
 llegaría a 0,972 en VT, 0,962 en LP, 0,649 en TR y 0,872 en los volcánicos.
 El Cuadro~\ref{tab:res-sistema} da los resultados con el recorte y el
 Cuadro~\ref{tab:res-sistema-fija}, con la ventana fija de 60\,s. Cada cifra
-es el promedio de los cinco modelos de cada red; junto al F1 macro y a la
-sensibilidad completa volcánica va la desviación estándar.
+es el promedio de los cinco modelos de cada red, con su desviación estándar
+y, debajo, el mínimo y el máximo.
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
-\caption{Sistema completo en la traza continua, con el recorte. Entre
-paréntesis, cuántos recortes o eventos entran en cada cifra.}\label{tab:res-sistema}\\
+\caption[Sistema completo en la traza continua, con el recorte]{Sistema
+completo en la traza continua, con el recorte: promedio y desviación estándar
+de los cinco modelos de cada red y, debajo, mínimo y máximo entre corchetes.
+Entre paréntesis, cuántos recortes o eventos entran en cada
+cifra.}\label{tab:res-sistema}\\
 \cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
 \multicolumn{4}{l}{\textit{Clasificación de los recortes con IoU de 0,3 o más}}\\*
-F1 macro de VT, LP y TR & 0,717 $\pm$ 0,023 & 0,770 $\pm$ 0,029 & 0,719 $\pm$ 0,037 \\
-Sensibilidad VT (35) & 0,594 & 0,691 & 0,583 \\
-Sensibilidad LP (50) & 0,932 & 0,892 & 0,872 \\
-Sensibilidad TR (24) & 0,667 & 0,800 & 0,700 \\
-Sensibilidad rechazo (40) & 0,465 & 0,540 & 0,595 \\
+F1 macro de VT, LP y TR & 0,717 $\pm$ 0,023 \newline [0,695; 0,753] & 0,770 $\pm$ 0,029 \newline [0,740; 0,806] & 0,719 $\pm$ 0,037 \newline [0,658; 0,759] \\
+Sensibilidad VT (35) & 0,594 $\pm$ 0,055 \newline [0,514; 0,657] & 0,691 $\pm$ 0,084 \newline [0,571; 0,771] & 0,583 $\pm$ 0,089 \newline [0,486; 0,657] \\
+Sensibilidad LP (50) & 0,932 $\pm$ 0,046 \newline [0,880; 0,980] & 0,892 $\pm$ 0,044 \newline [0,840; 0,960] & 0,872 $\pm$ 0,030 \newline [0,840; 0,900] \\
+Sensibilidad TR (24) & 0,667 $\pm$ 0,078 \newline [0,583; 0,792] & 0,800 $\pm$ 0,062 \newline [0,708; 0,875] & 0,700 $\pm$ 0,062 \newline [0,625; 0,792] \\
+Sensibilidad rechazo (40) & 0,465 $\pm$ 0,096 \newline [0,350; 0,575] & 0,540 $\pm$ 0,164 \newline [0,425; 0,825] & 0,595 $\pm$ 0,086 \newline [0,500; 0,725] \\
 \midrule
 \multicolumn{4}{l}{\textit{Sensibilidad completa}}\\*
-VT (36) & 0,578 & 0,672 & 0,567 \\
-LP (52) & 0,896 & 0,858 & 0,838 \\
-TR (37) & 0,432 & 0,519 & 0,454 \\
-Volcánicos (125) & 0,667 $\pm$ 0,012 & 0,704 $\pm$ 0,020 & 0,646 $\pm$ 0,031 \\
-AV (6) & 0,533 & 0,467 & 0,400 \\
-IC (48) & 0,321 & 0,392 & 0,446 \\
+VT (36) & 0,578 $\pm$ 0,053 \newline [0,500; 0,639] & 0,672 $\pm$ 0,082 \newline [0,556; 0,750] & 0,567 $\pm$ 0,087 \newline [0,472; 0,639] \\
+LP (52) & 0,896 $\pm$ 0,044 \newline [0,846; 0,942] & 0,858 $\pm$ 0,042 \newline [0,808; 0,923] & 0,838 $\pm$ 0,029 \newline [0,808; 0,865] \\
+TR (37) & 0,432 $\pm$ 0,051 \newline [0,378; 0,514] & 0,519 $\pm$ 0,040 \newline [0,459; 0,568] & 0,454 $\pm$ 0,040 \newline [0,405; 0,514] \\
+Volcánicos (125) & 0,667 $\pm$ 0,012 \newline [0,656; 0,688] & 0,704 $\pm$ 0,020 \newline [0,680; 0,728] & 0,646 $\pm$ 0,031 \newline [0,608; 0,680] \\
+AV (6) & 0,533 $\pm$ 0,247 \newline [0,167; 0,833] & 0,467 $\pm$ 0,217 \newline [0,333; 0,833] & 0,400 $\pm$ 0,149 \newline [0,167; 0,500] \\
+IC (48) & 0,321 $\pm$ 0,052 \newline [0,271; 0,375] & 0,392 $\pm$ 0,114 \newline [0,292; 0,583] & 0,446 $\pm$ 0,060 \newline [0,396; 0,542] \\
 \midrule
-Recortes sin caja clasificados como volcánicos, por hora & 67,9 & 64,5 & 60,0 \\
+Recortes sin caja clasificados como volcánicos, por hora & 67,9 $\pm$ 4,5 \newline [62,3; 74,6] & 64,5 $\pm$ 18,6 \newline [31,3; 74,6] & 60,0 $\pm$ 12,3 \newline [38,3; 67,1] \\
 \end{longtable}
 }
 
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
-\caption{Sistema completo en la traza continua, con la ventana fija de
-60\,s.}\label{tab:res-sistema-fija}\\
+\caption[Sistema completo en la traza continua, con la ventana fija de
+60\,s]{Sistema completo en la traza continua, con la ventana fija de 60\,s,
+con las mismas cifras que el Cuadro~\ref{tab:res-sistema}.}\label{tab:res-sistema-fija}\\
 \cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
 \multicolumn{4}{l}{\textit{Clasificación de los recortes con IoU de 0,3 o más}}\\*
-F1 macro de VT, LP y TR & 0,710 $\pm$ 0,028 & 0,708 $\pm$ 0,038 & 0,720 $\pm$ 0,013 \\
-Sensibilidad VT (35) & 0,680 & 0,680 & 0,743 \\
-Sensibilidad LP (50) & 0,904 & 0,836 & 0,860 \\
-Sensibilidad TR (24) & 0,625 & 0,642 & 0,642 \\
-Sensibilidad rechazo (40) & 0,470 & 0,600 & 0,510 \\
+F1 macro de VT, LP y TR & 0,710 $\pm$ 0,028 \newline [0,682; 0,743] & 0,708 $\pm$ 0,038 \newline [0,642; 0,738] & 0,720 $\pm$ 0,013 \newline [0,706; 0,740] \\
+Sensibilidad VT (35) & 0,680 $\pm$ 0,068 \newline [0,571; 0,743] & 0,680 $\pm$ 0,079 \newline [0,600; 0,800] & 0,743 $\pm$ 0,057 \newline [0,686; 0,829] \\
+Sensibilidad LP (50) & 0,904 $\pm$ 0,036 \newline [0,860; 0,960] & 0,836 $\pm$ 0,055 \newline [0,760; 0,900] & 0,860 $\pm$ 0,058 \newline [0,800; 0,940] \\
+Sensibilidad TR (24) & 0,625 $\pm$ 0,051 \newline [0,542; 0,667] & 0,642 $\pm$ 0,100 \newline [0,500; 0,750] & 0,642 $\pm$ 0,048 \newline [0,583; 0,708] \\
+Sensibilidad rechazo (40) & 0,470 $\pm$ 0,062 \newline [0,425; 0,550] & 0,600 $\pm$ 0,135 \newline [0,475; 0,825] & 0,510 $\pm$ 0,118 \newline [0,400; 0,675] \\
 \midrule
 \multicolumn{4}{l}{\textit{Sensibilidad completa}}\\*
-VT (36) & 0,661 & 0,661 & 0,722 \\
-LP (52) & 0,869 & 0,804 & 0,827 \\
-TR (37) & 0,405 & 0,416 & 0,416 \\
-Volcánicos (125) & 0,672 $\pm$ 0,020 & 0,648 $\pm$ 0,032 & 0,675 $\pm$ 0,009 \\
-AV (6) & 0,467 & 0,767 & 0,567 \\
-IC (48) & 0,333 & 0,404 & 0,354 \\
+VT (36) & 0,661 $\pm$ 0,066 \newline [0,556; 0,722] & 0,661 $\pm$ 0,077 \newline [0,583; 0,778] & 0,722 $\pm$ 0,056 \newline [0,667; 0,806] \\
+LP (52) & 0,869 $\pm$ 0,034 \newline [0,827; 0,923] & 0,804 $\pm$ 0,053 \newline [0,731; 0,865] & 0,827 $\pm$ 0,056 \newline [0,769; 0,904] \\
+TR (37) & 0,405 $\pm$ 0,033 \newline [0,351; 0,432] & 0,416 $\pm$ 0,065 \newline [0,324; 0,486] & 0,416 $\pm$ 0,031 \newline [0,378; 0,459] \\
+Volcánicos (125) & 0,672 $\pm$ 0,020 \newline [0,648; 0,696] & 0,648 $\pm$ 0,032 \newline [0,600; 0,680] & 0,675 $\pm$ 0,009 \newline [0,664; 0,688] \\
+AV (6) & 0,467 $\pm$ 0,139 \newline [0,333; 0,667] & 0,767 $\pm$ 0,224 \newline [0,500; 1,000] & 0,567 $\pm$ 0,190 \newline [0,333; 0,833] \\
+IC (48) & 0,333 $\pm$ 0,051 \newline [0,271; 0,396] & 0,404 $\pm$ 0,096 \newline [0,312; 0,562] & 0,354 $\pm$ 0,077 \newline [0,271; 0,458] \\
 \midrule
-Recortes sin caja clasificados como volcánicos, por hora & 65,5 & 52,0 & 64,2 \\
+Recortes sin caja clasificados como volcánicos, por hora & 65,5 $\pm$ 12,9 \newline [44,7; 79,5] & 52,0 $\pm$ 8,8 \newline [37,2; 59,9] & 64,2 $\pm$ 10,6 \newline [45,6; 72,3] \\
 \end{longtable}
 }
 
