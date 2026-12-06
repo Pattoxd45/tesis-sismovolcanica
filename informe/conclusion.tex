@@ -10,7 +10,8 @@ en el Capítulo~\ref{cap:introduccion} señalaba que faltaban tres cosas: eviden
 local de qué detector conviene usar, un recorte que se ajuste a la duración
 real de los eventos y una medición de cuánto desempeño pierde el clasificador
 al pasar de recortes de referencia a recortes automáticos. Las tres quedaron
-medidas; la tercera, para clasificadores entrenados con recortes automáticos.
+medidas; la tercera, en los dos sentidos: con redes entrenadas con recortes
+automáticos y con redes entrenadas con las cajas de los analistas.
 
 \section{Conclusiones por objetivo}
 
@@ -40,14 +41,22 @@ aumento de datos aportaron entre 0,02 y 0,03. La red liviana, EfficientNet-B0,
 rinde igual que las grandes y clasifica más de tres veces más rápido que
 VGG16. La confusión principal es entre TR y LP, y el clasificador manda a la
 clase de rechazo solo una parte de las falsas alarmas del detector.
+Entrenadas con las cajas de los analistas, las tres redes llegan a un F1 macro
+de 0,871 a 0,881 si se prueban también con cajas, pero bajan a 0,773 a 0,802
+con recortes automáticos: cada red rinde mejor con el tipo de recorte con que
+se entrenó.
 
 Sobre el sistema completo (OE4), en la traza continua el sistema detecta,
 recorta y clasifica bien entre 0,646 y 0,704 de los volcánicos, y procesa las
 9,74 horas en menos de dos minutos en un computador personal. Frente al
 recorte de referencia, el sistema pierde entre 0,056 y 0,098 de sensibilidad
 volcánica, casi todo en TR; cuando el recorte automático calza con su evento,
-clasificar con él rinde lo mismo que con el de referencia. La pérdida en VT y
-en la clase de rechazo frente a test no viene del recorte, y queda sin
+clasificar con él rinde lo mismo que con el de referencia. Una red entrenada
+con las cajas de los analistas, en cambio, pierde entre 0,218 y 0,235 de
+sensibilidad volcánica al pasar de las cajas a los recortes automáticos, y
+queda entre 0,043 y 0,099 bajo la entrenada con ellos, así que conviene
+entrenar con el mismo recorte con que se opera. La mayor parte de la pérdida en VT y en la clase de rechazo frente a
+test no viene del recorte, porque se mantiene con el tipo de recorte igualado, y queda sin
 explicar con los datos disponibles.
 
 En conjunto, el sistema cumple el objetivo general. Su desempeño en registro
@@ -61,10 +70,12 @@ falsas alarmas que el clasificador no rechaza.
 
 Las recomendaciones salen de lo que los resultados mostraron como más débil.
 
-Entrenar las redes con el inicio y el fin que marcaron los analistas y medir
-cuánto pierden al recibir recortes automáticos. Es la otra mitad de la
-pregunta del OE4: en este trabajo se midió el caso contrario, redes entrenadas
-con recortes automáticos que reciben el recorte de referencia.
+Acercar el recorte automático a la delimitación de los analistas y entrenar
+las redes con ese mismo recorte. Con el recorte de referencia, las redes
+entrenadas con cajas llegan a entre 0,821 y 0,840 de sensibilidad volcánica en
+la traza, contra 0,646 a 0,704 del sistema actual; parte de esa distancia es
+detección y parte es recorte, y cualquier cambio debe medirse con la misma
+traza y la misma forma de contar.
 
 Entrenar la clase de rechazo también con recortes que no corresponden a ningún
 evento, o agregar una etapa que descarte falsas detecciones antes del

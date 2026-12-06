@@ -148,11 +148,16 @@ intervalos que incluyen el cero. Esto responde la pregunta que dio origen al
 OE4. Para un clasificador entrenado con recortes automáticos, pasar del recorte
 de referencia al automático no degrada la clasificación cuando el recorte
 calza; la pérdida viene de los eventos, casi todos TR, que el detector y el
-recorte no alcanzan a delimitar.
+recorte no alcanzan a delimitar. Para uno entrenado con las cajas de los
+analistas, en cambio, el paso sí cuesta (Sección~\ref{sec:disc-cajas}).
 
-La otra pérdida, la de VT y la de la clase de rechazo, no viene del recorte.
+La otra pérdida, la de VT y la de la clase de rechazo, no viene en su mayor
+parte del recorte.
 Con el recorte del catálogo, VT se acierta entre 0,567 y 0,589, igual que con
-el automático y muy por debajo de test (0,889 a 0,910). Las comprobaciones
+el automático y muy por debajo de test (0,889 a 0,910). Con redes entrenadas
+con cajas, que reciben en el recorte del catálogo el mismo tipo de recorte con
+que aprendieron, VT llega a entre 0,606 y 0,694, todavía entre 0,23 y 0,32
+bajo su valor de test con cajas. Las comprobaciones
 descartaron también que la traza se haya usado para entrenar y que sus
 recortes estén peor delimitados que los de test. En la traza, los VT se
 confunden con LP y con rechazo, y una cuarta parte del rechazo va a VT. Quedan
@@ -169,6 +174,50 @@ En tiempo, la cadena completa procesa las 9,74 horas de la traza entre 47 y
 gráfica: entre 340 y 740 veces más rápido que el tiempo real. El tiempo no es
 una restricción para operar en línea, y la red puede elegirse por desempeño y
 no por costo.
+
+% =====================================================================
+\section{Entrenar con recortes automáticos o con cajas}
+\label{sec:disc-cajas}
+
+La cuarta limitación planteada en el Capítulo~\ref{cap:introduccion} era que
+el clasificador suele entrenarse con las delimitaciones de los analistas y
+operar con las del detector, sin que en este volcán se hubiera medido cuánto
+desempeño se pierde en ese traspaso (Sección~\ref{subsec:limitaciones}). El
+entrenamiento con las cajas lo mide. Una red entrenada con cajas pierde, al
+recibir recortes automáticos en vez de cajas, entre 0,069 y 0,105 de F1 macro
+en test y, en la traza, entre 0,218 y 0,235 de sensibilidad volcánica con
+todos los eventos y entre 0,138 y 0,154 con los que el recorte automático
+calza. Además, queda por debajo de una red entrenada con recortes automáticos:
+entre 0,031 y 0,070 de F1 macro en test y entre 0,043 y 0,099 de sensibilidad
+volcánica en la traza.
+
+La lectura general es que cada red aprende, además de la clase, la forma del
+recorte con que se entrena. La caja de un analista empieza en el inicio del
+evento y termina cuando la coda (la cola de oscilaciones que se va apagando)
+se pierde en el ruido. El recorte automático parte 2,5\,s antes del aviso, por
+lo que suele empezar antes del inicio, y termina donde la energía vuelve al
+nivel del ruido o donde llega el aviso siguiente. Como la imagen se estira al
+tamaño de entrada de la red, unos segundos de diferencia al comienzo o al
+final cambian una parte grande de la imagen de un evento corto. Eso explicaría
+que VT, la clase volcánica más corta, sea la que más cambia de un recorte al
+otro; es una interpretación que no se comprobó por separado.
+
+Para el sistema, la consecuencia práctica es entrenar con el mismo tipo de
+recorte con que se va a operar. Con el detector y el recorte de este trabajo,
+eso es entrenar con recortes automáticos, como se hizo. Entrenar con cajas
+convendría si el detector entregara delimitaciones parecidas a las de los
+analistas. Con el recorte de referencia, las redes entrenadas con cajas llegan
+a entre 0,821 y 0,840 de sensibilidad volcánica en la traza, contra 0,646 a
+0,704 del sistema; esa distancia da una idea de lo que se podría ganar con un
+detector y un recorte más parecidos a los de los analistas, sin pérdidas de
+detección.
+
+Hay dos reservas. La combinación de parámetros de las redes entrenadas con
+cajas es la que se eligió con recortes automáticos, lo que puede favorecer a
+estas últimas; aun así, la diferencia en test aparece en los cinco folds de
+las tres redes. Además, el experimento no explica la caída de VT en la traza:
+con el tipo de recorte igualado, VT sigue entre 0,23 y 0,32 bajo su valor de
+test.
 
 % =====================================================================
 \section{Comparación con trabajos anteriores}
@@ -271,8 +320,11 @@ OE4 & Evaluar el sistema integrado sobre registro continuo: recorte de
 referencia contra automático, por clase y con tiempo de procesamiento &
 Cumplido. Sensibilidad completa volcánica de 0,646 a 0,704; frente al recorte
 de referencia, el sistema pierde entre 0,056 y 0,098, casi todo en TR, y sin
-pérdida cuando el recorte calza. La cadena procesa 9,74 horas en 47 a 102\,s
-en CPU (Sección~\ref{sec:res-sistema}). \\
+pérdida cuando el recorte calza. Una red entrenada con las cajas de los
+analistas pierde entre 0,218 y 0,235 al pasar de las cajas a los recortes
+automáticos, y queda entre 0,043 y 0,099 bajo la entrenada con ellos. La
+cadena procesa 9,74 horas en 47 a 102\,s
+en CPU (Sección~\ref{sec:res-sistema} y Sección~\ref{sec:res-cajas}). \\
 \end{longtable}
 }
 
@@ -308,12 +360,11 @@ rango de colores de hasta 5\,dB, ancho de 50 a 70\,dB y deformación solo en el
 tiempo) son decisiones propias de este trabajo, explicadas en el
 Capítulo~\ref{cap:diseno}, y otras elecciones podrían cambiar los resultados.
 
-Las redes se entrenaron solo con recortes automáticos. La comparación con el
-recorte de referencia mide cuánto cambia la clasificación de esas redes al
-recibir el inicio y el fin del catálogo, pero no cuánto pierde una red
-entrenada con el inicio y el fin marcados por los analistas al recibir recortes
-automáticos, que es la condición que describe la
-Sección~\ref{subsec:limitaciones}.
+Las redes entrenadas con las cajas de los analistas usaron la combinación de
+parámetros elegida con recortes automáticos, sin una búsqueda propia. Las
+cajas que pasan el borde de su ventana se recortaron, y se descartaron las que
+dejaban dentro menos del 30\,\% de su duración; otra regla podría cambiar algo
+los resultados de TR y LP, las clases con más cajas descartadas.
 
 Los recortes sin caja no se usaron para entrenar, y el clasificador llama
 volcánicos a la mayoría de ellos. El catálogo se tomó como la verdad, sin

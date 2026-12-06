@@ -812,6 +812,90 @@ RTX 5090, con PyTorch 2.14 y CUDA 13.0, enviando cada corrida a la cola de
 trabajos del servidor (Slurm). La semilla de los generadores de números al azar se fija para que
 cada corrida se pueda repetir, aunque no se comprobó repitiendo una corrida.
 
+\subsection{Entrenamiento con las cajas de los analistas}
+\label{subsec:cajas}
+
+El clasificador se entrena con los recortes automáticos, que son los mismos que
+recibe en operación. Esos recortes no siempre coinciden con el evento: basta
+un IoU de 0,3 para que un recorte tome la clase de su caja
+(Sección~\ref{sec:etiquetado}), de modo que una parte de las imágenes de
+entrenamiento muestra solo un trozo del evento, o lo muestra junto con la
+señal de antes o de después. Para medir cuánto influye eso, las tres redes se
+entrenaron una segunda vez con las \emph{cajas} de los analistas: el inicio y
+el fin que marcaron en cada ventana, exactos y sin margen. Es la delimitación
+más fiel al evento de la que se dispone, la que entregaría un detector que no
+se equivocara nunca al recortar.
+
+Todo lo demás queda igual que en el entrenamiento principal:
+
+\begin{itemize}
+\item las mismas 5.651 ventanas de 300\,s, con los mismos cinco folds de
+  desarrollo y las mismas ventanas de test;
+\item el mismo espectrograma de cada ventana: la caja solo cambia qué columnas
+  se toman, y la imagen se estira igual que la de un recorte automático
+  (Sección~\ref{sec:recorte-espectrogramas});
+\item la misma combinación de parámetros, el mismo aumento de datos, la misma
+  parada temprana y la misma duración mínima de 5\,s.
+\end{itemize}
+
+Algunas cajas pasan el borde de su ventana, porque el evento empezó antes o
+terminó después de esos 300\,s. Esas cajas se recortan en el borde, y se dejan
+fuera las que conservan dentro menos del 30\,\% de su duración: una imagen con
+menos de un tercio del evento difícilmente representa su clase, y 0,3 es el
+mismo umbral de IoU con que un recorte automático toma la clase de su caja. De
+las 9.992 cajas de las 5.651 ventanas, 1.778 pasan el borde y 667 quedan fuera
+por esa regla: 411 TR, 237 LP, 9 AV, 6 VT y 4 IC. El TR es la clase más larga,
+con una mediana de 105\,s, contra 27\,s de los LP, 15\,s de los VT y 7\,s de
+los IC. Quedan 9.325 cajas, que el Cuadro~\ref{tab:cajas-conteos} reparte por
+clase y por parte del conjunto. La duración mínima de 5\,s deja fuera otras
+124: 119 IC, 4 VT y 1 LP.
+
+\needspace{16\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{lrrrrrrr}
+\caption{Cajas de los analistas por clase y por parte del conjunto, recortadas a su ventana y sin las que dejan dentro menos del 30\,\% de su duración. Entre paréntesis, las de menos de 5\,s, que quedan fuera como en el protocolo principal.}\label{tab:cajas-conteos}\\
+\cabecera{\textbf{Clase} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total}}{8}
+VT & 257 & 253 & 257 (1) & 273 (3) & 267 & 344 & 1.651 (4) \\*
+LP & 653 & 639 & 602 (1) & 601 & 606 & 801 & 3.902 (1) \\*
+TR & 357 & 343 & 347 & 354 & 331 & 422 & 2.154 \\*
+AV & 104 & 113 & 110 & 105 & 111 & 139 & 682 \\*
+IC & 132 (17) & 155 (19) & 155 (22) & 139 (18) & 155 (19) & 200 (24) & 936 (119) \\
+\midrule
+Total & 1.503 & 1.503 & 1.471 & 1.472 & 1.470 & 1.906 & 9.325 \\
+\end{longtable}
+}
+
+Con cajas no existen recortes ``fuera'' ni ``sin caja'': cada caja es un
+evento del catálogo. Eso no cambia el entrenamiento respecto del principal, que
+tampoco usa los sin caja. La parada temprana y la elección del mejor modelo de
+cada fold se hacen con las cajas del fold de validación, porque son las que se
+usan para entrenar. La combinación de parámetros no se buscó de nuevo: es la
+que eligió la búsqueda con recortes automáticos
+(Sección~\ref{subsec:busqueda}). Eso puede dar una ventaja al entrenamiento con
+recortes automáticos, y se toma como una limitación de esta comparación.
+
+La evaluación en test es un cuadro de dos por dos: las redes entrenadas con
+recortes automáticos y las entrenadas con cajas, probadas cada una con los
+recortes automáticos de test y con las cajas de test. Las redes entrenadas con
+recortes automáticos son los mismos quince modelos de los resultados
+principales, que no se entrenan de nuevo. Las dos pruebas responden preguntas
+distintas. Con las cajas se ve cuánto distingue la red las clases cuando el
+evento está bien delimitado; con los recortes automáticos, cuánto rinde en la
+situación real del sistema. Como los folds son los mismos en los dos
+entrenamientos, cada modelo se compara con su par del mismo fold, y se informa
+la diferencia (cajas menos recortes automáticos) promedio de los cinco folds,
+con la menor y la mayor.
+
+En la traza continua, los modelos entrenados con cajas pasan por el mismo
+sistema completo y por el mismo recorte de referencia de la
+Sección~\ref{subsec:protocolo-sistema}. En la traza, el recorte de referencia
+es justamente la caja del catálogo, así que el cuadro de dos por dos se repite
+sobre el registro continuo. La diferencia entre los dos entrenamientos se
+calcula evento a evento, con el promedio de los cinco modelos de cada red, y su
+intervalo del 95\,\% se obtiene por \emph{bootstrap}, igual que en la
+comparación entre recortes (Ecuación~\eqref{eq:bootstrap}).
+
 \section{Protocolo de evaluación}
 \label{sec:protocolo}
 

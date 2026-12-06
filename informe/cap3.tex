@@ -9,7 +9,9 @@ delimitar los eventos). Luego se mide la detección en las ventanas de test, se
 presentan la búsqueda de la configuración y la validación cruzada del
 clasificador (OE3: ajustar la red por transferencia de aprendizaje) y, por
 último, el sistema completo aplicado a la traza continua (OE4: evaluar el
-sistema integrado). El capítulo termina con las comprobaciones que se hicieron
+sistema integrado). Después se repite el clasificador entrenado con las cajas
+de los analistas, en test y en la traza. El capítulo termina con las
+comprobaciones que se hicieron
 para entender por qué el clasificador acierta menos en la traza que en test.
 Todas las cifras se midieron sobre datos reales; su interpretación se discute
 en el Capítulo~\ref{cap:discusion}.
@@ -1052,6 +1054,231 @@ etapa más lenta en las tres, y EfficientNet-B0, la red liviana, clasifica más
 de tres veces más rápido que VGG16.
 
 % =====================================================================
+\section{Entrenamiento con las cajas de los analistas}
+\label{sec:res-cajas}
+
+Esta sección da los resultados de entrenar las tres redes con las cajas de los
+analistas en vez de los recortes automáticos, con el método de la
+Sección~\ref{subsec:cajas}. Las redes entrenadas con recortes automáticos son
+los mismos quince modelos de las secciones anteriores.
+
+\needspace{20\baselineskip}
+\subsection{En el conjunto de test}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}*{4}{>{\raggedright\arraybackslash}p{2.4cm}}}
+\caption[Cuadro 2$\times$2 en test: recortes automáticos y cajas]{Cuadro 2$\times$2 en el conjunto de test: redes entrenadas con los recortes automáticos o con las cajas de los analistas, probadas con cada uno de los dos recortes. Promedio y desviación estándar de los cinco modelos de cada red y, debajo, mínimo y máximo entre corchetes. En test hay 336 VT, 676 LP, 244 TR, 320 de rechazo con recortes automáticos y 344 VT, 801 LP, 422 TR, 315 de rechazo con cajas, sin los de menos de 5\,s.}\label{tab:cajas-test}\\
+\cabecera{ & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con recortes automáticos}} & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con cajas}} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} \textbf{Medida} & \textbf{Prueba con recortes} & \textbf{Prueba con cajas} & \textbf{Prueba con recortes} & \textbf{Prueba con cajas}}{5}
+\multicolumn{5}{l}{\textit{EfficientNet-B0}}\\*
+F1 macro de VT, LP y TR & 0,840 $\pm$ 0,009 \newline [0,828; 0,848] & 0,807 $\pm$ 0,069 \newline [0,709; 0,863] & 0,801 $\pm$ 0,014 \newline [0,782; 0,818] & 0,881 $\pm$ 0,006 \newline [0,873; 0,888] \\
+Sensibilidad VT & 0,893 $\pm$ 0,014 \newline [0,875; 0,908] & 0,597 $\pm$ 0,240 \newline [0,282; 0,805] & 0,739 $\pm$ 0,096 \newline [0,607; 0,848] & 0,906 $\pm$ 0,033 \newline [0,869; 0,945] \\
+Sensibilidad LP & 0,869 $\pm$ 0,024 \newline [0,837; 0,895] & 0,849 $\pm$ 0,028 \newline [0,806; 0,870] & 0,926 $\pm$ 0,025 \newline [0,883; 0,947] & 0,881 $\pm$ 0,017 \newline [0,858; 0,904] \\
+Sensibilidad TR & 0,764 $\pm$ 0,044 \newline [0,734; 0,840] & 0,889 $\pm$ 0,015 \newline [0,870; 0,908] & 0,693 $\pm$ 0,018 \newline [0,668; 0,713] & 0,885 $\pm$ 0,011 \newline [0,867; 0,896] \\
+Sensibilidad rechazo & 0,853 $\pm$ 0,047 \newline [0,791; 0,916] & 0,918 $\pm$ 0,034 \newline [0,883; 0,956] & 0,768 $\pm$ 0,050 \newline [0,700; 0,828] & 0,855 $\pm$ 0,039 \newline [0,819; 0,911] \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50}}\\*
+F1 macro de VT, LP y TR & 0,834 $\pm$ 0,012 \newline [0,823; 0,853] & 0,789 $\pm$ 0,025 \newline [0,752; 0,811] & 0,802 $\pm$ 0,010 \newline [0,788; 0,814] & 0,871 $\pm$ 0,004 \newline [0,865; 0,876] \\
+Sensibilidad VT & 0,910 $\pm$ 0,029 \newline [0,881; 0,949] & 0,577 $\pm$ 0,120 \newline [0,430; 0,744] & 0,796 $\pm$ 0,105 \newline [0,652; 0,911] & 0,919 $\pm$ 0,032 \newline [0,878; 0,948] \\
+Sensibilidad LP & 0,812 $\pm$ 0,035 \newline [0,780; 0,870] & 0,796 $\pm$ 0,036 \newline [0,754; 0,829] & 0,880 $\pm$ 0,025 \newline [0,858; 0,916] & 0,844 $\pm$ 0,015 \newline [0,824; 0,864] \\
+Sensibilidad TR & 0,831 $\pm$ 0,034 \newline [0,787; 0,877] & 0,904 $\pm$ 0,025 \newline [0,865; 0,931] & 0,696 $\pm$ 0,036 \newline [0,648; 0,734] & 0,883 $\pm$ 0,018 \newline [0,865; 0,910] \\
+Sensibilidad rechazo & 0,857 $\pm$ 0,055 \newline [0,769; 0,909] & 0,921 $\pm$ 0,051 \newline [0,838; 0,965] & 0,797 $\pm$ 0,074 \newline [0,700; 0,872] & 0,880 $\pm$ 0,023 \newline [0,854; 0,914] \\
+\midrule
+\multicolumn{5}{l}{\textit{VGG16}}\\*
+F1 macro de VT, LP y TR & 0,843 $\pm$ 0,008 \newline [0,833; 0,853] & 0,765 $\pm$ 0,015 \newline [0,748; 0,789] & 0,773 $\pm$ 0,032 \newline [0,718; 0,800] & 0,878 $\pm$ 0,001 \newline [0,877; 0,880] \\
+Sensibilidad VT & 0,889 $\pm$ 0,031 \newline [0,854; 0,920] & 0,435 $\pm$ 0,050 \newline [0,381; 0,517] & 0,642 $\pm$ 0,122 \newline [0,438; 0,759] & 0,921 $\pm$ 0,010 \newline [0,907; 0,933] \\
+Sensibilidad LP & 0,834 $\pm$ 0,019 \newline [0,812; 0,852] & 0,818 $\pm$ 0,024 \newline [0,800; 0,859] & 0,875 $\pm$ 0,012 \newline [0,864; 0,896] & 0,833 $\pm$ 0,006 \newline [0,823; 0,839] \\
+Sensibilidad TR & 0,811 $\pm$ 0,009 \newline [0,803; 0,824] & 0,905 $\pm$ 0,023 \newline [0,879; 0,931] & 0,748 $\pm$ 0,016 \newline [0,725; 0,766] & 0,922 $\pm$ 0,014 \newline [0,900; 0,936] \\
+Sensibilidad rechazo & 0,904 $\pm$ 0,022 \newline [0,875; 0,928] & 0,942 $\pm$ 0,026 \newline [0,911; 0,981] & 0,819 $\pm$ 0,048 \newline [0,766; 0,872] & 0,903 $\pm$ 0,036 \newline [0,863; 0,943] \\
+\end{longtable}
+}
+
+La pregunta central del experimento es cuánto cambia el desempeño de las
+redes entrenadas con cajas cuando reciben recortes automáticos. En test, su F1
+macro de VT, LP y TR baja de 0,881 a 0,801 en EfficientNet-B0, de 0,871 a
+0,802 en ResNet50 y de 0,878 a 0,773 en VGG16, una caída de entre 0,069 y
+0,105. La clase que más cae es VT, de entre 0,906 y 0,921 a entre 0,642 y
+0,796. TR también baja, de entre 0,883 y 0,922 a entre 0,693 y 0,748, y LP
+sube algo, de entre 0,833 y 0,881 a entre 0,875 y 0,926.
+
+En sentido inverso, las redes entrenadas con recortes automáticos también
+rinden menos con cajas: su F1 macro baja de entre 0,834 y 0,843 a entre 0,765
+y 0,807, y su sensibilidad de VT, de entre 0,889 y 0,910 a entre 0,435 y
+0,597. En TR, en cambio, aciertan más con la caja (0,889 a 0,905, contra 0,764
+a 0,831 con su recorte), lo que calza con que el recorte automático deja mal
+delimitada una parte de los tremores (Sección~\ref{sec:res-recorte}). Cada red
+rinde más cuando se prueba con el mismo tipo de recorte con que se entrenó.
+
+\needspace{18\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrr}
+\caption[Diferencia en test entre entrenar con cajas y con recortes]{Diferencia en test entre entrenar con cajas y con recortes automáticos (cajas menos automático), en el mismo fold: promedio de los cinco folds y, entre corchetes, la menor y la mayor diferencia.}\label{tab:cajas-test-dif}\\
+\cabecera{ & \multicolumn{2}{c}{\textbf{Prueba con recortes}} & \multicolumn{2}{c}{\textbf{Prueba con cajas}} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} \textbf{Medida} & \textbf{Diferencia} & \textbf{[mín.; máx.]} & \textbf{Diferencia} & \textbf{[mín.; máx.]}}{5}
+\multicolumn{5}{l}{\textit{EfficientNet-B0}}\\*
+F1 macro de VT, LP y TR & $-$0,039 & [$-$0,066; $-$0,010] & +0,074 & [+0,019; +0,175] \\
+Sensibilidad VT & $-$0,154 & [$-$0,301; $-$0,027] & +0,309 & [+0,110; +0,625] \\
+Sensibilidad LP & +0,057 & [+0,031; +0,109] & +0,032 & [+0,007; +0,080] \\
+Sensibilidad TR & $-$0,070 & [$-$0,135; $-$0,029] & $-$0,003 & [$-$0,033; +0,019] \\
+Sensibilidad rechazo & $-$0,085 & [$-$0,172; 0,000] & $-$0,063 & [$-$0,137; +0,029] \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50}}\\*
+F1 macro de VT, LP y TR & $-$0,031 & [$-$0,048; $-$0,021] & +0,082 & [+0,065; +0,120] \\
+Sensibilidad VT & $-$0,114 & [$-$0,277; +0,030] & +0,341 & [+0,145; +0,512] \\
+Sensibilidad LP & +0,068 & [$-$0,009; +0,111] & +0,049 & [+0,012; +0,105] \\
+Sensibilidad TR & $-$0,135 & [$-$0,172; $-$0,102] & $-$0,021 & [$-$0,043; +0,005] \\
+Sensibilidad rechazo & $-$0,061 & [$-$0,191; +0,081] & $-$0,041 & [$-$0,086; +0,016] \\
+\midrule
+\multicolumn{5}{l}{\textit{VGG16}}\\*
+F1 macro de VT, LP y TR & $-$0,070 & [$-$0,130; $-$0,036] & +0,113 & [+0,088; +0,130] \\
+Sensibilidad VT & $-$0,248 & [$-$0,452; $-$0,104] & +0,485 & [+0,404; +0,552] \\
+Sensibilidad LP & +0,041 & [+0,019; +0,059] & +0,014 & [$-$0,024; +0,035] \\
+Sensibilidad TR & $-$0,064 & [$-$0,078; $-$0,049] & +0,018 & [$-$0,005; +0,050] \\
+Sensibilidad rechazo & $-$0,085 & [$-$0,162; $-$0,041] & $-$0,038 & [$-$0,083; +0,006] \\
+\end{longtable}
+}
+
+El Cuadro~\ref{tab:cajas-test-dif} compara los dos entrenamientos fold a fold.
+Para el sistema, que recibe recortes automáticos, lo que importa es la prueba
+con recortes: entrenar con cajas baja el F1 macro entre 0,031 y 0,070 en
+promedio, y lo baja en los cinco folds de las tres redes. Bajan sobre todo VT
+(entre 0,114 y 0,248) y TR (entre 0,064 y 0,135), y sube LP (entre 0,041 y
+0,068). Si la prueba es con cajas, entrenar con cajas sube el F1 macro entre
+0,074 y 0,113, también en los cinco folds de las tres redes.
+
+\needspace{20\baselineskip}
+\subsection{En la traza continua}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}*{4}{>{\raggedright\arraybackslash}p{2.4cm}}}
+\caption[Traza continua: entrenamiento con recortes automáticos y con cajas]{Traza continua con los dos entrenamientos: acierto con el recorte automático (sensibilidad completa del sistema) y con el recorte de referencia del catálogo. Promedio y desviación estándar de los cinco modelos de cada red y, debajo, mínimo y máximo entre corchetes. Entre paréntesis, los eventos de cada clase.}\label{tab:cajas-traza}\\
+\cabecera{ & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con recortes automáticos}} & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con cajas}} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} \textbf{Medida} & \textbf{Recorte automático} & \textbf{Recorte de referencia} & \textbf{Recorte automático} & \textbf{Recorte de referencia}}{5}
+\multicolumn{5}{l}{\textit{EfficientNet-B0}}\\*
+VT (36) & 0,578 $\pm$ 0,053 \newline [0,500; 0,639] & 0,567 $\pm$ 0,075 \newline [0,472; 0,667] & 0,422 $\pm$ 0,122 \newline [0,250; 0,583] & 0,633 $\pm$ 0,077 \newline [0,528; 0,722] \\
+LP (52) & 0,896 $\pm$ 0,044 \newline [0,846; 0,942] & 0,888 $\pm$ 0,053 \newline [0,808; 0,942] & 0,938 $\pm$ 0,021 \newline [0,904; 0,962] & 0,965 $\pm$ 0,029 \newline [0,923; 1,000] \\
+TR (37) & 0,432 $\pm$ 0,051 \newline [0,378; 0,514] & 0,784 $\pm$ 0,051 \newline [0,730; 0,838] & 0,303 $\pm$ 0,044 \newline [0,243; 0,351] & 0,849 $\pm$ 0,068 \newline [0,730; 0,892] \\
+Volcánicos (125) & 0,667 $\pm$ 0,012 \newline [0,656; 0,688] & 0,765 $\pm$ 0,033 \newline [0,712; 0,792] & 0,602 $\pm$ 0,039 \newline [0,560; 0,664] & 0,835 $\pm$ 0,033 \newline [0,792; 0,872] \\
+AV (6) & 0,533 $\pm$ 0,247 \newline [0,167; 0,833] & 0,533 $\pm$ 0,139 \newline [0,333; 0,667] & 0,267 $\pm$ 0,190 \newline [0,000; 0,500] & 0,233 $\pm$ 0,091 \newline [0,167; 0,333] \\
+IC (48) & 0,321 $\pm$ 0,052 \newline [0,271; 0,375] & 0,479 $\pm$ 0,093 \newline [0,333; 0,583] & 0,392 $\pm$ 0,050 \newline [0,333; 0,458] & 0,425 $\pm$ 0,043 \newline [0,375; 0,479] \\
+Recortes sin caja clasificados como volcánicos, por hora & 67,9 $\pm$ 4,5 \newline [62,3; 74,6] & -- & 75,6 $\pm$ 5,1 \newline [69,6; 81,1] & -- \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50}}\\*
+VT (36) & 0,672 $\pm$ 0,082 \newline [0,556; 0,750] & 0,589 $\pm$ 0,110 \newline [0,444; 0,750] & 0,456 $\pm$ 0,158 \newline [0,278; 0,639] & 0,694 $\pm$ 0,090 \newline [0,583; 0,778] \\
+LP (52) & 0,858 $\pm$ 0,042 \newline [0,808; 0,923] & 0,808 $\pm$ 0,049 \newline [0,750; 0,865] & 0,908 $\pm$ 0,037 \newline [0,846; 0,942] & 0,935 $\pm$ 0,029 \newline [0,904; 0,962] \\
+TR (37) & 0,519 $\pm$ 0,040 \newline [0,459; 0,568] & 0,859 $\pm$ 0,044 \newline [0,784; 0,892] & 0,324 $\pm$ 0,083 \newline [0,216; 0,432] & 0,849 $\pm$ 0,049 \newline [0,784; 0,919] \\
+Volcánicos (125) & 0,704 $\pm$ 0,020 \newline [0,680; 0,728] & 0,760 $\pm$ 0,028 \newline [0,720; 0,784] & 0,605 $\pm$ 0,029 \newline [0,568; 0,632] & 0,840 $\pm$ 0,020 \newline [0,816; 0,864] \\
+AV (6) & 0,467 $\pm$ 0,217 \newline [0,333; 0,833] & 0,567 $\pm$ 0,091 \newline [0,500; 0,667] & 0,433 $\pm$ 0,253 \newline [0,167; 0,667] & 0,333 $\pm$ 0,118 \newline [0,167; 0,500] \\
+IC (48) & 0,392 $\pm$ 0,114 \newline [0,292; 0,583] & 0,458 $\pm$ 0,165 \newline [0,354; 0,750] & 0,442 $\pm$ 0,076 \newline [0,375; 0,542] & 0,458 $\pm$ 0,097 \newline [0,333; 0,583] \\
+Recortes sin caja clasificados como volcánicos, por hora & 64,5 $\pm$ 18,6 \newline [31,3; 74,6] & -- & 65,2 $\pm$ 12,6 \newline [48,2; 76,3] & -- \\
+\midrule
+\multicolumn{5}{l}{\textit{VGG16}}\\*
+VT (36) & 0,567 $\pm$ 0,087 \newline [0,472; 0,639] & 0,567 $\pm$ 0,037 \newline [0,528; 0,611] & 0,372 $\pm$ 0,093 \newline [0,278; 0,472] & 0,606 $\pm$ 0,082 \newline [0,472; 0,667] \\
+LP (52) & 0,838 $\pm$ 0,029 \newline [0,808; 0,865] & 0,819 $\pm$ 0,046 \newline [0,769; 0,885] & 0,904 $\pm$ 0,038 \newline [0,865; 0,942] & 0,931 $\pm$ 0,017 \newline [0,904; 0,942] \\
+TR (37) & 0,454 $\pm$ 0,040 \newline [0,405; 0,514] & 0,805 $\pm$ 0,067 \newline [0,703; 0,892] & 0,405 $\pm$ 0,057 \newline [0,351; 0,486] & 0,876 $\pm$ 0,031 \newline [0,838; 0,919] \\
+Volcánicos (125) & 0,646 $\pm$ 0,031 \newline [0,608; 0,680] & 0,742 $\pm$ 0,031 \newline [0,704; 0,776] & 0,603 $\pm$ 0,026 \newline [0,568; 0,632] & 0,821 $\pm$ 0,024 \newline [0,784; 0,840] \\
+AV (6) & 0,400 $\pm$ 0,149 \newline [0,167; 0,500] & 0,433 $\pm$ 0,190 \newline [0,167; 0,667] & 0,500 $\pm$ 0,167 \newline [0,333; 0,667] & 0,267 $\pm$ 0,091 \newline [0,167; 0,333] \\
+IC (48) & 0,446 $\pm$ 0,060 \newline [0,396; 0,542] & 0,550 $\pm$ 0,067 \newline [0,458; 0,604] & 0,471 $\pm$ 0,093 \newline [0,333; 0,542] & 0,438 $\pm$ 0,090 \newline [0,333; 0,542] \\
+Recortes sin caja clasificados como volcánicos, por hora & 60,0 $\pm$ 12,3 \newline [38,3; 67,1] & -- & 68,5 $\pm$ 10,7 \newline [51,8; 80,4] & -- \\
+\end{longtable}
+}
+
+En la traza, el recorte de referencia es la caja del catálogo, así que para
+las redes entrenadas con cajas pasar del recorte de referencia al automático
+es la misma pregunta de test. Su sensibilidad volcánica baja de 0,835 a 0,602
+en EfficientNet-B0, de 0,840 a 0,605 en ResNet50 y de 0,821 a 0,603 en VGG16:
+caídas de 0,234 [0,166; 0,304], 0,235 [0,165; 0,307] y 0,218 [0,149; 0,290],
+con su intervalo del 95\,\% por \emph{bootstrap}. Una parte es de detección,
+porque 16 de los 125 volcánicos no tienen un recorte automático que calce; la
+otra es del recorte, y se mide al final de esta sección.
+
+Frente a las redes entrenadas con recortes automáticos se repite lo de test.
+Con el recorte automático, que es el sistema completo, las redes entrenadas
+con cajas aciertan entre 0,602 y 0,605 de los volcánicos, contra 0,646 a 0,704
+de las entrenadas con recortes automáticos, y
+llaman volcánicos a más recortes sin caja: entre 65,2 y 75,6 por hora, contra
+60,0 a 67,9. Con el recorte de referencia pasa lo contrario: las entrenadas
+con cajas aciertan entre 0,821 y 0,840 de los volcánicos, contra 0,742 a
+0,765.
+
+\needspace{18\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrrl}
+\caption[Traza continua: diferencia entre entrenar con cajas y con recortes]{Traza continua: acierto por evento con cada entrenamiento y diferencia (cajas menos recortes automáticos), con su intervalo del 95\,\% por \emph{bootstrap} sobre los eventos. Promedio de los cinco modelos de cada red.}\label{tab:cajas-traza-dif}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Recortes} & \textbf{Cajas} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0, recorte automático}}\\*
+VT & 36 & 0,578 & 0,422 & $-$0,156 & [$-$0,278; $-$0,039] \\
+LP & 52 & 0,896 & 0,938 & +0,042 & [+0,004; +0,085] \\
+TR & 37 & 0,432 & 0,303 & $-$0,130 & [$-$0,211; $-$0,059] \\
+Volcánicos & 125 & 0,667 & 0,602 & $-$0,066 & [$-$0,114; $-$0,019] \\
+AV & 6 & 0,533 & 0,267 & $-$0,267 & [$-$0,600; +0,067] \\
+IC & 48 & 0,321 & 0,392 & +0,071 & [$-$0,008; +0,154] \\
+\midrule
+\multicolumn{6}{l}{\textit{EfficientNet-B0, recorte de referencia}}\\*
+VT & 36 & 0,567 & 0,633 & +0,067 & [$-$0,056; +0,194] \\
+LP & 52 & 0,888 & 0,965 & +0,077 & [+0,031; +0,131] \\
+TR & 37 & 0,784 & 0,849 & +0,065 & [$-$0,005; +0,141] \\
+Volcánicos & 125 & 0,765 & 0,835 & +0,070 & [+0,024; +0,117] \\
+AV & 6 & 0,533 & 0,233 & $-$0,300 & [$-$0,567; $-$0,067] \\
+IC & 48 & 0,479 & 0,425 & $-$0,054 & [$-$0,125; +0,017] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50, recorte automático}}\\*
+VT & 36 & 0,672 & 0,456 & $-$0,217 & [$-$0,339; $-$0,094] \\
+LP & 52 & 0,858 & 0,908 & +0,050 & [$-$0,004; +0,112] \\
+TR & 37 & 0,519 & 0,324 & $-$0,195 & [$-$0,286; $-$0,114] \\
+Volcánicos & 125 & 0,704 & 0,605 & $-$0,099 & [$-$0,155; $-$0,045] \\
+AV & 6 & 0,467 & 0,433 & $-$0,033 & [$-$0,267; +0,233] \\
+IC & 48 & 0,392 & 0,442 & +0,050 & [$-$0,008; +0,113] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50, recorte de referencia}}\\*
+VT & 36 & 0,589 & 0,694 & +0,106 & [$-$0,028; +0,239] \\
+LP & 52 & 0,808 & 0,935 & +0,127 & [+0,077; +0,188] \\
+TR & 37 & 0,859 & 0,849 & $-$0,011 & [$-$0,081; +0,059] \\
+Volcánicos & 125 & 0,760 & 0,840 & +0,080 & [+0,029; +0,131] \\
+AV & 6 & 0,567 & 0,333 & $-$0,233 & [$-$0,567; +0,167] \\
+IC & 48 & 0,458 & 0,458 & 0,000 & [$-$0,075; +0,075] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16, recorte automático}}\\*
+VT & 36 & 0,567 & 0,372 & $-$0,194 & [$-$0,322; $-$0,067] \\
+LP & 52 & 0,838 & 0,904 & +0,065 & [$-$0,004; +0,142] \\
+TR & 37 & 0,454 & 0,405 & $-$0,049 & [$-$0,119; +0,011] \\
+Volcánicos & 125 & 0,646 & 0,603 & $-$0,043 & [$-$0,098; +0,011] \\
+AV & 6 & 0,400 & 0,500 & +0,100 & [$-$0,133; +0,400] \\
+IC & 48 & 0,446 & 0,471 & +0,025 & [$-$0,037; +0,092] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16, recorte de referencia}}\\*
+VT & 36 & 0,567 & 0,606 & +0,039 & [$-$0,128; +0,200] \\
+LP & 52 & 0,819 & 0,931 & +0,112 & [+0,046; +0,185] \\
+TR & 37 & 0,805 & 0,876 & +0,070 & [+0,022; +0,130] \\
+Volcánicos & 125 & 0,742 & 0,821 & +0,078 & [+0,021; +0,136] \\
+AV & 6 & 0,433 & 0,267 & $-$0,167 & [$-$0,400; +0,100] \\
+IC & 48 & 0,550 & 0,438 & $-$0,113 & [$-$0,196; $-$0,033] \\
+\end{longtable}
+}
+
+La diferencia evento a evento del Cuadro~\ref{tab:cajas-traza-dif} confirma
+las dos direcciones. Con el recorte automático, entrenar con cajas baja la
+sensibilidad volcánica entre 0,043 y 0,099; el intervalo no incluye el cero en
+EfficientNet-B0 y ResNet50, y sí en VGG16. La caída está sobre todo en VT,
+entre 0,156 y 0,217, con intervalos que no incluyen el cero en las tres redes.
+Con el recorte de referencia, entrenar con cajas sube la sensibilidad
+volcánica entre 0,070 y 0,080, con intervalos que no incluyen el cero en las
+tres redes, y la subida está sobre todo en LP (entre 0,077 y 0,127). En VT
+sube entre 0,039 y 0,106, pero sus intervalos incluyen el cero. La clase de
+rechazo no mejora con el recorte de referencia: AV, con solo 6 eventos, baja
+en las tres redes, e IC baja o queda igual.
+
+Con las redes entrenadas con cajas, pasar del recorte de referencia al
+automático cuesta sensibilidad aun cuando el recorte automático calza con su
+evento. Con los 109 volcánicos cuyo recorte calza, la diferencia (automático
+menos referencia) es $-$0,154 [$-$0,217; $-$0,095] con EfficientNet-B0,
+$-$0,154 [$-$0,218; $-$0,092] con ResNet50 y $-$0,138 [$-$0,202; $-$0,075]
+con VGG16. Con las redes entrenadas con recortes automáticos, esa misma
+diferencia va de $-$0,007 a +0,044 y no se distingue de cero
+(Cuadro~\ref{tab:res-referencia-calza}).
+
+% =====================================================================
 \section{Comprobaciones de la diferencia entre test y la traza}
 \label{sec:res-comprobaciones}
 
@@ -1166,8 +1393,16 @@ más.
 La quinta usa el recorte de referencia
 (Sección~\ref{subsec:res-referencia}). Con el inicio y el fin del catálogo, VT
 se acierta entre 0,567 y 0,589 y el rechazo entre 0,470 y 0,537, valores
-parecidos a los del recorte automático y muy por debajo de test (0,889 a 0,910 y 0,853 a
-0,904). La caída de VT y del rechazo en la traza no viene del recorte.
+parecidos a los del recorte automático y muy por debajo de test (0,889 a 0,910
+y 0,853 a 0,904). Esta comparación sola no basta, porque para estas redes el
+recorte de referencia es un tipo de recorte que no vieron al entrenar: en
+test, con las cajas, aciertan solo entre 0,435 y 0,597 de los VT
+(Sección~\ref{sec:res-cajas}). La comparación que corresponde es con las redes
+entrenadas con cajas y probadas con el recorte de referencia. Esas redes
+aciertan en la traza entre 0,606 y 0,694 de los VT y entre 0,404 y 0,444 del
+rechazo, contra 0,906 a 0,921 y 0,855 a 0,903 en test con cajas. Con el tipo
+de recorte igualado, la caída en la traza sigue siendo de 0,23 a 0,32 en VT y
+de 0,44 a 0,48 en el rechazo, así que la mayor parte no viene del recorte.
 
 Quedan sin medir dos posibles causas de la caída en VT y en el rechazo: que el
 catálogo de la traza y el de las ventanas etiquetadas asignen las clases con
