@@ -55,9 +55,11 @@ clasificar con él rinde lo mismo que con el de referencia. Una red entrenada
 con las cajas de los analistas, en cambio, pierde entre 0,218 y 0,235 de
 sensibilidad volcánica al pasar de las cajas a los recortes automáticos, y
 queda entre 0,043 y 0,099 bajo la entrenada con ellos, así que conviene
-entrenar con el mismo recorte con que se opera. La mayor parte de la pérdida en VT y en la clase de rechazo frente a
-test no viene del recorte, porque se mantiene con el tipo de recorte igualado, y queda sin
-explicar con los datos disponibles.
+entrenar con el mismo recorte con que se opera. La mayor parte de la pérdida
+en VT y en la clase de rechazo frente a test no viene del recorte, porque se
+mantiene con el tipo de recorte igualado. Una parte se explica porque en la
+traza los VT, IC y AV son más débiles respecto del ruido que en test, y el
+resto queda sin explicar con los datos disponibles.
 
 En conjunto, el sistema cumple el objetivo general. Su desempeño en registro
 continuo queda por debajo del que logra cada etapa por separado, como ocurrió

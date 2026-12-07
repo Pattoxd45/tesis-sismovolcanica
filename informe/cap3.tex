@@ -1283,7 +1283,7 @@ diferencia va de $-$0,007 a +0,044 y no se distingue de cero
 \label{sec:res-comprobaciones}
 
 El clasificador acierta menos en la traza continua que en test. Para acotar
-por qué, se hicieron cinco comprobaciones.
+por qué, se hicieron seis comprobaciones.
 
 La primera es que la traza no se haya usado para entrenar. Ninguna de las
 6.285 ventanas etiquetadas de origen, de las que salen las 5.669 con las tres
@@ -1404,8 +1404,70 @@ rechazo, contra 0,906 a 0,921 y 0,855 a 0,903 en test con cajas. Con el tipo
 de recorte igualado, la caída en la traza sigue siendo de 0,23 a 0,32 en VT y
 de 0,44 a 0,48 en el rechazo, así que la mayor parte no viene del recorte.
 
-Quedan sin medir dos posibles causas de la caída en VT y en el rechazo: que el
-catálogo de la traza y el de las ventanas etiquetadas asignen las clases con
-criterios distintos, y que los tramos de la traza correspondan a épocas o
-condiciones del volcán distintas de las del entrenamiento. Se discuten en el
-Capítulo~\ref{cap:discusion}.
+La sexta mira la calidad de la señal de cada evento, con dos medidas. La
+primera es la razón señal/ruido (SNR, \emph{signal-to-noise ratio}), que
+indica cuánto sobresale el evento del ruido de fondo. Se calculó en la
+componente vertical, filtrada entre 1 y 15\,Hz, de dos formas publicadas. Una
+es la de \textcite{soto2016llaima}: la amplitud promedio del evento dividida
+por la de 3\,s de ruido, tomados entre 4,5 y 1,5\,s antes de su inicio. La
+otra es la de \textcite{espinosacurilem2026segmentacion}: la potencia del
+evento sobre la de una ventana del mismo largo justo antes, en decibeles. Si
+la ventana de ruido toca otro evento del catálogo o un hueco del registro, el
+evento queda sin SNR. La segunda medida es el contraste de la imagen. La
+escala de colores del espectrograma la fija el valor más alto de toda la
+ventana de 300\,s (Sección~\ref{sec:recorte-espectrogramas}), así que, si en
+esa ventana hay otro evento mucho más fuerte, el evento clasificado queda con
+colores apagados. Se mide como los decibeles que queda el máximo del recorte
+bajo el máximo de su ventana, en promedio entre Z, N y E. Las dos medidas se
+calcularon sobre la misma unidad en test y en la traza: los recortes
+automáticos que calzan con su evento, con el acierto de los quince modelos.
+
+\needspace{12\baselineskip}
+{\small
+\begin{longtable}{lrrrr}
+\caption{Calidad de la señal de los recortes que calzan con su evento, en test
+y en la traza (test / traza): cantidad de recortes, mediana de la SNR de
+\textcite{soto2016llaima}, mediana de la SNR en decibeles de
+\textcite{espinosacurilem2026segmentacion} y acierto promedio de los quince
+modelos en esos recortes.}\label{tab:res-calidad}\\
+\cabecera{\textbf{Clase} & \textbf{Recortes} & \textbf{SNR} & \textbf{SNR (dB)} & \textbf{Acierto}}{5}
+VT & 336 / 35 & 7,94 / 4,80 & 19,6 / 14,3 & 0,90 / 0,62 \\*
+LP & 676 / 50 & 7,02 / 10,51 & 18,3 / 19,0 & 0,84 / 0,90 \\*
+TR & 244 / 24 & 9,82 / 10,16 & 18,5 / 19,1 & 0,80 / 0,72 \\*
+AV & 133 / 6 & 5,36 / 2,14 & 17,2 / 7,6 & 0,89 / 0,47 \\*
+IC & 187 / 34 & 7,16 / 3,08 & 18,6 / 9,9 & 0,86 / 0,55 \\
+\end{longtable}
+}
+
+En la traza, las clases que más caen son las que tienen eventos más débiles
+que en test (Cuadro~\ref{tab:res-calidad}). La mediana de la SNR de
+\textcite{soto2016llaima} baja de 7,94 a 4,80 en VT, de 7,16 a 3,08 en IC y de
+5,36 a 2,14 en AV, y la parte de los eventos bajo 2, el umbral que usó ese
+trabajo, sube de 3 a 9\,\% en VT y de 1 a 32\,\% en IC. LP va al revés: tiene
+más SNR en la traza que en test y ahí acierta más (0,90 contra 0,84). La SNR
+en decibeles muestra lo mismo. Esa segunda medida no se puede calcular en la
+mayoría de los LP y TR de test (falta en 283 de 676 LP y en 226 de 244 TR),
+porque la ventana previa del mismo largo sale de la ventana de 300\,s o toca
+otro evento; por eso la de \textcite{soto2016llaima} es la principal.
+
+En test, el acierto también sube con la SNR. En VT va de entre 0,76 y 0,86
+con SNR entre 1,5 y 5 a 0,93 con SNR sobre 5, y en IC, de 0,77 con SNR entre 2
+y 3 a 0,89 sobre 5. Que la traza tenga más eventos débiles explica entonces
+una parte de la caída, pero no toda: con la misma SNR, la traza sigue más
+baja. Los VT con SNR sobre 5 aciertan 0,72 en la traza y 0,93 en test, y los
+IC, 0,67 y 0,89.
+
+El contraste no explica la caída de VT: en test, los VT aciertan entre 0,88 y
+0,90 con cualquier contraste, incluso con el recorte 20\,dB o más bajo el
+máximo de su ventana. En IC y TR sí pesa: en test, IC baja de 0,89 a 0,67 y TR
+de 0,84 a 0,45 cuando el recorte queda 20\,dB o más bajo ese máximo. En la
+traza hay más recortes con poco contraste que en test (sin contar los 6 AV,
+entre el 28 y el 33\,\% quedan 10\,dB o más bajo el máximo, contra el 14 a
+21\,\% en test), lo que suma a la caída de IC.
+
+Una parte de la caída en VT y en IC viene, entonces, de que los eventos de la
+traza son más débiles respecto del ruido. Quedan sin medir dos posibles causas
+del resto: que el catálogo de la traza y el de las ventanas etiquetadas
+asignen las clases con criterios distintos, y que los tramos de la traza
+correspondan a épocas o condiciones del volcán distintas de las del
+entrenamiento. Se discuten en el Capítulo~\ref{cap:discusion}.
