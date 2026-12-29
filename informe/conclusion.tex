@@ -30,10 +30,8 @@ evento y el recorte lo parte.
 Con los eventos ya recortados, las tres redes clasifican igual de bien, con un
 F1 macro de 0,83 a 0,84 en test, así que conviene la más liviana,
 EfficientNet-B0 (OE3). En el registro continuo ese desempeño baja, y no solo por
-el recorte: la mayor parte de lo que se pierde en los VT y en la clase de rechazo
-se mantiene aunque los límites los ponga un analista. Una parte se explica porque
-en ese registro los eventos son más débiles respecto del ruido; el resto queda
-sin explicar con los datos disponibles.
+el recorte: la mayor parte de lo que se pierde en los VT y en la clase de rechazo se mantiene aunque los límites los ponga un analista. La
+Sección~\ref{sec:disc-limitaciones} da las causas posibles.
 
 La segunda tarea era cuantificar el efecto del tipo de recorte (OE4). Una red
 entrenada con recortes de analistas pierde entre 0,22 y 0,24 de sensibilidad
@@ -51,17 +49,32 @@ Los resultados valen para la estación Fresco, para los tres tramos analizados y
 para una evaluación fuera de línea, sobre registro guardado. No se probó otra
 estación ni otro volcán, ni el sistema recibiendo señal en tiempo real.
 
-Los tramos suman 125 eventos volcánicos repartidos de forma despareja, y algunas
-clases quedan con pocos recortes: 35 VT y 24 TR válidos. Por eso los intervalos de
-confianza son anchos y varias diferencias no se pueden distinguir del azar. Los
-umbrales del detector se eligieron, además, con esa misma traza; la rotación por
-tramos y las ventanas de test atenúan ese problema, pero no lo eliminan.
+La limitación más importante para usar el sistema son las falsas alarmas: entre 60 y
+68 recortes sin evento por hora llegan al analista como volcánicos. Se juntan dos
+causas. Para detectar el 95\,\% de los eventos, PhaseNet necesita un umbral muy bajo
+en la onda S, y con él también avisa donde el catálogo no tiene ningún evento. Además,
+la clase de rechazo se entrenó solo con avalanchas y sismos de hielo, porque no se sabe
+qué son los recortes sin evento, y la red no aprendió a descartarlos.
 
-El catálogo se tomó como la verdad, sin medir cuánto concuerdan distintos
-analistas, y esa es una de las explicaciones posibles de la caída de los VT que
-quedó sin comprobar. En el 3\,\% de las ventanas de test, el evento principal
-aparece también en una ventana de desarrollo cercana en el tiempo, lo que puede
-hacer algo optimista el resultado de test.
+La segunda es la caída de los VT en el registro continuo. Con un recorte válido, las
+redes reconocen entre el 58 y el 69\,\% de ellos, contra el 89 a 91\,\% en test. La mayor
+parte no viene del recorte, porque también ocurre con los límites de los analistas. Una
+parte se explica porque esos eventos sobresalen menos del ruido. El resto podría deberse
+a que la traza y las ventanas se etiquetaron con criterios distintos, o a condiciones
+del volcán poco presentes en el entrenamiento, pero con solo 35 VT no se pudo comprobar.
+
+La tercera es que los umbrales del detector se eligieron con la misma traza en que se
+evalúan, lo que puede favorecer el resultado. Para medir ese efecto se usaron la rotación
+por tramos, donde PhaseNet detecta el 96\,\% de los volcánicos, y las ventanas de test,
+que no intervinieron en la elección, donde detecta el 97\,\%. El resultado se mantiene en las dos.
+
+Los tramos suman 125 eventos volcánicos repartidos de forma despareja, y algunas
+clases quedan con pocos recortes válidos, como los 24 de TR. Por eso los intervalos de
+confianza son anchos y varias diferencias no se pueden distinguir del azar. El catálogo
+se tomó como la verdad, sin medir cuánto concuerdan distintos analistas. En el 3\,\% de
+las ventanas de test, el evento principal aparece también en una ventana de desarrollo
+cercana en el tiempo, lo que puede
+favorecer el resultado de test.
 
 El recorte por energía, el umbral de IoU de 0,3 y los límites del aumento de datos
 son decisiones propias de este trabajo, y otras elecciones podrían cambiar los
@@ -69,8 +82,7 @@ resultados. La búsqueda de la configuración usó un solo fold y 20 pruebas por
 y las redes entrenadas con recortes de referencia no tuvieron una búsqueda propia.
 
 De lo que resultó más débil se desprende el trabajo futuro. Lo primero es bajar las
-falsas alarmas, que hoy son el mayor obstáculo para usar el sistema. Hay tres
-caminos: entrenar la clase de rechazo también con recortes sin evento, agregar una
+falsas alarmas. Hay tres caminos: entrenar la clase de rechazo también con recortes sin evento, agregar una
 etapa que descarte detecciones falsas antes del clasificador, como la de
 \textcite{soto2016llaima}, o exigir que varias estaciones coincidan, lo que además
 mejora la clasificación \parencite{curilem2016estaciones}. En los tres debe medirse
@@ -80,11 +92,10 @@ Lo segundo es acercar el recorte automático a la delimitación de los analistas
 sobre todo en los tremores. El recorte modificado de la
 Sección~\ref{subsec:res-recorte-tremor} mejoró el resultado sin reentrenar las redes;
 falta reentrenarlas con esos recortes y repetir la evaluación completa. Otra opción es
-usar la curva de detección de EQTransformer para fijar el fin del evento. Cualquier cambio debería compararse con el recorte actual sobre la misma traza y
-con la misma forma de contar.
+usar la curva de detección de EQTransformer para fijar
+el fin del evento.
 
-También conviene revisar con un analista los VT, las AV y los IC de la traza que la
-red confunde, para saber si la caída se debe a la señal o al etiquetado. Por
-último, quedan por hacer el ajuste de los detectores con datos volcánicos, para
+También conviene revisar con un analista los VT, las AV y los IC que la red confunde
+en la traza. Por último, quedan por hacer el ajuste de los detectores con datos volcánicos, para
 que reconozcan la llegada gradual de los LP y los TR sin umbrales tan bajos, y la
 evaluación con más horas de registro, otras estaciones y señal en tiempo real.
