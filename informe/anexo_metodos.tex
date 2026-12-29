@@ -130,7 +130,7 @@ bajo 0,10 porque ahí están los valores con que las redes detectan más.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.5cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.0cm}}
-\caption{Parámetros de cada detector. ``Por defecto'' es el valor que trae la
+\caption[Parámetros de cada detector]{Parámetros de cada detector. ``Por defecto'' es el valor que trae la
 librería; en SeisBench, el que carga con los pesos ``original''.}\label{tab:res-parametros}\\
 \cabecera{\textbf{Parámetro} & \textbf{Qué hace} & \textbf{Por defecto} & \textbf{Valores probados}}{4}
 \multicolumn{4}{l}{\textit{PhaseNet (SeisBench)}}\\*
@@ -513,7 +513,7 @@ resultados.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.85\textwidth]{images/figura_rangos_db.png}
-\caption{Un mismo LP coloreado con distintos rangos de dB. Al centro, el rango
+\caption[Un mismo LP con distintos rangos de color]{Un mismo LP coloreado con distintos rangos de dB. Al centro, el rango
 de las imágenes sin aumento: el máximo de cada componente y 60\,dB bajo él.
 En el entrenamiento se usan corrimientos de hasta 5\,dB y anchos entre 50 y
 70\,dB.}
@@ -523,7 +523,7 @@ En el entrenamiento se usan corrimientos de hasta 5\,dB y anchos entre 50 y
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{images/figura_elastica.png}
-\caption{Deformación elástica sobre el mismo LP. Arriba, en los dos ejes: las
+\caption[Deformación elástica de un LP]{Deformación elástica sobre el mismo LP. Arriba, en los dos ejes: las
 líneas de frecuencia se ondulan. Abajo, solo en el eje del tiempo, que es la
 opción usada: las frecuencias quedan en su lugar.}
 \label{fig:elastica}
@@ -587,7 +587,7 @@ clase y por parte del conjunto. La duración mínima de 5\,s deja fuera otras
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{lrrrrrrr}
-\caption{Cajas de los analistas por clase y por parte del conjunto, recortadas a su ventana y sin las que dejan dentro menos del 30\,\% de su duración. Entre paréntesis, las de menos de 5\,s, que quedan fuera como en el protocolo principal.}\label{tab:cajas-conteos}\\
+\caption[Cajas de los analistas por clase]{Cajas de los analistas por clase y por parte del conjunto, recortadas a su ventana y sin las que dejan dentro menos del 30\,\% de su duración. Entre paréntesis, las de menos de 5\,s, que quedan fuera como en el protocolo principal.}\label{tab:cajas-conteos}\\
 \cabecera{\textbf{Clase} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total}}{8}
 VT & 257 & 253 & 257 (1) & 273 (3) & 267 & 344 & 1.651 (4) \\*
 LP & 653 & 639 & 602 (1) & 601 & 606 & 801 & 3.902 (1) \\*

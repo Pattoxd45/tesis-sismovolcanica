@@ -109,6 +109,7 @@ registro y la línea negra vertical, el fin de cada tramo.}
 \label{fig:linea}
 \end{figure}
 
+\Needspace{12\baselineskip}
 {\small
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{lrrrrrrr}
@@ -274,7 +275,7 @@ de 0,904 con 5\,s a 0,968 con 10\,s.
   \draw[black!60] (\x,0.3) -- (\x,0.22) node[below] {\x};
 }
 \end{tikzpicture}
-\caption{Un evento de ejemplo que va de 0 a 30\,s (franja gris) y cuatro
+\caption[Cuándo un intervalo detecta un evento]{Un evento de ejemplo que va de 0 a 30\,s (franja gris) y cuatro
 intervalos de un detector (naranjo). Basta compartir un instante con el evento
 para detectarlo. Los intervalos C y D, si no tocan ningún otro evento, son
 falsas alarmas.}
@@ -324,7 +325,7 @@ Los tres detectores entregan curvas, no eventos. Pasar de esas curvas a un
 evento con inicio y fin es el paso que conecta la detección con la
 clasificación, y es distinto en cada uno (Cuadro~\ref{tab:salidas}).
 
-\Needspace{12\baselineskip}
+\Needspace{18\baselineskip}
 {\footnotesize
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.0cm}}
@@ -352,7 +353,7 @@ el \emph{aviso}. Como las ondas P y S de un mismo evento dan dos avisos, los que
 están a 5\,s o menos del primero se juntan con él y se conserva solo el primero.
 
 En la traza continua, PhaseNet se aplica en ventanas de 300\,s que avanzan de a
-55\,s. Ese avance no es arbitrario: para cualquier evento hay una ventana que
+55\,s. Se eligió ese avance porque, para cualquier evento, hay una ventana que
 empieza menos de 55\,s antes que él y le deja más de 245\,s, y como el evento más
 largo del catálogo dura 240,8\,s, todos quedan completos dentro de alguna.
 
@@ -417,7 +418,7 @@ eventos de la traza continua. a) LP: periodo con que se mide el ruido (franja
 gris), nivel del ruido (línea gris), umbral (línea roja), aviso (línea
 punteada), recorte (franja naranja), primeros 5\,s bajo el umbral (franja
 rayada) y evento del catálogo (barra negra). b) TR partido en cuatro recortes,
-uno por aviso; bajo cada uno, su IoU con el evento.}
+uno por aviso, con su IoU. El evento se asigna a un solo recorte, el que mejor coincide, y los demás quedan en 0. En la figura, el evento del catálogo aparece como \emph{caja del catálogo}.}
 \label{fig:recorte-pasos}
 \end{figure}
 
@@ -455,7 +456,7 @@ mayoría de todos los recortes no toca ningún evento.
 
 {\small
 \begin{longtable}{lrrrrrrrr}
-\caption{Recortes de las ventanas etiquetadas por etiqueta y por parte del
+\caption[Recortes de las ventanas etiquetadas]{Recortes de las ventanas etiquetadas por etiqueta y por parte del
 conjunto.}\label{tab:recortes-folds}\\
 \toprule
 \textbf{Etiqueta} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} &
@@ -520,7 +521,7 @@ estirarlos quedan como franjas sin detalle.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{images/figura_estiramiento.png}
-\caption{Del recorte a la entrada de la red. Arriba, un VT de 19,5\,s
+\caption[Del recorte a la entrada de la red]{Del recorte a la entrada de la red. Arriba, un VT de 19,5\,s
 (31 columnas), que se estira 7,23 veces; abajo, un TR de 214,4\,s
 (335 columnas), que se comprime a 0,67. En cada fila: la ventana de 300\,s con
 el recorte entre las líneas blancas, el recorte a su tamaño y la imagen de
@@ -693,6 +694,5 @@ Cada diferencia lleva su intervalo de confianza del 95\,\%, el rango en que
 probablemente estaría con otro grupo de eventos parecido, calculado por
 \emph{bootstrap}: se sortean con reemplazo 10.000 grupos de eventos del mismo
 tamaño y se mira cuánto cambia el resultado \parencite{efron1993bootstrap}. Si el
-intervalo no incluye el cero, la diferencia no se explica por el azar de qué
-eventos tocaron. Para las sensibilidades sueltas se usa el intervalo de
+intervalo no incluye el cero, es poco probable que la diferencia se deba solo a qué eventos tocaron. Para las sensibilidades sueltas se usa el intervalo de
 \textcite{wilson1927}, que funciona bien con pocos datos.

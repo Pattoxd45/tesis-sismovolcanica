@@ -24,6 +24,10 @@
 % --- Estructura ---
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{3}
+% ancho del numero en los indices: con el valor por defecto D.10 y C.10 quedan pegados al titulo
+\setlength{\cftsectionnumwidth}{3em}
+\setlength{\cftfigurenumwidth}{3em}
+\setlength{\cfttablenumwidth}{3em}
 \setlength{\parskip}{\medskipamount}
 \setlength{\parindent}{0pt}
 
@@ -59,7 +63,7 @@
 \usepackage{textcomp}
 \usepackage{csquotes}
 \usepackage{url}
-\usepackage{hyperref}
+\usepackage[hidelinks]{hyperref}
 
 \providecommand{\definitionname}{Definición}
 \providecommand{\theoremname}{Teorema}

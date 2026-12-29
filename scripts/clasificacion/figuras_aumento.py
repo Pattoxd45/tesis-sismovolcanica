@@ -101,7 +101,7 @@ def figura_estiramiento(plt, casos, ruta):
         for a, alto in zip(ax, (rec.shape[0], rec.shape[0], LADO)):
             ejes_componentes(a, alto)
             a.set_xticks([])
-        s.suptitle(f"{titulo}: {r.etiqueta}, {coma(r.dur_s)} s ({r.archivo})", fontsize=10, x=0.01, ha="left")
+        s.suptitle(f"{titulo}: {r.etiqueta}, {coma(r.dur_s)} s", fontsize=10, x=0.01, ha="left")
     fig.savefig(ruta, dpi=150, bbox_inches="tight")
     plt.close(fig)
 

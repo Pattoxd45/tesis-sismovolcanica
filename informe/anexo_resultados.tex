@@ -20,7 +20,7 @@ inicio del evento.
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}rrrrrrr}
-\caption{Detección con umbral 0,10 en las redes. Volcánicos: detectados de 125.
+\caption[Detección con un umbral común de 0,10]{Detección con umbral 0,10 en las redes. Volcánicos: detectados de 125.
 Las dos últimas columnas usan el criterio anterior.}\label{tab:res-umbral010}\\
 \cabecera{ & \multicolumn{5}{c}{\textbf{Intersección}} & \multicolumn{2}{c}{\textbf{Aviso a}} \\ \textbf{Detector} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{FP/h} & \textbf{5\,s} & \textbf{10\,s}}{8}
 PhaseNet, P y S & 34/36 & 49/52 & 34/37 & 117 = 0,936 & 62,7 & 113 & 121 \\
@@ -54,7 +54,7 @@ varias combinaciones llegan a la meta, se muestra la de menos falsas alarmas.
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}}
-\caption{Umbrales con que cada detector llega a cada meta de sensibilidad
+\caption[Umbrales para llegar a cada meta de sensibilidad]{Umbrales con que cada detector llega a cada meta de sensibilidad
 volcánica, con las ventanas por defecto. Entre paréntesis, volcánicos
 detectados y FP/h.}\label{tab:res-metas}\\
 \cabecera{\textbf{Detector} & \textbf{Meta 0,80} & \textbf{Meta 0,90} & \textbf{Meta 0,95} & \textbf{Máximo}}{5}
@@ -90,7 +90,7 @@ la regla de elección: mover solo los umbrales o mover umbrales y ventanas.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
-\caption{Elección con la traza completa y con la rotación de tramos.
+\caption[Traza completa contra rotación por tramos]{Elección con la traza completa y con la rotación de tramos.
 Volcánicos detectados de 125 y FP/h.}\label{tab:res-rotacion}\\
 \cabecera{\textbf{Detector y qué se elige} & \textbf{Traza completa} & \textbf{Rotación de tramos}}{3}
 PhaseNet, solo umbrales & 119 = 0,952; 69,0 & 120 = 0,960; 79,7 \\
@@ -122,7 +122,7 @@ porque ahí sí se sostiene.
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.6cm}rr}
-\caption{Configuración de cada detector. Entre paréntesis, la sensibilidad en
+\caption[Configuración elegida de cada detector]{Configuración de cada detector. Entre paréntesis, la sensibilidad en
 la rotación de tramos de la opción elegida y de la otra.}\label{tab:res-config}\\
 \cabecera{\textbf{Detector} & \textbf{Opción} & \textbf{Valores} & \textbf{Volcánicos} & \textbf{FP/h}}{5}
 PhaseNet, P y S & Solo umbrales (0,960 contra 0,928) & P 0,40 y S 0,05; \texttt{overlap} 1500, \texttt{blinding} 250, \texttt{avg} & 119 = 0,952 & 69,0 \\
@@ -175,7 +175,7 @@ la horizontal, la meta de 0,95.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{figuras/fig8_curvas_interseccion.png}
-\caption{Sensibilidad por clase, sensibilidad volcánica y FDR según el umbral,
+\caption[Sensibilidad y FDR según el umbral]{Sensibilidad por clase, sensibilidad volcánica y FDR según el umbral,
 con la intersección y las ventanas de la configuración de cada red.}
 \label{fig:res-curvas}
 \end{figure}
@@ -197,7 +197,7 @@ parámetros no se mueven.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.85\textwidth]{figuras/fig9_costo_interseccion.png}
-\caption{Sensibilidad volcánica contra falsas alarmas por hora. Cada punto es
+\caption[Sensibilidad contra falsas alarmas por hora]{Sensibilidad volcánica contra falsas alarmas por hora. Cada punto es
 una combinación de umbrales; los puntos grandes, la configuración elegida de
 cada detector.}
 \label{fig:res-costo}
@@ -219,7 +219,7 @@ la P detecta el evento y la S no.
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrrrrrrr}
-\caption{Volcánicos según la onda que los detecta, con la configuración de cada
+\caption[Volcánicos según la onda que los detecta]{Volcánicos según la onda que los detecta, con la configuración de cada
 red.}\label{tab:res-onda}\\
 \cabecera{ & \multicolumn{4}{c}{\textbf{PhaseNet}} & \multicolumn{4}{c}{\textbf{EQTransformer}} \\ \textbf{Clase} & \textbf{Ambas} & \textbf{Solo P} & \textbf{Solo S} & \textbf{Ninguna} & \textbf{Ambas} & \textbf{Solo P} & \textbf{Solo S} & \textbf{Ninguna}}{9}
 VT & 24 & 0 & 10 & 2 & 22 & 0 & 8 & 6 \\
@@ -253,7 +253,7 @@ un IoU de 0,3 o más con él.
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}rrrrrrr}
-\caption{Volcánicos bien recortados (IoU de 0,3 o más), IoU medio de esos
+\caption[Comparación de las formas de recortar]{Volcánicos bien recortados (IoU de 0,3 o más), IoU medio de esos
 eventos, duración mediana de los recortes que tocan un volcánico (s) y
 FP/h de la detección.}\label{tab:res-recortes}\\
 \cabecera{\textbf{Recorte} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{IoU medio} & \textbf{Duración} & \textbf{FP/h}}{8}
@@ -294,7 +294,7 @@ Figura~\ref{fig:res-iou}).
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm}rrrrrrrrrr}
-\caption{Volcánicos, de 125, con un recorte que los toca y con IoU igual o
+\caption[Volcánicos que alcanzan cada IoU]{Volcánicos, de 125, con un recorte que los toca y con IoU igual o
 mayor que cada umbral.}\label{tab:res-iou}\\
 \cabecera{\textbf{Recorte} & \textbf{Toca} & \textbf{0,1} & \textbf{0,2} & \textbf{0,3} & \textbf{0,4} & \textbf{0,5} & \textbf{0,6} & \textbf{0,7} & \textbf{0,8} & \textbf{0,9}}{11}
 PhaseNet + energía con corte & 122 & 120 & 112 & 108 & 102 & 87 & 69 & 49 & 32 & 14 \\
@@ -308,7 +308,7 @@ STA/LTA, recorte propio & 106 & 100 & 90 & 66 & 39 & 20 & 14 & 5 & 2 & 0 \\
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=0.80\textwidth]{figuras/fig7_iou.png}
-\caption{Parte de los 125 volcánicos con IoU igual o mayor que cada umbral,
+\caption[Volcánicos según el umbral de IoU]{Parte de los 125 volcánicos con IoU igual o mayor que cada umbral,
 para cada recorte. La línea punteada marca el umbral de 0,3.}
 \label{fig:res-iou}
 \end{figure}
@@ -323,7 +323,7 @@ El Cuadro~\ref{tab:res-iou-clase} separa por clase.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm}lrrrrr}
-\caption{Por clase: eventos con un recorte que los toca y con IoU de 0,3, 0,5
+\caption[Calidad del recorte por clase y forma de recortar]{Por clase: eventos con un recorte que los toca y con IoU de 0,3, 0,5
 y 0,7 o más, e IoU mediano de los que se tocan.}\label{tab:res-iou-clase}\\
 \cabecera{\textbf{Recorte} & \textbf{Clase} & \textbf{Toca} & \textbf{0,3} & \textbf{0,5} & \textbf{0,7} & \textbf{Mediana}}{7}
 PhaseNet + energía con corte & VT (36) & 35 & 35 & 33 & 18 & 0,71 \\
@@ -365,7 +365,7 @@ cuántos volcánicos caen en cada caso; cada fila suma 125.
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}}
-\caption{Volcánicos según cómo los toca su recorte; entre paréntesis, IoU
+\caption[Volcánicos según cómo los toca su recorte]{Volcánicos según cómo los toca su recorte; entre paréntesis, IoU
 mediano.}\label{tab:res-casos}\\
 \cabecera{\textbf{Recorte} & \textbf{Cubre todo} & \textbf{Falta el final} & \textbf{Faltan inicio y fin} & \textbf{Falta el inicio} & \textbf{No lo toca}}{6}
 PhaseNet + energía con corte & 26 (0,72) & 46 (0,71) & 36 (0,53) & 14 (0,68) & 3 \\
@@ -390,7 +390,7 @@ recorte toca.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{llr>{\raggedleft\arraybackslash}p{1.7cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{2.8cm}>{\raggedleft\arraybackslash}p{1.7cm}}
-\caption{Inicio del recorte por energía con corte según la onda que dio el
+\caption[Inicio del recorte según la onda del aviso]{Inicio del recorte por energía con corte según la onda que dio el
 aviso.}\label{tab:res-inicio}\\
 \cabecera{\textbf{Onda} & \textbf{Clase} & \textbf{Eventos} & \textbf{Empieza antes} & \textbf{Empieza después} & \textbf{Aviso tras el inicio, mediana (s)} & \textbf{IoU mediano}}{7}
 P & VT & 28 & 23 & 5 & 1,5 & 0,73 \\
@@ -430,7 +430,7 @@ cuántos de esos eventos se detectan y cuántos quedan con un recorte de IoU de
 {\footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{lrrlrl}
-\caption{Detección y recorte del evento principal de las ventanas de test.
+\caption[Detección y recorte en las ventanas de test]{Detección y recorte del evento principal de las ventanas de test.
 Entre corchetes, el intervalo de confianza del 95\,\%.}\label{tab:res-test-deteccion}\\
 \cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Detectados} & \textbf{Sensibilidad} & \textbf{IoU $\geq$ 0,3} & \textbf{Parte}}{6}
 VT & 300 & 300 & 1,000 [0,987; 1,000] & 293 & 0,977 [0,953; 0,989] \\
@@ -471,7 +471,7 @@ iguales, la de menos recortes.
 {\footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.7cm}rrrrrr}
-\caption{Elección del recorte modificado en las ventanas de desarrollo: eventos
+\caption[Elección del recorte modificado]{Elección del recorte modificado en las ventanas de desarrollo: eventos
 principales con IoU de 0,3 o más, recortes por ventana y recortes de avisos de la S
 que empiezan después del inicio del evento.}\label{tab:tremor-desarrollo}\\
 \cabecera{\textbf{Recorte} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{Por ventana} & \textbf{S tarde}}{7}
@@ -554,7 +554,7 @@ LP y TR en validación para cada red.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}}
-\caption{Mejor combinación de cada red en la búsqueda (fold 1 de
+\caption[Mejor combinación de cada red en la búsqueda]{Mejor combinación de cada red en la búsqueda (fold 1 de
 validación).}\label{tab:res-busqueda}\\
 \cabecera{\textbf{Parámetro} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
 Optimizador & AdamW & SGD con momentum 0,9 & AdamW \\
@@ -581,7 +581,7 @@ aprendizaje 0,0001, 10 épocas y sin aumento de datos.
 \Needspace{14\baselineskip}
 {\small
 \begin{longtable}{lrrr}
-\caption{F1 macro de VT, LP y TR en el fold 1 de validación, con la
+\caption[F1 macro con la configuración inicial y la elegida]{F1 macro de VT, LP y TR en el fold 1 de validación, con la
 configuración inicial y con la elegida.}\label{tab:res-antes}\\
 \cabecera{\textbf{Red} & \textbf{Inicial} & \textbf{Elegida} & \textbf{Diferencia}}{4}
 EfficientNet-B0 & 0,834 & 0,866 & +0,032 \\
@@ -608,7 +608,7 @@ cinco modelos, con el recorte y con la ventana fija de 60\,s.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.2cm}}
-\caption{F1 macro de VT, LP y TR de los cinco modelos de cada red: promedio
+\caption[F1 macro de los cinco modelos de cada red]{F1 macro de VT, LP y TR de los cinco modelos de cada red: promedio
 y desviación estándar y, debajo, mínimo y máximo entre corchetes.}\label{tab:res-f1}\\
 \cabecera{\textbf{Red} & \textbf{Entrada} & \textbf{Validación} & \textbf{Test}}{4}
 EfficientNet-B0 & Recorte & 0,871 $\pm$ 0,007 \newline [0,864; 0,880] & 0,840 $\pm$ 0,009 \newline [0,828; 0,848] \\
@@ -653,7 +653,7 @@ por clase la sensibilidad y el F1 en test.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
-\caption{Test con el recorte: sensibilidad por clase, con mínimo y máximo de
+\caption[Test con el recorte: resultados por clase]{Test con el recorte: sensibilidad por clase, con mínimo y máximo de
 los cinco modelos entre corchetes, y F1 promedio.}\label{tab:res-clases-recorte}\\
 \cabecera{\textbf{Clase} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
 \multicolumn{4}{l}{\textit{Sensibilidad}}\\*
@@ -673,7 +673,7 @@ Rechazo & 0,861 & 0,861 & 0,875 \\
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
-\caption{Test con la ventana fija de 60\,s: sensibilidad por clase, con mínimo
+\caption[Test con la ventana fija: resultados por clase]{Test con la ventana fija de 60\,s: sensibilidad por clase, con mínimo
 y máximo de los cinco modelos entre corchetes, y F1 promedio.}\label{tab:res-clases-fija}\\
 \cabecera{\textbf{Clase} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
 \multicolumn{4}{l}{\textit{Sensibilidad}}\\*
@@ -700,7 +700,7 @@ del 1\,\% en cualquier sentido.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{images/matrices_test.png}
-\caption{Matrices de confusión en test, normalizadas por fila (suma de los
+\caption[Matrices de confusión en test]{Matrices de confusión en test, normalizadas por fila (suma de los
 cinco modelos de cada red). Arriba, con la ventana fija de 60\,s; abajo, con el
 recorte.}
 \label{fig:res-matrices-test}
@@ -847,7 +847,7 @@ cinco modelos de cada red.
 \Needspace{14\baselineskip}
 {\small
 \begin{longtable}{lrr}
-\caption{Tiempo de cada etapa sobre las 9,74 horas de la traza continua
+\caption[Tiempo de cada etapa]{Tiempo de cada etapa sobre las 9,74 horas de la traza continua
 (1.155 recortes).}\label{tab:res-tiempo}\\
 \cabecera{\textbf{Etapa} & \textbf{Tiempo total (s)} & \textbf{Por recorte (ms)}}{3}
 Detección con PhaseNet & 10,3 & --- \\
@@ -893,7 +893,7 @@ imagen del recorte; la ventana fija de 60\,s se comenta después.
 {\small
 \setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{lrrrrl}
-\caption{Todos los eventos: sensibilidad con el recorte de referencia, con el
+\caption[Recorte de referencia y automático: todos los eventos]{Todos los eventos: sensibilidad con el recorte de referencia, con el
 sistema completo (recorte automático) y diferencia (automático menos
 referencia), con su intervalo del 95\,\% por \emph{bootstrap}. Promedio de los
 cinco modelos de cada red.}\label{tab:res-referencia}\\
@@ -938,7 +938,7 @@ calce.
 {\small
 \setlength{\tabcolsep}{3.5pt}
 \begin{longtable}{lrrrrl}
-\caption{Solo los eventos cuyo recorte automático calza (IoU de 0,3 o más):
+\caption[Recorte de referencia y automático: recorte válido]{Solo los eventos cuyo recorte automático calza (IoU de 0,3 o más):
 sensibilidad de clasificación con cada recorte y diferencia (automático menos
 referencia), con su intervalo del 95\,\%.}\label{tab:res-referencia-calza}\\
 \cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Referencia} & \textbf{Automático} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
@@ -1273,7 +1273,7 @@ promedio de test.
 {\small
 \setlength{\tabcolsep}{3pt}
 \begin{longtable}{llrrlrl}
-\caption{Sensibilidad de clasificación con el recorte en la traza, con su
+\caption[Sensibilidad en la traza y en test]{Sensibilidad de clasificación con el recorte en la traza, con su
 intervalo de confianza del 95\,\%, y en test.}\label{tab:res-wilson}\\
 \cabecera{\textbf{Red} & \textbf{Clase} & \textbf{Recortes} & \textbf{Traza} & \textbf{Intervalo} & \textbf{Test} & \textbf{¿Test dentro?}}{7}
 EfficientNet-B0 & VT & 35 & 0,594 & [0,431; 0,739] & 0,893 & No \\
@@ -1314,7 +1314,7 @@ Cuadro~\ref{tab:res-iou-test} separa por IoU del recorte.
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{llrrrr}
-\caption{Test con el recorte: sensibilidad por clase (promedio de los cinco
+\caption[Test: sensibilidad según el tipo de caja]{Test con el recorte: sensibilidad por clase (promedio de los cinco
 modelos) según el tipo de caja.}\label{tab:res-principal}\\
 \cabecera{\textbf{Red} & \textbf{Caja} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Rechazo}}{6}
 EfficientNet-B0 & Principal & 0,899 & 0,885 & 0,852 & 0,869 \\
@@ -1333,7 +1333,7 @@ Recortes & Principal & 293 & 281 & 183 & 282 \\
 {\small
 \setlength{\tabcolsep}{4pt}
 \begin{longtable}{llrrrr}
-\caption{Test con el recorte: sensibilidad por clase (promedio de los cinco
+\caption[Test: sensibilidad según el IoU]{Test con el recorte: sensibilidad por clase (promedio de los cinco
 modelos) según el IoU del recorte con su caja.}\label{tab:res-iou-test}\\
 \cabecera{\textbf{Red} & \textbf{IoU} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Rechazo}}{6}
 EfficientNet-B0 & 0,3 a 0,5 & 0,919 & 0,886 & 0,590 & 0,791 \\
@@ -1397,7 +1397,7 @@ automáticos que calzan con su evento, con el acierto de los quince modelos.
 \Needspace{14\baselineskip}
 {\small
 \begin{longtable}{lrrrr}
-\caption{Calidad de la señal de los recortes que calzan con su evento, en test
+\caption[Calidad de la señal en test y en la traza]{Calidad de la señal de los recortes que calzan con su evento, en test
 y en la traza (test / traza): cantidad de recortes, mediana de la SNR de
 \textcite{soto2016llaima}, mediana de la SNR en decibeles de
 \textcite{espinosacurilem2026segmentacion} y acierto promedio de los quince

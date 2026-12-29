@@ -156,7 +156,7 @@ energía. La ventana fija, del largo que usa el conjunto publicado, cubre casi
 cualquier tremor, pero es tan larga para un VT, que dura unos 16\,s, que solo 3
 de 36 quedan bien delimitados. Los intervalos propios de STA/LTA y EQTransformer
 se quedan cortos: los de EQTransformer duran 18\,s en mediana, y los eventos,
-33\,s. Detectar un evento no basta para poder clasificarlo.
+33\,s.
 
 El umbral de 0,3 es una decisión propia de este trabajo, así que conviene ver
 cuánto depende de él la conclusión. Con 0,5, una exigencia mayor, el recorte
@@ -266,7 +266,7 @@ duración variable, de modo que este último no da una ventaja general en la
 clasificación. La diferencia aparece en el tremor cuando está bien delimitado: con
 el inicio y el fin que marcó el analista, el recorte variable reconoce entre el 78
 y el 86\,\% de los TR de la traza, y la ventana fija, entre el 54 y el 64\,\%.
-Conocer la duración sirve, pero solo si el recorte es bueno.
+La duración ayuda entonces cuando el recorte está bien hecho.
 
 \subsection{Con qué se confunde cada clase}
 
@@ -277,7 +277,7 @@ ayudan a entender lo que pasa después en el registro continuo.
 La primera es entre tremores y LP: entre el 13 y el 21\,\% de los TR se
 clasifica como LP. Las dos clases comparten frecuencias y se distinguen sobre
 todo por la duración, que se pierde cuando el recorte toma solo un trozo del
-tremor. Las mediciones son coherentes con eso: cuando el recorte
+tremor. Se ve en las mediciones: cuando el recorte
 coincide poco con el evento, con un IoU de entre 0,3 y 0,5, la red acierta entre el
 59 y el 71\,\% de los TR; con 0,7 o más, sobre el 91\,\%. VT y LP toleran bien un
 recorte impreciso. La segunda afecta al rechazo: entre el 6 y el 10\,\% de las AV
@@ -367,7 +367,7 @@ subida brusca seguida de una caída, una forma parecida a la de un LP.
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{images/matrices_traza.png}
-\caption{Matrices de confusión en la traza continua, normalizadas por fila
+\caption[Matrices de confusión en la traza continua]{Matrices de confusión en la traza continua, normalizadas por fila
 (suma de los cinco modelos de cada red). Arriba, con la ventana fija de
 60\,s; abajo, con el recorte.}
 \label{fig:res-matrices-traza}
@@ -380,7 +380,7 @@ Para acotar la causa se hicieron varias comprobaciones. La primera es si la caí
 puede deberse al azar, porque en la traza hay pocos eventos por clase. Para verlo se
 comparó la sensibilidad de test con el intervalo de confianza de la traza
 (Cuadro~\ref{tab:res-wilson} del Anexo~\ref{cap:anexo-resultados}). En VT y en el rechazo, el valor de test queda fuera
-del intervalo en las tres redes: la caída es real. En LP y TR queda dentro, así
+del intervalo en las tres redes, así que es poco probable que la caída se deba al azar. En LP y TR queda dentro, así
 que con estos datos no se puede decir que esas clases rindan distinto.
 
 La segunda es si los recortes de la traza están peor delimitados. No lo están: el
@@ -634,9 +634,7 @@ de los tremores que el detector y el recorte no alcanzan a delimitar. Cuando el
 recorte es válido, clasificar con él rinde en promedio igual que con el de
 referencia: solo el tremor pierde algo, y LP incluso gana. En las redes
 entrenadas con recortes de referencia, en cambio, la pérdida se mantiene aunque
-el recorte sea válido, y se reparte entre TR y VT. No es entonces solo un
-problema de detección: la red aprende también la forma del recorte con que se
-entrena.
+el recorte sea válido, y se reparte entre TR y VT. Esa parte de la pérdida no viene de la detección, y sugiere que la red aprende también la forma del recorte con que se entrena.
 
 \subsection{Con qué recortes conviene entrenar}
 
