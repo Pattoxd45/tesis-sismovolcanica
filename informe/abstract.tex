@@ -2,31 +2,30 @@
 \addcontentsline{toc}{chapter}{Abstract}
 
 Volcano monitoring requires a continuous review of seismic records to find
-events and decide what type each one is. This work develops a system that
-performs this task automatically for the Nevados de Chillán Volcanic Complex.
-The system detects events in the continuous record of a single station, cuts
-each one according to its energy, converts the cut into a spectrogram, and
-classifies it with a convolutional neural network fine-tuned through transfer
-learning into four classes: volcano-tectonic (VT), long-period (LP), tremor
-(TR), and a rejection class for avalanches and ice-quakes.
+events and decide what type each one is. Automatic methods are usually measured
+on events already delimited by an analyst, a condition that does not exist in a
+continuous record. This work develops a system that detects, delimits, and
+classifies volcano-seismic events in the continuous records of the Fresco
+station, at the Nevados de Chillán Volcanic Complex, and measures how much
+classification depends on whether the limits of each event are set by an analyst
+or by a program.
 
-Three detectors, STA/LTA, EQTransformer, and PhaseNet, were compared on a
-10.18-hour labeled continuous record, 9.74 hours of which have signal at the
-station used. Only PhaseNet reached the target of
-detecting 95\,\% of the volcanic events (0.952), at a cost of 69 false alarms
-per hour; its energy-based cut correctly delimited 86\,\% of the volcanic events. For
-classification, VGG16, ResNet50, and EfficientNet-B0 were fine-tuned with
-five-fold cross-validation; on the test set, all three reached a macro F1 score
-of 0.83 to 0.84, with differences smaller than the variation across folds. On
-the continuous record, the complete system detected, cut, and classified
-correctly between 65\,\% and 70\,\% of the volcanic events, and processed the
-entire record in less than two minutes on a personal computer. Compared with the
-onset and end times marked in the catalog, the automatic cut did not degrade
-classification when it delimited the event correctly; the loss was
-concentrated in tremors, which the detector and the cutting step delimit less
-accurately.
+Three detectors, STA/LTA, EQTransformer, and PhaseNet, were compared on 9.74
+hours of labeled record. Only PhaseNet detected 95\,\% of the volcanic events, at
+a cost of 69 false alarms per hour. A cut based on signal energy correctly
+delimited 86\,\% of those events; tremors were the most difficult. With the
+spectrogram of each cut, an image of its energy by frequency, three convolutional
+networks, VGG16, ResNet50, and EfficientNet-B0, were fine-tuned to classify it as volcano-tectonic, long-period,
+tremor, or rejection. On the test set, all three reached a macro F1 score of 0.83
+to 0.84. On the continuous record, the complete system correctly identified
+between 65\,\% and 70\,\% of the volcanic events and processed the whole record in
+less than two minutes on a personal computer.
 
-\vspace{1cm}
+Networks trained on analyst cuts lost between 0.22 and 0.24 of sensitivity on the
+continuous record when given automatic cuts, and fell below those trained on
+automatic cuts. It is therefore advisable to train with the same type of cut
+that will be used in operation.
+
 \noindent\textbf{Keywords:} volcano seismology, event detection, automatic
 classification, convolutional neural networks, transfer learning, Nevados de
 Chillán.

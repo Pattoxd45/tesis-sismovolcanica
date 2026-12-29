@@ -1,135 +1,103 @@
-\chapter{Diseño e implementación del sistema}
-\label{cap:diseno}
+\chapter{Materiales y métodos}
+\label{cap:metodos}
 
-Este capítulo describe el sistema tal como quedó construido: los datos que usa,
-la cadena de procesamiento que va desde el registro sísmico continuo hasta la
-clase de cada evento, y la forma en que se evalúa cada etapa. Los resultados
-medidos se presentan en el Capítulo~\ref{cap:resultados}.
+Este capítulo sigue el recorrido de los datos: de dónde vienen, cómo se detecta
+un evento en el registro continuo, cómo se delimita y se convierte en una
+imagen, cómo se clasifica y cómo se mide cada paso. Las ecuaciones de detalle,
+los parámetros completos y las reglas para los casos límite están en el
+Anexo~\ref{cap:anexo-metodos}.
 
-\section{Datos}
+\section{Datos y conjuntos de evaluación}
 \label{sec:datos}
 
-Un sismómetro registra el movimiento del suelo de forma continua. Cada
-estación tiene tres componentes: una vertical (Z) y dos horizontales, norte--sur
-(N) y este--oeste (E). La señal se guarda como una secuencia de valores tomados
-100 veces por segundo (100\,Hz). En este trabajo se usa una sola estación del
-Complejo Volcánico Nevados de Chillán, llamada FRE, con sus tres componentes.
-FRE es una de las ocho estaciones del complejo cuyos registros entregó el
-OVDAS para el conjunto publicado de \textcite{espinosacurilem2026segmentacion};
-el OVDAS entregó también las etiquetas de sus eventos.
+La estación Fresco (FRE) registra el movimiento del suelo en tres componentes,
+una vertical (Z) y dos horizontales, norte--sur (N) y este--oeste (E), con 100
+valores por segundo (100\,Hz). Es una de las ocho estaciones del Complejo
+Volcánico Nevados de Chillán cuyos registros entregó el OVDAS, junto con las
+etiquetas de sus eventos, para el conjunto publicado de
+\textcite{espinosacurilem2026segmentacion}.
 
 \subsection{Tipos de eventos}
 \label{subsec:tipos}
 
-Los eventos que registra una estación en un volcán se agrupan en clases según
-el proceso que los produce. En el Complejo Volcánico Nevados de Chillán se usan
-cinco. Tres son volcánicas, porque nacen de la actividad del volcán, y dos no
-lo son, aunque aparecen en el mismo registro y con energía comparable. El
-Cuadro~\ref{tab:clases} resume cuánto dura cada clase y en qué frecuencias
-concentra su energía, medido por \textcite{espinosacurilem2026segmentacion}
-sobre los 9.102 eventos del conjunto publicado de este complejo.
+Los eventos se agrupan en cinco clases según el proceso que los produce. El
+Cuadro~\ref{tab:clases} resume cuánto duran y en qué frecuencias concentran su
+energía, y la Figura~\ref{fig:clases} muestra uno de cada clase.
 
 {\small
 \setlength{\tabcolsep}{4pt}
-\begin{longtable}{>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{4.4cm}rrrr}
-\caption[Duración y frecuencia de cada clase de evento]{Duración y
-frecuencia de cada clase en el conjunto publicado del Complejo Volcánico
-Nevados de Chillán, según \textcite{espinosacurilem2026segmentacion}: duración
-mínima, media y máxima; frecuencia del máximo de energía; y banda
-que contiene el 95\,\% de la energía.}\label{tab:clases}\\
-\cabecera{\textbf{Clase} & \textbf{Origen} & \textbf{Mín. (s)} & \textbf{Media (s)} & \textbf{Máx. (s)} & \textbf{Frecuencia (Hz)}}{6}
-VT & Fractura de roca en los conductos del volcán & 7,5 & 16,6 & 32,1 & 5,7 (1,9--12,1) \\
-LP & Movimiento brusco de fluidos magmáticos o hidrotermales & 10,5 & 27,6 & 59,0 & 2,6 (1,4--6,5) \\
-TR & Presión sostenida de esos fluidos & 75,9 & 143,3 & 279,2 & 2,2 (1,3--5,9) \\
-AV & Nieve, hielo o material volcánico que baja por las laderas & 11,0 & 31,9 & 83,2 & 5,4 (2,3--11,7) \\
-IC & Fractura repentina de masas de hielo & 3,1 & 7,5 & 15,2 & 9,1 (3,8--14,1) \\
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.0cm}>{\raggedright\arraybackslash}p{4.2cm}rrr}
+\caption[Clases de eventos]{Clases de eventos: origen, duración media (mínima y
+máxima) y frecuencia del máximo de energía (banda con el 95\,\% de la energía),
+según \textcite{espinosacurilem2026segmentacion}, y eventos evaluados en la
+traza continua.}\label{tab:clases}\\
+\cabecera{\textbf{Clase} & \textbf{Origen} & \textbf{Duración (s)} & \textbf{Frecuencia (Hz)} & \textbf{Traza}}{5}
+VT & Fractura de roca en los conductos del volcán & 16,6 (7,5--32,1) & 5,7 (1,9--12,1) & 36 \\
+LP & Movimiento brusco de fluidos magmáticos o hidrotermales & 27,6 (10,5--59,0) & 2,6 (1,4--6,5) & 52 \\
+TR & Presión sostenida de esos fluidos & 143,3 (75,9--279,2) & 2,2 (1,3--5,9) & 37 \\
+AV & Nieve, hielo o material volcánico que baja por las laderas & 31,9 (11,0--83,2) & 5,4 (2,3--11,7) & 6 \\
+IC & Fractura repentina de masas de hielo & 7,5 (3,1--15,2) & 9,1 (3,8--14,1) & 48 \\
 \end{longtable}
 }
 
-Los volcano-tectónicos (VT) son fracturas de roca en los conductos del volcán.
-Son los volcánicos de frecuencias más altas y los más breves, y en el
-espectrograma se ven como una mancha corta que alcanza frecuencias altas.
+Los VT son fracturas de roca en los conductos del volcán. Son los volcánicos más
+breves y de frecuencias más altas, y en el espectrograma se ven como una mancha
+corta que llega arriba. Los LP se deben a movimientos bruscos de magma, gases o
+agua caliente bajo el volcán; duran más y concentran su energía en frecuencias
+bajas. El tremor viene de cambios sostenidos en la presión de esos mismos
+fluidos. Puede ser una vibración continua o una sucesión de señales parecidas a
+LP \parencite{espinosacurilem2026segmentacion}, y dura minutos, por lo que es la
+clase que más exige al recorte.
 
-Los de largo período (LP) se producen por movimientos bruscos de fluidos
-magmáticos o hidrotermales, es decir, de magma, gases o agua caliente bajo el
-volcán. Duran más que los VT y concentran su energía en frecuencias más bajas,
-bajo unos 6,5\,Hz.
-
-El tremor (TR) se debe a perturbaciones sostenidas de la presión de esos
-mismos fluidos. Puede ser una vibración continua o una sucesión de señales
-parecidas a LP \parencite{espinosacurilem2026segmentacion}, y es la clase más
-larga: dura minutos. En el espectrograma se ve como una franja de frecuencias
-bajas que se mantiene en el tiempo. Por su duración es la clase que más exige
-al recorte: en la traza continua su mediana es de 87,8\,s, más que la ventana
-fija de 81,92\,s del conjunto publicado.
-
-Las avalanchas (AV) ocurren cuando masas de nieve, hielo o material volcánico
-bajan rápido por las laderas, y los sismos de hielo (\emph{ice-quakes}, IC),
-cuando una masa de hielo se fractura de golpe, a menudo por el movimiento del
-glaciar \parencite{espinosacurilem2026segmentacion}. Las AV reparten su
-energía en casi toda la banda, y los IC son los eventos más breves y de
-frecuencias más altas.
-
-Las bandas de frecuencia se superponen: VT y AV ocupan frecuencias parecidas,
-y lo mismo LP y TR. La frecuencia sola no basta para separarlas, y la duración
-y la forma de la señal en el tiempo también cuentan; por eso importa que el
-recorte siga la duración real de cada evento (Sección~\ref{sec:recorte}). Las
-métricas principales de este trabajo usan solo VT, LP y TR; AV e IC se agrupan
-en una clase llamada \emph{rechazo}.
-
-Fuera de los eventos, la estación registra \emph{ruido de fondo}: la vibración
-permanente del suelo por fuentes como la actividad humana
-\parencite{mcnamara2004ruido}, más señales demasiado pequeñas para
-catalogarse. Su nivel cambia con el tiempo y es lo que define cuándo una señal
-sobresale. Por eso el recorte por energía mide el ruido antes de cada aviso
-para decidir dónde termina el evento (Sección~\ref{sec:recorte}). Por la misma
-razón, parte de las falsas alarmas de un detector puede ser ruido o eventos
-tan pequeños que no se catalogaron; en este trabajo no se revisó cuál de las
-dos.
-
-\subsection{Traza continua de evaluación}
-\label{subsec:traza}
-
-La traza continua es un registro de 10,18 horas publicado junto con el
-conjunto de datos de \textcite{espinosacurilem2025dataset}. Une tres tramos
-de fechas distintas: 6 horas del 9 de febrero de 2018, 3 horas del 14 de enero
-de 2020 y 1,18 horas del 10 de enero de 2017. Trae un catálogo de 205 eventos,
-cada uno con su inicio, su fin y una de las cinco clases de la
-Sección~\ref{subsec:tipos}.
-
-La Figura~\ref{fig:clases} muestra un evento de cada clase tomado de la traza
-continua: en cada clase, el de duración más cercana a la mediana de su clase.
-Arriba está la señal vertical y abajo su espectrograma, una imagen de cómo se
-reparte la energía entre las frecuencias a lo largo del tiempo que se explica
-en la Sección~\ref{sec:recorte-espectrogramas}. En estos ejemplos, el VT dura
-15,7\,s y tiene energía hasta unos 10\,Hz; el LP, de 32,7\,s, la concentra bajo
-unos 5\,Hz; el TR se mantiene durante 84,1\,s con energía bajo unos 4\,Hz; el
-AV reparte su energía en casi toda la banda, y el IC es breve, de 8,6\,s, con
-su energía más alta sobre los 7\,Hz.
+Las avalanchas y los sismos de hielo no informan sobre el interior del volcán,
+pero aparecen en el mismo registro y con energía comparable. Por eso se agrupan
+en una clase llamada \emph{rechazo}: el sistema debe reconocerlos para no
+confundirlos con eventos volcánicos. Las métricas principales de este trabajo
+usan solo VT, LP y TR.
 
 \begin{figure}[!ht]
 \centering
 \includegraphics[width=\textwidth]{figuras/tesis_clases.png}
-\caption[Un evento de cada clase de la traza continua]{Un evento de cada clase de la traza continua de FRE. Arriba, la
-componente vertical, normalizada por su valor máximo, con el evento del
-catálogo sombreado; abajo, su espectrograma, con el inicio y el fin del evento
-en líneas blancas. Cada panel incluye 10\,s antes y después del evento.}
+\caption[Un evento de cada clase]{Un evento de cada clase en FRE. Arriba, la
+componente vertical con el evento sombreado; abajo, su espectrograma: el tiempo
+va de izquierda a derecha, la frecuencia de abajo hacia arriba y el color indica
+la energía. En cada clase se tomó el evento de duración más cercana a la
+mediana.}
 \label{fig:clases}
 \end{figure}
 
-La traza publicada contiene solo la componente vertical de varias estaciones.
-Para tener Z, N y E reales de FRE se usaron los registros originales de la
-estación (``crudos''), que se alinearon con la traza publicada comparando la
-componente vertical de ambos (correlación cruzada) en cada tramo. Los crudos
-tienen huecos; quedan 9,74 horas válidas con las tres componentes. Diecisiete
-avalanchas del primer tramo no tienen señal en el crudo y no se usan. Los
-eventos volcánicos que se evalúan son 125: 36 VT, 52 LP y 37 TR.
+Las bandas de frecuencia se superponen: VT y AV ocupan frecuencias parecidas, y
+lo mismo LP y TR. La frecuencia sola no basta para separarlas; la duración y la
+forma de la señal también cuentan, y por eso importa que el recorte siga la
+duración real de cada evento.
 
-Los tres tramos no tienen los mismos eventos, como muestra la
-Figura~\ref{fig:linea}. El primero reúne casi todos los LP y los TR (48 de 52
-LP y 33 de 37 TR con señal); el segundo, la mayoría de los VT (22 de 36), y el
-tercero tiene casi solo IC (27 de 48). Las horas válidas son 5,75 en el primer
-tramo, 2,82 en el segundo y 1,16 en el tercero.
+Fuera de los eventos, la estación registra \emph{ruido de fondo}: la vibración
+permanente del suelo por fuentes como el viento o la actividad humana
+\parencite{mcnamara2004ruido}, más señales demasiado pequeñas para
+catalogarse. Su nivel cambia con el tiempo y define cuándo una señal sobresale.
+
+\subsection{Traza continua}
+\label{subsec:traza}
+
+La traza continua sirve para comparar los detectores y para evaluar el sistema
+completo. Es un registro de 10,18 horas publicado por
+\textcite{espinosacurilem2025dataset}, que une tres tramos de fechas distintas,
+de 2018, 2020 y 2017, y trae un catálogo de 205 eventos con el inicio, el fin y
+la clase que les asignaron los analistas. Se usa este registro porque trae
+delimitados los eventos de todo el periodo, condición necesaria para contar tanto
+los eventos perdidos como las falsas alarmas.
+
+La publicación contiene solo la componente vertical, y PhaseNet y EQTransformer
+esperan las tres. Por eso Z, N y E se tomaron de los registros originales de la
+estación, alineados con la traza publicada. Esos registros tienen huecos: quedan
+9,74 horas con las tres componentes y 179 eventos, 125 de ellos volcánicos. Las
+avalanchas pasan de 23 a 6, porque 17 caen donde la estación no tiene señal.
+
+Los tres tramos no se parecen, como muestran la Figura~\ref{fig:linea} y el
+Cuadro~\ref{tab:res-tramos}. El primero reúne casi todos los LP y los TR; el
+segundo, la mayoría de los VT, y el tercero tiene casi solo IC. Esto importa al
+elegir los parámetros de los detectores, porque un valor que funciona en un tramo
+puede no funcionar en otro. La traza no se usa para entrenar ninguna red.
 
 \begin{figure}[!ht]
 \centering
@@ -141,108 +109,99 @@ registro y la línea negra vertical, el fin de cada tramo.}
 \label{fig:linea}
 \end{figure}
 
-La traza continua se usa solo para evaluar el sistema completo. Ningún dato de
-ella se usa para entrenar ni para ajustar parámetros.
+{\small
+\setlength{\tabcolsep}{5pt}
+\begin{longtable}{lrrrrrrr}
+\caption[Eventos evaluados por tramo y horas con registro]{Eventos evaluados por tramo y horas con registro. Las horas de cada
+tramo están redondeadas; el total exacto es 9,74.}\label{tab:res-tramos}\\
+\cabecera{\textbf{Tramo} & \textbf{Horas} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{AV} & \textbf{IC}}{8}
+1 & 5,75 & 12 & 48 & 33 & 93 & 2 & 12 \\
+2 & 2,82 & 22 & 4 & 4 & 30 & 2 & 9 \\
+3 & 1,16 & 2 & 0 & 0 & 2 & 2 & 27 \\
+\midrule
+Total & 9,74 & 36 & 52 & 37 & 125 & 6 & 48 \\
+\end{longtable}
+}
 
-\subsection{Ventanas etiquetadas para entrenar y probar el clasificador}
+\subsection{Ventanas etiquetadas}
 \label{subsec:ventanas}
 
-El clasificador se entrena con ventanas de 300\,s del registro continuo de FRE,
-cada una centrada en un evento catalogado. Los eventos provienen del conjunto
-publicado por \textcite{espinosacurilem2025dataset} y de su catálogo de
-Nevados de Chillán. Cada ventana trae ``cajas'': el inicio, el fin y la clase
-de cada evento del catálogo que cae dentro de ella. La caja del evento que
-centra la ventana se llama \emph{principal}; las de los demás eventos que
-aparecen en la misma ventana se llaman \emph{extra}. El conjunto de ventanas
-excluye los eventos de más de 300\,s, los de clase ambigua y las ventanas que
-se cruzan en el tiempo con la traza continua. Usar estas ventanas, con esa
-selección de eventos y la separación en grupos que se describe a continuación,
-fue una decisión del profesor guía.
+El clasificador se entrena y se prueba con 5.669 ventanas de 300\,s de FRE, de
+2014 a 2020, cada una centrada en un evento del catálogo de Nevados de Chillán y
+con el inicio, el fin y la clase de todos los eventos que caen en ella. Se usan
+ventanas largas, y no eventos ya recortados, para poder aplicarles la misma
+detección y el mismo recorte que recibe el registro continuo: así la red aprende
+con el tipo de imagen que verá en operación.
 
-Las ventanas vienen separadas en dos grupos: \emph{desarrollo}, para entrenar
-y validar, dividido a su vez en cinco partes (\emph{folds}), y \emph{test},
-que se reserva para la evaluación final. Separar por ventana, y no por evento
-recortado, evita que recortes de una misma ventana queden a la vez en
-entrenamiento y en evaluación. Como las ventanas se reparten de a una y no por
-fecha, dos ventanas cercanas en el tiempo pueden quedar en grupos distintos y
-cruzarse; cuánto ocurre se mide en la Sección~\ref{sec:disc-limitaciones}.
+Las ventanas se separan en \emph{desarrollo} (4.508), dividido a su vez en cinco
+partes o \emph{folds}, y \emph{test} (1.161), que se reserva para la evaluación
+final. La separación se hace por ventana y no por evento, para que los recortes
+de una misma ventana no queden a la vez en entrenamiento y en evaluación. Ninguna
+ventana comparte tiempo con la traza continua.
 
-Para cada ventana se extrajeron Z, N y E de FRE desde la base de datos que
-guarda el registro continuo. Esa base usa Winston, un servidor de datos
-sísmicos de código abierto del Servicio Geológico de Estados Unidos (USGS) que
-funciona en sus observatorios volcánicos \parencite{usgswinston}; los
-scripts de la carpeta \texttt{scripts/winston} leen una copia de sus tablas y
-arman la señal a 100\,Hz. Como comprobación de esa lectura, se armó FRE del 9
-de febrero de 2018 desde esas tablas y se comparó con el registro original de
-la estación en el primer tramo de la traza, de la misma fecha: el 100\,\% de
-las muestras coincide en Z, N y E. Se usan solo las ventanas con las tres componentes
-completas: 5.669 (4.508 de desarrollo y 1.161 de test). Como comprobación, se
-verificó que ninguna de estas ventanas comparte tiempo con la traza continua.
+La señal de las ventanas se extrajo de la base de datos que guarda el registro
+continuo de la estación. Para comprobar que se leía bien, se armó con esa base el
+día del primer tramo de la traza y se comparó con el registro original: el 100\,\%
+de las muestras coincide en las tres componentes. El Anexo~\ref{sec:ax-datos} da el
+detalle y mide cuántas ventanas de test quedan cerca de una de desarrollo.
 
-\section{Arquitectura de la cadena}
+\section{Descripción general del sistema}
 \label{sec:arquitectura-cadena}
 
-El sistema se organiza como una cadena de cinco etapas, que muestra la
-Figura~\ref{fig:arquitectura}. La misma cadena se aplica a las ventanas
-etiquetadas, para entrenar y probar el clasificador, y a la traza continua,
-para evaluar el sistema completo.
+La Figura~\ref{fig:arquitectura} muestra el camino desde la señal continua
+hasta el evento clasificado. Un detector recorre la señal y avisa dónde parece
+haber un evento; el recorte fija su inicio y su fin; ese tramo se convierte en
+un espectrograma, y la CNN le asigna una de cuatro clases: VT, LP, TR o
+rechazo. Para medir cuánto influye el recorte, el catálogo ofrece un segundo
+camino: el \emph{recorte de referencia}, con el inicio y el fin que marcaron los
+analistas, pasa por el mismo espectrograma y por la misma red.
 
 \begin{figure}[!ht]
 \centering
 \begin{tikzpicture}[
   font=\footnotesize,
-  etapa/.style={draw, rectangle, rounded corners=2pt, align=center,
-    minimum height=1.0cm, minimum width=7.2cm, inner sep=4pt},
-  flujo/.style={-{Stealth[length=2.5mm]}, thick},
-  etiq/.style={font=\scriptsize, align=left}]
-\node[etapa] (a) {\textbf{1. Detección}\\PhaseNet sobre Z, N y E filtradas en 1--15\,Hz};
-\node[etapa, below=0.85cm of a] (b) {\textbf{2. Recorte}\\inicio y fin de cada evento por la energía de la señal};
-\node[etapa, below=0.85cm of b] (c) {\textbf{3. Espectrograma}\\imagen tiempo--frecuencia de Z, N y E};
-\node[etapa, below=0.85cm of c] (d) {\textbf{4. Clasificación}\\red convolucional: VT, LP, TR o rechazo};
-\node[etapa, below=0.85cm of d] (e) {\textbf{5. Evaluación}\\comparación con el catálogo};
-\node[above=0.6cm of a, etiq, align=center] (in) {registro continuo de FRE};
-\draw[flujo] (in) -- (a);
-\draw[flujo] (a) -- node[etiq, right=3pt] {avisos de llegada de ondas} (b);
-\draw[flujo] (b) -- node[etiq, right=3pt] {intervalos recortados} (c);
-\draw[flujo] (c) -- node[etiq, right=3pt] {imagen de 224\,$\times$\,224} (d);
-\draw[flujo] (d) -- node[etiq, right=3pt] {clase y probabilidades} (e);
+  caja/.style={draw, rectangle, rounded corners=2pt, align=center,
+    minimum height=1.0cm, inner sep=4pt},
+  flujo/.style={-{Stealth[length=2.3mm]}, thick},
+  etiq/.style={font=\scriptsize, align=center}]
+\node[caja, minimum width=5.2cm] (reg) at (0,0) {\textbf{Registro continuo}\\Z, N y E de la estación Fresco};
+\node[caja, minimum width=5.2cm] (det) at (0,-1.75) {\textbf{1. Detección}\\STA/LTA, EQTransformer o PhaseNet};
+\node[caja, minimum width=5.2cm, fill=naranjo!18] (rec) at (0,-3.5) {\textbf{2. Recorte automático}\\inicio y fin según la energía};
+\node[caja, minimum width=5.2cm] (cat) at (7.4,0) {\textbf{Catálogo}\\eventos marcados por analistas};
+\node[caja, minimum width=5.2cm, fill=black!8] (ref) at (7.4,-3.5) {\textbf{Recorte de referencia}\\inicio y fin del analista};
+\node[caja, minimum width=3.6cm] (esp) at (-0.8,-5.6) {\textbf{3. Espectrograma}\\224\,$\times$\,224 píxeles};
+\node[caja, minimum width=3.6cm] (cnn) at (3.7,-5.6) {\textbf{4. Clasificación}\\CNN ajustada};
+\node[caja, minimum width=3.6cm] (sal) at (8.2,-5.6) {\textbf{Evento clasificado}\\inicio, fin y clase};
+\draw[flujo] (reg) -- (det);
+\draw[flujo] (det) -- node[etiq, right=2pt] {avisos} (rec);
+\draw[flujo] (cat) -- node[etiq, right=2pt] {inicio y fin} (ref);
+\draw[flujo] (rec.south -| esp) -- (esp);
+\draw[flujo] (ref.south) -- ++(0,-0.5) -| ($(esp.north)+(1.2,0)$);
+\draw[flujo] (esp) -- (cnn);
+\draw[flujo] (cnn) -- (sal);
 \end{tikzpicture}
-\caption{Etapas de la cadena de procesamiento.}
+\caption[Del registro continuo al evento clasificado]{Del registro continuo al
+evento clasificado. El recorte automático es el camino del sistema en
+operación; el de referencia solo existe donde hay un catálogo y sirve para
+entrenar y para comparar.}
 \label{fig:arquitectura}
 \end{figure}
 
-\subsection{Datos que pasan de una etapa a otra}
-\label{sec:contrato-datos}
+Las etapas son independientes: cada una deja un archivo que la siguiente lee. Eso
+permite cambiar una sin tocar las demás, por ejemplo reemplazar el recorte
+automático por el de referencia, y volver a generar cualquier cifra del
+documento.
 
-Cada etapa deja un archivo que la siguiente lee, de modo que cualquier cifra
-del informe se puede regenerar desde esos archivos. La detección deja los
-avisos, con la fase (P o S), el instante y la probabilidad. El recorte deja
-cada intervalo con su inicio y su fin en muestras de la señal. El etiquetado
-deja, por recorte, la caja del catálogo que le corresponde, su IoU y su
-etiqueta. El espectrograma deja los valores en decibelios de cada ventana. La
-clasificación deja, por recorte, la clase elegida y la probabilidad de cada
-clase, junto con un registro de la configuración usada, las versiones de las
-librerías y las métricas de cada época de entrenamiento.
-
-\section{Detección}
+\section{Detección de eventos}
 \label{sec:deteccion}
 
-Un detector recorre la señal continua y avisa dónde parece haber un evento.
-Se compararon tres (objetivo específico OE1, evaluar detectores): STA/LTA, un
-método clásico que compara la energía reciente de la señal con la de un
-periodo más largo \parencite{allen1978stalta}, y dos redes neuronales ya
-entrenadas, PhaseNet \parencite{zhu2019phasenet} y EQTransformer
-\parencite{mousavi2020eqtransformer}, usadas a través de la librería SeisBench
-\parencite{woollam2022seisbench} con sus pesos ``original'', que son los que
-publicaron los autores de cada red, entrenados con sismos tectónicos. Ninguna de
-las dos redes se reentrenó. La comparación y la elección se presentan en el
-Capítulo~\ref{cap:resultados}; el sistema usa PhaseNet.
+\subsection{Los tres detectores}
 
-STA/LTA se aplica a la componente vertical, filtrada entre 1 y 20\,Hz, con la
-función \texttt{classic\_sta\_lta} de ObsPy \parencite{beyreuther2010obspy}.
-Si $x_i$ es el valor de la señal en la muestra $i$, en cada muestra $n$ se
-calculan el promedio de la energía en una ventana corta (STA) y en una larga
-(LTA), ambas terminadas en $n$, y la razón entre las dos:
+STA/LTA se aplica a la componente vertical con la librería ObsPy
+\parencite{beyreuther2010obspy}. En cada instante compara la energía media de una
+ventana corta (STA, \emph{short-term average}) con la de una ventana larga (LTA,
+\emph{long-term average}). Si $x_i$ es el valor de la señal en la muestra $i$, la
+razón entre ambas en la muestra $n$ es
 \begin{equation}
 \begin{gathered}
 \mathrm{STA}(n) = \frac{1}{n_{\mathrm{sta}}} \sum_{i=n-n_{\mathrm{sta}}+1}^{n} x_i^{2},
@@ -253,749 +212,47 @@ R(n) = \frac{\mathrm{STA}(n)}{\mathrm{LTA}(n)} .
 \end{gathered}
 \label{eq:stalta}
 \end{equation}
-Aquí $n_{\mathrm{sta}}$ y $n_{\mathrm{lta}}$ son los parámetros \texttt{nsta}
-y \texttt{nlta} de ObsPy, el largo de cada ventana en muestras: 200 y 6.000, es
-decir, 2 y 60\,s. Elevar al cuadrado deja todos los valores positivos, para que
-las oscilaciones no se cancelen al promediar. Con ruido parejo, las dos
-ventanas ven lo mismo y $R(n)$ queda cerca de 1; cuando llega un evento, la
-ventana corta lo nota primero y la razón sube. El aviso empieza cuando $R(n)$
-llega a \texttt{thres1}, 4,0, y dura mientras se mantenga sobre
-\texttt{thres2}, 1,05.
-
-PhaseNet recibe Z, N y E y entrega, para cada instante, la probabilidad de que
-en ese momento llegue una onda P (la primera onda de un sismo) y la de que
-llegue una onda S (la segunda, más lenta). No entrega el fin del evento. Solo
-se ajustan los parámetros que expone la propia librería: P\_threshold y
-S\_threshold, la probabilidad mínima para considerar que llegó una onda P o S;
-overlap, cuántas muestras se traslapan los tramos que la red analiza por
-separado (1.500); blinding, cuántas muestras de cada borde de esos tramos se
-descartan (250 por lado); y stacking, cómo se combinan los tramos traslapados
-(promedio). La señal se filtra antes en 1--15\,Hz, porque PhaseNet no filtra
-por su cuenta. La configuración usada es P\_threshold 0,40 y S\_threshold
-0,05.
-
-Cada vez que la probabilidad de P o de S supera su umbral se registra un
-\emph{aviso} en el punto más alto de esa subida. Si $p(t)$ es la probabilidad
-que entrega PhaseNet para una de las ondas en el instante $t$ y $u$ es su
-umbral, la subida es el intervalo $[a, b]$ que empieza en el primer instante
-en que $p(t)$ llega a $u$ y termina en el último instante antes de que $p(t)$
-baje de $u/2$, que es la regla de SeisBench. El aviso queda en
-\begin{equation}
-t^{*} = \operatorname*{arg\,max}_{a \leq t \leq b} \; p(t),
-\label{eq:aviso}
-\end{equation}
-es decir, en el instante del intervalo en que la probabilidad alcanza su valor
-más alto. Los avisos a 5\,s o menos uno de otro se juntan en uno, porque suelen
-ser las ondas P y S de un mismo evento: se parte del aviso más temprano, se
-juntan con él los que caen en los 5\,s siguientes y se conserva solo ese
-primero; el grupo siguiente empieza en el primer aviso que quedó fuera.
-
-La traza continua se entrega a PhaseNet en ventanas de 300\,s que avanzan de a
-55\,s, y la última ventana de cada tramo se alinea con el fin del tramo. Para
-cualquier evento hay una ventana que empieza menos de 55\,s antes que él, y
-dentro de ella le quedan más de $300 - 55 = 245$\,s. Como el evento más largo
-del catálogo dura 240,8\,s, todo evento queda completo dentro de al menos una
-ventana.
-
-\section{Recorte por energía}
-\label{sec:recorte}
-
-PhaseNet dice dónde empieza un evento, pero no dónde termina. Para delimitarlo
-se usa un recorte por energía, un método propio pedido por el profesor guía.
-En lo que sigue, $t_0$ es el instante de un aviso, $Z(t)$, $N(t)$ y $E(t)$ son
-las tres componentes filtradas en 1--15\,Hz y los tiempos van en segundos. El
-método sigue estos pasos:
-
-\begin{enumerate}
-\item Se calcula la \emph{envolvente} de la señal: en cada instante, la raíz
-  de la energía promedio de Z, N y E durante el segundo que lo rodea,
-  \begin{equation}
-  e(t) = \sqrt{\frac{1}{|V_t|} \sum_{s \in V_t}
-  \bigl[\, Z(s)^{2} + N(s)^{2} + E(s)^{2} \,\bigr]} ,
-  \label{eq:envolvente}
-  \end{equation}
-  donde $V_t$ son las muestras entre $t - 0{,}5$ y $t + 0{,}5$\,s (101
-  muestras a 100\,Hz) y $|V_t|$ es cuántas son. Este promedio sobre un
-  intervalo que se desplaza con $t$ se llama \emph{media móvil}. Sumar las
-  tres componentes hace que el método vea la energía del evento aunque llegue
-  más fuerte en las horizontales, y la raíz devuelve el resultado a las
-  unidades de la señal.
-\item Se mide el nivel del ruido antes del evento, $r$, y se fija el umbral
-  $u$ en el doble de ese nivel:
-  \begin{equation}
-  r = P_{20}\bigl\{\, e(t) \;:\; t_0 - 120 \leq t < t_0 - 5 \,\bigr\},
-  \qquad u = 2\,r ,
-  \label{eq:ruido}
-  \end{equation}
-  donde $P_{20}$ es el percentil 20, el valor bajo el cual queda el 20\,\% de
-  los valores de la envolvente en ese periodo. Se usa el percentil 20 y no el
-  promedio porque lo altera poco la cola de un evento anterior: mientras esa
-  cola ocupe menos del 80\,\% del periodo, el percentil 20 sigue siendo un
-  valor de ruido. Se usan solo muestras válidas, sin huecos del registro, y en
-  las ventanas etiquetadas solo las que están dentro de la ventana. Si en ese
-  periodo hay menos de 1\,s de señal válida, el aviso no se recorta.
-\item El recorte empieza 2,5\,s antes del aviso, en $a = t_0 - 2{,}5$, margen
-  que cubre el error de inicio (\emph{onset}) medido en la detección (entre 1,7 y 2,4\,s).
-  Si ese instante cae antes del comienzo de la ventana o del tramo, el recorte
-  empieza en ese comienzo.
-\item El recorte termina donde empieza el primer tramo de 5\,s en que la
-  envolvente se mantiene bajo el umbral, buscando desde 2\,s después del
-  aviso:
-  \begin{equation}
-  b = \min \bigl\{\, t \geq t_0 + 2 \;:\; e(s) < u
-  \ \text{para todo } s \text{ entre } t \text{ y } t + 5 \,\bigr\} .
-  \label{eq:fin}
-  \end{equation}
-  La búsqueda no pasa de 300\,s después del aviso, del fin de la ventana o del
-  tramo, ni del primer hueco del registro; si no aparece un tramo así, el
-  recorte termina en ese límite.
-\item Si antes de ese fin llega otro aviso, en $t_1$, el recorte se corta
-  2,5\,s antes de él, para no mezclar dos eventos: el fin pasa a ser el menor
-  de $b$ y $t_1 - 2{,}5$.
-\end{enumerate}
-
-El recorte no usa ninguna información del catálogo: solo la señal y los
-avisos de PhaseNet.
-
-La Figura~\ref{fig:recorte-pasos} aplica los pasos a dos eventos reales de la
-traza. Arriba, un LP de 38,7\,s: el ruido se mide en la franja gris, el umbral
-queda en el doble de ese nivel, el recorte parte 2,5\,s antes del aviso y
-termina donde empiezan 5\,s seguidos bajo el umbral (franja rayada). Su IoU con
-el evento del catálogo, la medida de coincidencia que se define en la
-Sección~\ref{sec:etiquetado}, es 0,73, casi igual a la mediana de los LP
-(0,74). Abajo, un TR de 75,1\,s: PhaseNet da varios avisos dentro del mismo
-tremor, y el paso 5 corta el recorte en cada uno, de modo que el tremor queda
-repartido en cuatro recortes y solo el primero coincide con él. El
-Capítulo~\ref{cap:resultados} mide cuánto pesa este problema.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\textwidth]{figuras/tesis_recorte_pasos.png}
-\caption[Recorte por energía sobre un LP y un TR de la traza]{Recorte por energía sobre dos eventos de la traza continua, con la
-envolvente en escala logarítmica. a) LP: franja gris, periodo con que se mide
-el ruido; línea gris, nivel del ruido; línea roja, umbral; línea punteada,
-aviso; franja naranja, recorte; franja rayada, primeros 5\,s bajo el umbral;
-barra negra, evento del catálogo. b) TR cortado en cuatro recortes, uno por
-aviso (líneas punteadas); bajo cada recorte, su IoU con el evento con que
-quedó emparejado.}
-\label{fig:recorte-pasos}
-\end{figure}
-
-\section{Etiquetado de los recortes}
-\label{sec:etiquetado}
-
-Para entrenar y evaluar, cada recorte recibe una etiqueta según cuánto se
-parece a una caja del catálogo. La medida es el IoU (\emph{intersection over
-union}): el tiempo que el recorte y la caja tienen en común, dividido por el
-tiempo total que cubren entre los dos. Si el recorte va de $a_R$ a $b_R$ y la
-caja de $a_C$ a $b_C$, el tiempo en común $I$ y el IoU son
-\begin{equation}
-\begin{gathered}
-I = \max\bigl(0,\ \min(b_R, b_C) - \max(a_R, a_C)\bigr),
-\\[4pt]
-\mathrm{IoU} = \frac{I}{(b_R - a_R) + (b_C - a_C) - I} .
-\end{gathered}
-\label{eq:iou}
-\end{equation}
-El tiempo en común va desde el mayor de los dos inicios hasta el menor de los
-dos fines, y es cero si no se tocan. El denominador es el tiempo total que
-cubren los dos: la suma de sus duraciones, descontando una vez el tiempo en
-común, que si no se contaría dos veces. Por ejemplo, un recorte de 10 a 40\,s y
-una caja de 20 a 50\,s comparten 20\,s y cubren entre los dos
-$30 + 30 - 20 = 40$\,s, así que su IoU es $20/40 = 0{,}5$. El IoU vale 1 si
-coinciden exactamente y 0 si no se tocan. Recortes y cajas se emparejan de a
-uno, empezando por los pares de mayor IoU. Con ese emparejamiento:
-
-\begin{itemize}
-\item si el IoU es 0,3 o más, el recorte toma la clase de la caja; AV e IC
-  pasan a la clase de rechazo;
-\item si el recorte toca alguna caja pero con IoU menor, se marca ``fuera'' y
-  no se usa, porque su delimitación es demasiado mala para asignarle una
-  clase;
-\item si no toca ninguna caja, se marca ``sin caja''. Puede ser una falsa
-  alarma del detector o un evento que el catálogo no registra. No se usa para
-  entrenar ni en las métricas del clasificador; solo se cuenta cuántos de ellos
-  el clasificador llama volcánicos.
-\end{itemize}
-
-Sobre las 5.651 ventanas etiquetadas que tienen al menos un recorte, el
-detector y el recorte producen 37.228 recortes, que se reparten como muestra
-el Cuadro~\ref{tab:recortes-folds}.
-
-{\small
-\begin{longtable}{lrrrrrrrr}
-\caption{Recortes de las ventanas etiquetadas por etiqueta y por parte del
-conjunto.}\label{tab:recortes-folds}\\
-\toprule
-\textbf{Etiqueta} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} &
-\textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Etiqueta} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} &
-\textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total} \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-VT & 245 & 235 & 240 & 262 & 256 & 336 & 1.574 \\*
-LP & 563 & 541 & 512 & 514 & 520 & 676 & 3.326 \\*
-TR & 210 & 203 & 221 & 200 & 188 & 244 & 1.266 \\*
-AV & 94 & 103 & 104 & 95 & 102 & 133 & 631 \\*
-IC & 123 & 151 & 142 & 127 & 145 & 191 & 879 \\*
-Fuera & 1.063 & 1.141 & 1.116 & 1.033 & 1.042 & 1.355 & 6.750 \\*
-Sin caja & 3.629 & 3.519 & 3.551 & 3.650 & 3.767 & 4.686 & 22.802 \\*
-\midrule
-Total & 5.927 & 5.893 & 5.886 & 5.881 & 6.020 & 7.621 & 37.228 \\
-\end{longtable}
-}
-
-\section{Espectrogramas}
-\label{sec:recorte-espectrogramas}
-
-El clasificador no recibe la señal, sino una imagen de ella: el
-\emph{espectrograma}, que muestra cómo se reparte la energía de la señal entre
-las frecuencias a lo largo del tiempo. El eje horizontal es el tiempo, el
-vertical la frecuencia y el color la energía, en decibelios (dB), una escala
-logarítmica.
-
-Los espectrogramas se calculan sobre la ventana de 300\,s completa, con los
-mismos parámetros en el entrenamiento y en la traza continua: la señal se
-filtra entre 1 y 15\,Hz con un filtro Butterworth, que deja pasar esa banda
-casi sin alterarla y atenúa el resto, de orden 15 (a mayor orden, más brusco el
-corte en los bordes de la banda), aplicado hacia adelante y hacia atrás, para
-no desplazar la señal en el tiempo; el espectrograma se
-calcula en tramos de 256 muestras (2,56\,s) que avanzan de a 64, con ventana
-de Hann y 512 puntos de frecuencia, y se conservan las frecuencias de 0 a
-15\,Hz. Resultan 77 filas de frecuencia y 465 columnas de tiempo por ventana,
-una columna cada 0,64\,s.
-
-Cada columna resume un tramo corto de la señal. Si $x(n)$ es la señal
-filtrada, el tramo $m$ empieza en la muestra $mH$ y su energía en la frecuencia
-$f_k$ es
-\begin{equation}
-P(f_k, m) = \frac{c_k}{f_s\, W}
-\left| \sum_{n=0}^{N-1} w(n) \bigl[\, x(mH + n) - \bar{x}_m \,\bigr]
-\, e^{-i 2\pi k n / N_f} \right|^{2} ,
-\label{eq:psd}
-\end{equation}
-donde $N = 256$ es el largo del tramo, $H = 64$ cuánto avanza un tramo respecto
-del anterior, $N_f = 512$ el número de puntos de frecuencia, $f_s = 100$\,Hz la
-frecuencia de muestreo, $\bar{x}_m$ el promedio del tramo, que se resta para
-quitarle su nivel constante, y $W = \sum_{n=0}^{N-1} w(n)^{2}$. La función
-$w(n) = 0{,}5 - 0{,}5\cos(2\pi n/N)$ es
-la \emph{ventana de Hann}: vale cero en los extremos del tramo y uno al centro,
-para que el corte brusco del tramo no aparezca como frecuencias que la señal
-no tiene. La suma interior es la \emph{transformada de Fourier} del tramo, que
-mide cuánto se parece el tramo a una oscilación de frecuencia
-$f_k = k\, f_s / N_f$. El factor $c_k$ vale 1 para $k = 0$ y 2 para las demás
-frecuencias, porque se guarda solo la mitad positiva del espectro, y la
-división por $f_s W$ deja el resultado como energía por hercio, lo que se
-llama \emph{densidad espectral de potencia}. Es el cálculo que hace la función
-\texttt{spectrogram} de SciPy \parencite{virtanen2020scipy} con estos
-parámetros.
-
-De ahí salen los tamaños de la imagen. Dos frecuencias seguidas están
-separadas por $100/512 \approx 0{,}195$\,Hz, y entre 0 y 15\,Hz caben las de
-$k = 0$ a $k = 76$: 77 filas, la última en 14,84\,Hz. Esa separación entre
-filas no es el detalle real que se puede ver. Un tramo de 256 muestras, 2,56\,s,
-solo distingue frecuencias separadas por unos $f_s/N = 100/256 \approx
-0{,}39$\,Hz; los 512 puntos de frecuencia rellenan el tramo con ceros y ponen
-una fila intermedia entre cada dos, lo que suaviza la imagen sin agregar
-detalle. El largo del tramo reparte el detalle entre el tiempo y la
-frecuencia: un tramo más corto ubica mejor cuándo ocurre cada cosa, pero
-separa peor las frecuencias, y uno más largo hace lo contrario. Con 2,56\,s,
-la banda de 1,3 a 6,5\,Hz donde se concentran LP y TR
-(Cuadro~\ref{tab:clases}) queda en unas 13 franjas distinguibles. Una ventana de 300\,s
-tiene $L = 30.000$ muestras, y el número de columnas es
-\begin{equation}
-M = \left\lfloor \frac{L - N}{H} \right\rfloor + 1
-  = \left\lfloor \frac{30.000 - 256}{64} \right\rfloor + 1 = 465 ,
-\label{eq:columnas}
-\end{equation}
-donde $\lfloor\cdot\rfloor$ indica que se descartan los decimales. La columna
-$m$ representa el instante central de su tramo,
-$t_m = (N/2 + mH)/f_s = 1{,}28 + 0{,}64\,m$ segundos desde el inicio de la
-ventana. Con una columna cada 0,64\,s, el VT de la Figura~\ref{fig:clases},
-de 15,7\,s, ocupa unas 25 columnas; el TR, de 84,1\,s, unas 131, y un IC de
-7,5\,s, la duración media de su clase, unas 12.
-
-Los colores siguen la escala \emph{jet}, que va del azul oscuro al rojo. La
-energía se pasa a decibelios, $D = 10 \log_{10} P$, de modo que cada 10\,dB
-más equivalen a diez veces más energía. Si $D_{\max}$ es el valor más alto de
-una componente en la ventana, entre 0 y 15\,Hz, cada valor se lleva a la
-escala de colores con
-\begin{equation}
-v = \min\!\left(1,\ \max\!\left(0,\ \frac{D - (D_{\max} - 60)}{60}\right)\right) ,
-\label{eq:color}
-\end{equation}
-que vale 1, el rojo, en el máximo, y 0, el azul más oscuro, a 60\,dB bajo él;
-lo que queda más abajo se ve del mismo azul. Z, N y E se apilan una sobre otra,
-de modo que cada imagen tiene $3 \times 77 = 231$ filas.
-
-La imagen de un recorte son las columnas de la ventana cuyo instante central
-$t_m$ cae dentro de él. Como los eventos duran distinto, las imágenes tienen
-anchos distintos, y las redes necesitan una entrada de 224\,$\times$\,224
-píxeles, el tamaño con que fueron preentrenadas. Cada imagen se redimensiona a
-ese tamaño con \emph{interpolación bilineal}, que calcula cada píxel nuevo
-como un promedio ponderado de los cuatro píxeles originales más cercanos: se
-estira si tiene menos de 224 columnas y se comprime si tiene más, sin cortar
-nada. Si el recorte dura $d$ segundos y tiene $M_R$ columnas, el factor de
-cambio en el eje del tiempo es
-\begin{equation}
-\lambda = \frac{224}{M_R}, \qquad M_R \approx \frac{d}{0{,}64} ,
-\label{eq:factor}
-\end{equation}
-y en el eje de la frecuencia es siempre $224/231 \approx 0{,}97$. No se usa el
-recorte central que traen las redes por defecto, porque cortaría el inicio y
-el fin del evento. La Figura~\ref{fig:estiramiento} muestra el proceso con un
-recorte corto y uno largo.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\textwidth]{images/figura_estiramiento.png}
-\caption{Del recorte a la entrada de la red. Arriba, un VT de 19,5\,s
-(31 columnas), que se estira 7,23 veces; abajo, un TR de 214,4\,s
-(335 columnas), que se comprime a 0,67. En cada fila: la ventana de 300\,s con
-el recorte entre las líneas blancas, el recorte a su tamaño y la imagen de
-224\,$\times$\,224 que recibe la red.}
-\label{fig:estiramiento}
-\end{figure}
-
-Los recortes de menos de 5\,s se dejan fuera. Un recorte de 5\,s tiene unas 8
-columnas, y al estirarlo cada una ocupa unos $224/8 = 28$ píxeles de ancho; con
-menos columnas, la imagen queda reducida a franjas horizontales.
-
-Como alternativa, el profesor guía pidió probar una duración fija: desde el
-inicio de cada recorte se toman 60\,s de la ventana, sin importar cuánto dure
-el evento. Si no alcanzan dentro de la ventana, se toman sus últimos 60\,s.
-Esta alternativa se entrena y se evalúa con el mismo protocolo que el recorte,
-y sus resultados se informan en tablas aparte.
-
-\section{Clasificador por transferencia de aprendizaje}
-\label{sec:clasificador-transferencia}
-
-\subsection{Redes}
-
-Una red neuronal convolucional aprende a reconocer patrones en imágenes. En
-vez de entrenarla desde cero, lo que requeriría muchas más imágenes, se parte
-de una red ya entrenada con ImageNet, una colección de más de un millón de
-fotografías de objetos comunes, y se ajusta a este problema \parencite{deng2009imagenet}. Esto se llama
-\emph{transferencia de aprendizaje}: lo que la red aprendió a reconocer en
-fotografías, como bordes, texturas y formas, sirve de punto de partida para
-los espectrogramas.
-
-Se comparan tres redes, todas de la librería torchvision con sus pesos
-preentrenados por defecto: VGG16 \parencite{simonyan2015vgg}, que es la usada
-por \textcite{espinosacurilem2025ood} en este mismo volcán; ResNet50
-\parencite{he2016resnet}; y EfficientNet-B0 \parencite{tan2019efficientnet},
-una red liviana. En las tres se reemplaza la última capa por una nueva con
-cuatro salidas, una por clase: VT, LP, TR y rechazo. Se ajusta la red completa,
-no solo la capa nueva. Las imágenes se normalizan con la media y la desviación
-de ImageNet, igual que al preentrenar.
-
-Las cuatro salidas son números sin escala fija, $z_1, \dots, z_4$. Para
-convertirlos en probabilidades se usa la función \emph{softmax},
-\begin{equation}
-p_c = \frac{e^{z_c}}{\sum_{j=1}^{4} e^{z_j}} ,
-\label{eq:softmax}
-\end{equation}
-que deja cada $p_c$ entre 0 y 1 y hace que las cuatro sumen 1; la salida más
-alta queda con la probabilidad más alta. La clase elegida es la de mayor
-probabilidad. Con la pérdida focal, descrita más abajo, cada
-salida se convierte por separado con la función \emph{sigmoide},
-$p_c = 1/(1 + e^{-z_c})$, porque esa pérdida trata cada clase como una
-pregunta de sí o no; en ese caso las cuatro probabilidades no tienen por qué
-sumar 1, y también se elige la clase de mayor probabilidad.
-
-\subsection{Entrenamiento}
-
-El entrenamiento muestra a la red las imágenes de cuatro folds y ajusta sus
-pesos para que acierte la clase; el quinto fold se usa para validar, es decir,
-para medir cómo le va con imágenes que no vio. Una pasada completa por las
-imágenes de entrenamiento se llama \emph{época}. Los elementos que se ajustan
-son los siguientes; todos son parámetros de PyTorch o torchvision
-\parencite{paszke2019pytorch} y parten de su valor por defecto:
-
-\begin{itemize}
-\item Optimizador, el método que actualiza los pesos: AdamW
-  \parencite{loshchilov2019adamw} o descenso de gradiente estocástico (SGD)
-  con momentum 0,9.
-\item Tasa de aprendizaje, el tamaño de cada ajuste de los pesos.
-\item Weight decay, una penalización que evita pesos demasiado
-  grandes.
-\item Dropout, que durante el entrenamiento apaga al azar una
-  fracción de las neuronas de las últimas capas para que la red no dependa de
-  unas pocas \parencite{srivastava2014dropout}. VGG16 y EfficientNet-B0 lo
-  traen como parámetro; a ResNet50, que no lo tiene, se le agrega una capa de
-  dropout antes de la capa nueva.
-\item Tamaño de lote, cuántas imágenes se usan en cada ajuste.
-\item Función de pérdida, la medida del error que se minimiza. Se
-  prueban dos: la entropía cruzada, con cada clase pesada por el inverso de su
-  frecuencia para que las clases con menos ejemplos cuenten lo mismo, y la
-  pérdida focal \parencite{lin2017focal}, que da más peso a los ejemplos
-  difíciles, con sus valores por defecto en torchvision.
-\end{itemize}
-
-Las dos funciones de pérdida se escriben así. En un lote de $B$ imágenes, la
-imagen $i$ tiene clase real $y_i$, y $p_{i,c}$ es la probabilidad que la red le
-da a la clase $c$. La entropía cruzada con pesos por clase es
-\begin{equation}
-L_{\mathrm{EC}} = -\,\frac{\sum_{i=1}^{B} w_{y_i} \ln p_{i,y_i}}{\sum_{i=1}^{B} w_{y_i}} ,
-\qquad
-w_c = \frac{N}{4\, n_c} ,
-\label{eq:entropia}
-\end{equation}
-donde $\ln$ es el logaritmo natural, $n_c$ el número de imágenes de
-entrenamiento de la clase $c$ y $N$ el total. Si la red da probabilidad 1 a la
-clase correcta, $\ln 1 = 0$ y esa imagen no suma error; mientras más baja esa
-probabilidad, mayor el error. El peso $w_c$ vale 1 cuando la clase tiene
-justo el promedio de imágenes por clase, $N/4$, y es mayor que 1 cuando tiene
-menos: una clase con la mitad de ese promedio recibe peso 2, y cada error en
-ella cuenta el doble.
-
-La pérdida focal de torchvision, \texttt{sigmoid\_focal\_loss}, trata cada una
-de las cuatro clases como una pregunta de sí o no, con $p_{i,c}$ dada por la
-sigmoide:
-\begin{equation}
-\begin{gathered}
-L_{\mathrm{F}} = -\,\frac{1}{4B} \sum_{i=1}^{B} \sum_{c=1}^{4}
-\alpha_{i,c} \,\bigl(1 - q_{i,c}\bigr)^{\gamma} \ln q_{i,c} ,
-\\[4pt]
-q_{i,c} =
-\begin{cases}
-p_{i,c} & \text{si } c = y_i, \\
-1 - p_{i,c} & \text{si } c \neq y_i,
-\end{cases}
-\end{gathered}
-\label{eq:focal}
-\end{equation}
-donde $q_{i,c}$ es la probabilidad que la red le da a la respuesta correcta de
-cada pregunta. Con los valores por defecto, $\gamma = 2$, y $\alpha_{i,c}$ vale
-0,25 cuando $c = y_i$ y 0,75 en las otras tres clases. El factor
-$(1 - q)^{\gamma}$ es el que da más peso a los ejemplos difíciles: si la red
-ya acierta con $q = 0{,}9$, el factor vale $0{,}1^{2} = 0{,}01$; si se
-equivoca con $q = 0{,}1$, vale $0{,}9^{2} = 0{,}81$, 81 veces más.
-
-Las imágenes ``sin caja'' no se usan en el entrenamiento: la clase de rechazo
-se forma solo con AV e IC.
-
-Para decidir cuándo parar, después de cada época se mide en el fold de
-validación el F1 macro de VT, LP y TR (definido en la
-Sección~\ref{sec:protocolo}). Si no mejora durante 5 épocas seguidas, el
-entrenamiento se detiene, con un máximo de 50 épocas. Se conservan los pesos de
-la mejor época.
-
-\subsection{Aumento de datos}
-\label{subsec:aumento}
-
-El aumento de datos modifica al azar las imágenes de entrenamiento en cada
-época, para que la red vea variaciones de un mismo evento y no memorice las
-imágenes exactas. Se aplica solo en el entrenamiento; la validación y el test
-usan siempre las imágenes sin modificar. Se usan dos variaciones:
-
-\begin{itemize}
-\item Rango de colores. En vez de cambiar los colores de la imagen
-  ya hecha, se cambia el rango en dB con que se colorea el espectrograma: el
-  máximo se corre al azar entre $-5$ y $+5$\,dB y el ancho del rango se elige
-  al azar entre 50 y 70\,dB, igual para las tres componentes. En la
-  Ecuación~\eqref{eq:color}, el rango de cada componente pasa de
-  $[D_{\max} - 60,\ D_{\max}]$ a
-  \begin{equation}
-  \begin{gathered}
-  \bigl[\, D_{\max} + \delta - A,\ \ D_{\max} + \delta \,\bigr] ,
-  \\[4pt]
-  \delta \sim \mathcal{U}(-5,\, 5), \qquad A \sim \mathcal{U}(50,\, 70) ,
-  \end{gathered}
-  \label{eq:jitter}
-  \end{equation}
-  donde $\mathcal{U}(p, q)$ indica un valor sorteado entre $p$ y $q$, con la
-  misma probabilidad para cualquier valor de ese rango. Los valores $\delta$ y
-  $A$ se sortean de nuevo cada vez que la imagen se usa. Así el mismo
-  evento aparece con sus componentes más o menos marcadas, como un evento con
-  más o menos ruido. La Figura~\ref{fig:rangos} muestra el efecto con límites
-  más amplios que los usados.
-\item Deformación elástica, que desplaza suavemente los píxeles de
-  la imagen \parencite{simard2003elastic}, con la función ElasticTransform de
-  torchvision y sus valores por defecto (alpha 50 y sigma 5). Se aplica solo
-  en el eje del tiempo, porque deformar la frecuencia cambiaría justamente lo
-  que distingue a un LP de un VT. La Figura~\ref{fig:elastica} compara las dos
-  opciones.
-\end{itemize}
-
-No se usa el recorte aleatorio de la imagen, porque podría quitar el inicio o
-el fin del evento. Los límites del rango de colores y la elección del eje de la
-deformación son decisiones propias de este trabajo: se eligieron como
-variaciones moderadas alrededor de los valores del espectrograma original,
-para que el aumento cambie poco la imagen, y no se ajustaron mirando
-resultados.
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=0.85\textwidth]{images/figura_rangos_db.png}
-\caption{Un mismo LP coloreado con distintos rangos de dB. Al centro, el rango
-de las imágenes sin aumento: el máximo de cada componente y 60\,dB bajo él.
-En el entrenamiento se usan corrimientos de hasta 5\,dB y anchos entre 50 y
-70\,dB.}
-\label{fig:rangos}
-\end{figure}
-
-\begin{figure}[!ht]
-\centering
-\includegraphics[width=\textwidth]{images/figura_elastica.png}
-\caption{Deformación elástica sobre el mismo LP. Arriba, en los dos ejes: las
-líneas de frecuencia se ondulan. Abajo, solo en el eje del tiempo, que es la
-opción usada: las frecuencias quedan en su lugar.}
-\label{fig:elastica}
-\end{figure}
-
-\subsection{Búsqueda de la configuración}
-\label{subsec:busqueda}
-
-Para elegir la combinación de parámetros de cada red se hace una búsqueda
-bayesiana con Optuna \parencite{akiba2019optuna}, con su método por defecto,
-TPE \parencite{bergstra2011tpe}. En vez de probar todas las combinaciones, que
-serían 128 por red, este método mira cómo resultaron las pruebas anteriores y
-propone las siguientes en las zonas que funcionaron mejor. Se hacen 20 pruebas
-por red, entrenando con los folds 2 a 5 y validando con el fold 1, y se elige
-la combinación con mayor F1 macro de VT, LP y TR en validación. El
-Cuadro~\ref{tab:espacio} muestra los valores probados.
-
-{\small
-\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.2cm}}
-\caption{Valores probados en la búsqueda de la configuración.}\label{tab:espacio}\\
-\toprule
-\textbf{Parámetro} & \textbf{Valores} \\
-\midrule
-\endfirsthead
-\toprule
-\textbf{Parámetro} & \textbf{Valores} \\
-\midrule
-\endhead
-\bottomrule
-\endlastfoot
-Optimizador & AdamW; SGD con momentum 0,9 \\*
-Tasa de aprendizaje & 0,01; 0,001; 0,0001; 0,00001 \\*
-Dropout & 0,2; 0,3 \\*
-Tamaño de lote & 16; 32 \\*
-Weight decay & 0; 0,0001 \\*
-Función de pérdida & entropía cruzada con pesos por clase; pérdida focal \\*
-\midrule
-Fijos & ajuste de la red completa; duración mínima de 5\,s; sin las imágenes
-``sin caja''; máximo 50 épocas; parada temprana con paciencia 5; aumento de
-datos de la Sección~\ref{subsec:aumento} \\
-\end{longtable}
-}
-
-\subsection{Validación cruzada y test}
-
-Con la combinación elegida, cada red se entrena cinco veces: en cada una se
-valida con un fold distinto y se entrena con los otros cuatro. El mejor modelo
-de cada una de esas cinco corridas se evalúa sobre las ventanas de test, que
-no participaron en ninguna decisión. Así se obtienen cinco valores de cada
-métrica, de los que se informan el promedio, el mínimo, el máximo y la
-desviación estándar. Con los valores $x_1, \dots, x_5$ de los cinco modelos,
-el promedio y la desviación estándar son
-\begin{equation}
-\bar{x} = \frac{1}{5} \sum_{j=1}^{5} x_j ,
-\qquad
-s = \sqrt{\frac{1}{5 - 1} \sum_{j=1}^{5} \bigl(x_j - \bar{x}\bigr)^{2}} .
-\label{eq:desviacion}
-\end{equation}
-La desviación mide cuánto cambia el resultado según el fold con que se validó.
-Se divide por $5 - 1$ y no por 5 porque el promedio se calculó con los mismos
-cinco valores, lo que los acerca a él; es la desviación estándar muestral
-habitual. Todo se repite con la ventana fija de 60\,s.
-
-El entrenamiento se hizo en un servidor de la universidad con una GPU NVIDIA
-RTX 5090, con PyTorch 2.14 y CUDA 13.0, enviando cada corrida a la cola de
-trabajos del servidor (Slurm). La semilla de los generadores de números al azar se fija para que
-cada corrida se pueda repetir, aunque no se comprobó repitiendo una corrida.
-
-\subsection{Entrenamiento con las cajas de los analistas}
-\label{subsec:cajas}
-
-El clasificador se entrena con los recortes automáticos, que son los mismos que
-recibe en operación. Esos recortes no siempre coinciden con el evento: basta
-un IoU de 0,3 para que un recorte tome la clase de su caja
-(Sección~\ref{sec:etiquetado}), de modo que una parte de las imágenes de
-entrenamiento muestra solo un trozo del evento, o lo muestra junto con la
-señal de antes o de después. Para medir cuánto influye eso, las tres redes se
-entrenaron una segunda vez con las \emph{cajas} de los analistas: el inicio y
-el fin que marcaron en cada ventana, exactos y sin margen. Es la delimitación
-más fiel al evento de la que se dispone, la que entregaría un detector que no
-se equivocara nunca al recortar.
-
-Todo lo demás queda igual que en el entrenamiento principal:
-
-\begin{itemize}
-\item las mismas 5.651 ventanas de 300\,s, con los mismos cinco folds de
-  desarrollo y las mismas ventanas de test;
-\item el mismo espectrograma de cada ventana: la caja solo cambia qué columnas
-  se toman, y la imagen se estira igual que la de un recorte automático
-  (Sección~\ref{sec:recorte-espectrogramas});
-\item la misma combinación de parámetros, el mismo aumento de datos, la misma
-  parada temprana y la misma duración mínima de 5\,s.
-\end{itemize}
-
-Algunas cajas pasan el borde de su ventana, porque el evento empezó antes o
-terminó después de esos 300\,s. Esas cajas se recortan en el borde, y se dejan
-fuera las que conservan dentro menos del 30\,\% de su duración: una imagen con
-menos de un tercio del evento difícilmente representa su clase, y 0,3 es el
-mismo umbral de IoU con que un recorte automático toma la clase de su caja. De
-las 9.992 cajas de las 5.651 ventanas, 1.778 pasan el borde y 667 quedan fuera
-por esa regla: 411 TR, 237 LP, 9 AV, 6 VT y 4 IC. El TR es la clase más larga,
-con una mediana de 105\,s, contra 27\,s de los LP, 15\,s de los VT y 7\,s de
-los IC. Quedan 9.325 cajas, que el Cuadro~\ref{tab:cajas-conteos} reparte por
-clase y por parte del conjunto. La duración mínima de 5\,s deja fuera otras
-124: 119 IC, 4 VT y 1 LP.
-
-\needspace{16\baselineskip}
-{\small
-\setlength{\tabcolsep}{4pt}
-\begin{longtable}{lrrrrrrr}
-\caption{Cajas de los analistas por clase y por parte del conjunto, recortadas a su ventana y sin las que dejan dentro menos del 30\,\% de su duración. Entre paréntesis, las de menos de 5\,s, que quedan fuera como en el protocolo principal.}\label{tab:cajas-conteos}\\
-\cabecera{\textbf{Clase} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} & \textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total}}{8}
-VT & 257 & 253 & 257 (1) & 273 (3) & 267 & 344 & 1.651 (4) \\*
-LP & 653 & 639 & 602 (1) & 601 & 606 & 801 & 3.902 (1) \\*
-TR & 357 & 343 & 347 & 354 & 331 & 422 & 2.154 \\*
-AV & 104 & 113 & 110 & 105 & 111 & 139 & 682 \\*
-IC & 132 (17) & 155 (19) & 155 (22) & 139 (18) & 155 (19) & 200 (24) & 936 (119) \\
-\midrule
-Total & 1.503 & 1.503 & 1.471 & 1.472 & 1.470 & 1.906 & 9.325 \\
-\end{longtable}
-}
-
-Con cajas no existen recortes ``fuera'' ni ``sin caja'': cada caja es un
-evento del catálogo. Eso no cambia el entrenamiento respecto del principal, que
-tampoco usa los sin caja. La parada temprana y la elección del mejor modelo de
-cada fold se hacen con las cajas del fold de validación, porque son las que se
-usan para entrenar. La combinación de parámetros no se buscó de nuevo: es la
-que eligió la búsqueda con recortes automáticos
-(Sección~\ref{subsec:busqueda}). Eso puede dar una ventaja al entrenamiento con
-recortes automáticos, y se toma como una limitación de esta comparación.
-
-La evaluación en test es un cuadro de dos por dos: las redes entrenadas con
-recortes automáticos y las entrenadas con cajas, probadas cada una con los
-recortes automáticos de test y con las cajas de test. Las redes entrenadas con
-recortes automáticos son los mismos quince modelos de los resultados
-principales, que no se entrenan de nuevo. Las dos pruebas responden preguntas
-distintas. Con las cajas se ve cuánto distingue la red las clases cuando el
-evento está bien delimitado; con los recortes automáticos, cuánto rinde en la
-situación real del sistema. Como los folds son los mismos en los dos
-entrenamientos, cada modelo se compara con su par del mismo fold, y se informa
-la diferencia (cajas menos recortes automáticos) promedio de los cinco folds,
-con la menor y la mayor.
-
-En la traza continua, los modelos entrenados con cajas pasan por el mismo
-sistema completo y por el mismo recorte de referencia de la
-Sección~\ref{subsec:protocolo-sistema}. En la traza, el recorte de referencia
-es justamente la caja del catálogo, así que el cuadro de dos por dos se repite
-sobre el registro continuo. La diferencia entre los dos entrenamientos se
-calcula evento a evento, con el promedio de los cinco modelos de cada red, y su
-intervalo del 95\,\% se obtiene por \emph{bootstrap}, igual que en la
-comparación entre recortes (Ecuación~\eqref{eq:bootstrap}).
-
-\section{Protocolo de evaluación}
-\label{sec:protocolo}
-
-\subsection{Métricas}
-
-Para cada clase se cuentan los aciertos y los errores del sistema contra el
-catálogo:
-
-\begin{itemize}
-\item Sensibilidad (\emph{recall}): de los eventos de una clase, la fracción que el
-  sistema encuentra o clasifica bien. Es la métrica de la meta de detección
-  del trabajo, que es llegar a 0,95 en los eventos volcánicos.
-\item Precisión (\emph{precision}): de lo que el sistema asigna a una clase, la
-  fracción que de verdad es de esa clase.
-\item F1: combina las dos anteriores en un solo número (su media
-  armónica); es alto solo si ambas lo son.
-\item F1 macro de VT, LP y TR: el promedio simple del F1 de las tres
-  clases volcánicas, de modo que cada clase pesa lo mismo aunque tenga menos
-  ejemplos.
-\item Matriz de confusión normalizada por fila: para cada clase real,
-  qué fracción de sus eventos se asignó a cada clase. La diagonal es la
-  sensibilidad de cada clase y el resto muestra con qué se confunde.
-\end{itemize}
-
-Todas salen de la matriz de confusión $M$, en que $M_{ij}$ es el número de
-eventos de clase real $i$ que el sistema asignó a la clase $j$; las filas son
-VT, LP, TR y rechazo. Para una clase $c$, la sensibilidad $S_c$, la precisión
-$P_c$ y el F1 son
-\begin{equation}
-S_c = \frac{M_{cc}}{\sum_{j} M_{cj}} ,
-\qquad
-P_c = \frac{M_{cc}}{\sum_{i} M_{ic}} ,
-\qquad
-F1_c = \frac{2\, P_c\, S_c}{P_c + S_c} .
-\label{eq:metricas}
-\end{equation}
-La sensibilidad divide los aciertos de la clase por todos sus eventos reales,
-que son la suma de su fila; la precisión los divide por todo lo que se asignó
-a la clase, que es la suma de su columna e incluye los eventos de rechazo
-asignados a ella. El F1 queda cerca del menor de los dos valores: con
-$P_c = 0{,}9$ y $S_c = 0{,}5$, el F1 es 0,64 y no 0,70, que sería el promedio
-simple. El F1 macro y la matriz normalizada por fila son
-\begin{equation}
-F1_{\mathrm{macro}} = \frac{F1_{\mathrm{VT}} + F1_{\mathrm{LP}} + F1_{\mathrm{TR}}}{3} ,
-\qquad
-\widetilde{M}_{ij} = \frac{M_{ij}}{\sum_{k} M_{ik}} ,
-\label{eq:macro}
-\end{equation}
-de modo que la diagonal $\widetilde{M}_{cc}$ es la sensibilidad $S_c$.
-
-No se usa la exactitud global (el porcentaje total de aciertos), porque las
-clases tienen tamaños muy distintos: LP reúne cerca de la mitad de los
-eventos, y una red podría acertar mucho LP y fallar TR con una exactitud alta.
-
-\subsection{Detección y recorte}
+donde $n_{\mathrm{sta}}$ y $n_{\mathrm{lta}}$ son el largo de cada ventana en
+muestras, aquí 2 y 60\,s. Con ruido parejo, las dos ventanas ven lo mismo y la
+razón queda cerca de 1; cuando llega un evento, la ventana corta lo nota primero y
+la razón sube.
+
+PhaseNet y EQTransformer son redes neuronales y se usan a través de la librería
+SeisBench \parencite{woollam2022seisbench}, con los pesos que publicaron sus
+autores y sin reentrenarlas, porque lo que interesa saber es si sirven en este
+volcán tal como se entregan. Las dos reciben Z, N y E filtradas para dejar pasar
+solo las frecuencias de 1 a 15\,Hz, la banda de la traza publicada; con una banda
+más ancha, de 1 a 45\,Hz, ningún detector mejoró.
+
+PhaseNet entrega, para cada instante, la probabilidad de que llegue una onda P,
+la primera onda de un sismo, y la de que llegue una onda S, la segunda y más
+lenta. EQTransformer entrega esas dos curvas y una tercera, la de detección, con
+la probabilidad de que en ese instante haya un evento. El parámetro que más
+influye en las dos es el umbral, la probabilidad mínima para aceptar una onda o
+una detección: con uno más bajo se encuentran más eventos y se dan más falsas
+alarmas. 
+\subsection{Parámetros de cada detector}
+\label{subsec:res-parametros}
+
+Solo se movieron parámetros que expone la librería de cada detector, partiendo de su
+valor por defecto, para que la comparación mida al detector y no a un ajuste ajeno a
+él. Además del umbral, en las redes se probaron los que controlan cómo recorren la
+señal: no la leen de una vez, sino por ventanas, de 30\,s en PhaseNet y de 60\,s en
+EQTransformer, y hay que decidir cuánto se solapan, cuánto se descarta en sus
+bordes y cómo se juntan sus resultados. El Cuadro~\ref{tab:res-parametros} del
+Anexo~\ref{cap:anexo-metodos} da cada parámetro, su valor por defecto y los valores
+probados.
+
+\subsection{Forma de contar}
 \label{subsec:protocolo-deteccion}
 
-El catálogo marca el inicio y el fin de cada evento, y cada detector entrega
-\emph{intervalos}: tramos de tiempo en que dice que hay algo. En PhaseNet,
-cada aviso es un intervalo que va desde que la probabilidad de la onda supera
-su umbral hasta que baja de la mitad de ese umbral, que es la regla de
-SeisBench. En EQTransformer se usa el intervalo de su curva de detección, con
-la misma regla, y también los avisos de sus curvas de P y S. En STA/LTA, el
-intervalo va desde que la razón entre las dos ventanas supera
-\texttt{thres1} hasta que baja de \texttt{thres2}, tal como lo entrega la
-función \texttt{trigger\_onset} de ObsPy.
-
-Un evento cuenta como detectado si alguno de esos intervalos se cruza con él,
-es decir, si comparten al menos un instante (Figura~\ref{fig:interseccion}).
-Un intervalo del detector que va de $a_d$ a $b_d$ y un evento que va de $a_e$ a
-$b_e$ se cruzan cuando
-\begin{equation}
-a_d \leq b_e \quad \text{y} \quad b_d \geq a_e ,
-\label{eq:cruce}
-\end{equation}
-o sea, cuando el intervalo empieza antes de que el evento termine y termina
-después de que el evento empieza. Cuánto se cruzan no importa para contar la
-detección; eso lo mide después el IoU del recorte. Cada intervalo cuenta para
-un solo evento y cada evento para un solo intervalo, de modo que un intervalo
-largo no cuente como varios eventos detectados; entre todas las formas de
-emparejarlos así, se usa la que deja más eventos detectados. Una \emph{falsa
-alarma} es un intervalo que no se cruza con ningún evento del catálogo, sea
-volcánico o no: un intervalo sobre un AV o un IC no es falsa alarma, porque
-esos eventos existen y deben ir a la clase de rechazo. Las falsas alarmas se
-cuentan por hora de registro (FP/h). La FDR (\emph{false discovery rate}) es la
-parte de las detecciones que son falsas alarmas: las falsas alarmas divididas
-por la suma de volcánicos detectados y falsas alarmas. En símbolos,
-\begin{equation}
-S = \frac{k}{n} ,
-\qquad
-\mathrm{FP/h} = \frac{F}{H} ,
-\qquad
-\mathrm{FDR} = \frac{F}{k_v + F} ,
-\label{eq:deteccion}
-\end{equation}
-donde $k$ es el número de eventos detectados de un grupo de $n$ eventos, $F$ el
-número de falsas alarmas, $H$ las horas de registro válido (9,74 en la traza
-continua) y $k_v$ el número de volcánicos detectados. Los intervalos que caen
-sobre un AV o un IC no entran en la FDR. La misma forma de contar se aplica a
-los tres detectores.
+Los tres detectores se evalúan sobre la traza continua con la misma forma de
+contar. Cada uno entrega \emph{intervalos}, tramos de tiempo en que dice que hay
+algo. Un evento está detectado si algún intervalo comparte al menos un instante
+con él (Figura~\ref{fig:interseccion}). Se eligió este criterio, y no exigir que
+el aviso caiga a pocos segundos del inicio del evento, porque ese margen habría
+que fijarlo a mano y cambiaba el resultado: con PhaseNet, la sensibilidad pasaba
+de 0,904 con 5\,s a 0,968 con 10\,s.
 
 \begin{figure}[!ht]
 \centering
@@ -1024,148 +281,418 @@ falsas alarmas.}
 \label{fig:interseccion}
 \end{figure}
 
-Al comienzo del trabajo se usó otro criterio: un evento contaba como detectado
-si había un aviso a 5\,s o menos de su inicio, antes o después. Ese valor de
-5\,s no viene de ninguna librería, y el resultado dependía de él: con
-PhaseNet y umbral 0,10, la sensibilidad volcánica era 0,904 con 5\,s y 0,968
-con 10\,s. La intersección no necesita elegir ese valor. El
-Capítulo~\ref{cap:resultados} muestra las dos formas de contar.
+Una \emph{falsa alarma} es un intervalo que no toca ningún evento del catálogo.
+Un intervalo sobre una AV o un IC no lo es, porque esos eventos existen y deben
+llegar a la clase de rechazo. Cada intervalo cuenta para un solo evento, de modo
+que uno muy largo no sume varios. Con eso se calculan la sensibilidad
+(\emph{recall}), la fracción de los eventos que se detecta, y las falsas alarmas
+por hora de registro (FP/h). Cuánto coincide el intervalo con el evento no entra
+aquí: se mide aparte, con la calidad del recorte.
 
-Los umbrales y las ventanas de las redes se eligen con la misma traza con que
-se evalúan, lo que puede favorecer valores que solo funcionan con estos
-eventos. Para medir cuánto pesa eso se hace una \emph{rotación de tramos}: los
-parámetros se eligen con dos de los tres tramos de la traza y se miden en el
-tercero, y se repite con las tres combinaciones. Al sumar las tres mediciones,
-cada evento queda medido con parámetros que no se eligieron con él. La
-configuración de cada red se elige con la misma regla:
+\subsection{Elección de los parámetros}
+\label{subsec:eleccion}
+
+La meta es detectar el 95\,\% de los eventos volcánicos. Se fija en la
+sensibilidad porque un evento perdido no se recupera después, mientras que una
+falsa alarma todavía puede terminar en la clase de rechazo. STA/LTA conserva la
+configuración que se eligió con un barrido en una evaluación anterior. Para las
+redes se probaron más de 16.000 combinaciones de parámetros en cada una.
+
+Elegir entre tantas combinaciones con los mismos eventos con que se evalúa puede
+dar un resultado demasiado optimista. Para medirlo se hace una \emph{rotación por
+tramos}: los parámetros se eligen con dos tramos de la traza y se miden en el
+tercero, y se repite hasta que cada tramo quedó una vez fuera. Así, cada evento
+se mide con parámetros que se eligieron sin él. La configuración de cada red se
+elige con esta regla:
 
 \begin{enumerate}
-\item se comparan dos opciones: cambiar solo los umbrales, con las ventanas por
-  defecto, o cambiar umbrales y ventanas;
-\item se queda la opción con más sensibilidad en la rotación de tramos, porque
-  esa medición se hace con eventos que no se usaron para elegir; si empatan, la
-  de menos falsas alarmas;
-\item dentro de esa opción, con la traza completa, se toma la combinación con
-  menos falsas alarmas que llega a 0,95 de sensibilidad volcánica; si ninguna
-  llega, la de mayor sensibilidad.
+\item se comparan dos opciones, mover solo los umbrales o mover también la forma
+  en que la red recorre la señal;
+\item se queda la opción con más sensibilidad en la rotación por tramos, porque
+  esa medición usa eventos que no se vieron al elegir;
+\item dentro de esa opción se toma la combinación que llega a la meta con menos
+  falsas alarmas o, si ninguna llega, la de mayor sensibilidad.
 \end{enumerate}
 
-La meta es de sensibilidad y no de precisión porque un evento que el detector
-pierde ya no llega al clasificador, mientras que una falsa alarma todavía puede
-ir a la clase de rechazo. Entre las combinaciones que llegan a la meta se
-prefiere la de menos falsas alarmas, porque cada una es un recorte más que el
-clasificador tiene que descartar.
+\section{Recorte de eventos y generación de espectrogramas}
+\label{sec:recorte-espectrogramas}
 
-La calidad del recorte se mide con el IoU entre el recorte y el evento del
-catálogo, según la Ecuación~\eqref{eq:iou}. Recortes y eventos se emparejan de
-a uno, y un evento queda bien
-recortado si su recorte tiene un IoU de 0,3 o más; como ese valor es una
-decisión propia, también se informan otros umbrales, de 0,1 a 0,9.
+\subsection{De la salida del detector a un intervalo}
+\label{subsec:salida-intervalo}
 
-En las ventanas de test se aplican la misma detección, el mismo recorte y la
-misma intersección con la configuración elegida. Ahí las falsas alarmas son los
-recortes que no quedan emparejados con ninguna caja, y se informan por hora de
-registro y como parte del total de recortes.
+Los tres detectores entregan curvas, no eventos. Pasar de esas curvas a un
+evento con inicio y fin es el paso que conecta la detección con la
+clasificación, y es distinto en cada uno (Cuadro~\ref{tab:salidas}).
 
-\subsection{Sistema completo sobre la traza continua}
+\Needspace{12\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{3.0cm}}
+\caption[De la salida de cada detector al evento delimitado]{De la salida de
+cada detector al evento delimitado.}\label{tab:salidas}\\
+\cabecera{\textbf{Detector} & \textbf{Qué entrega en cada instante} & \textbf{Intervalo de detección} & \textbf{Inicio y fin del evento}}{4}
+STA/LTA & Razón entre la energía reciente y la de un periodo más largo &
+Desde que la razón llega a 4,0 hasta que baja de 1,05 & Los del intervalo \\
+\addlinespace
+EQTransformer & Probabilidad de que haya un evento &
+Desde que supera su umbral hasta que baja de la mitad de ese umbral & Los del
+intervalo \\
+\addlinespace
+PhaseNet & Probabilidad de onda P y probabilidad de onda S &
+Lo mismo, para cada onda; P y S a 5\,s o menos cuentan como uno &
+No los entrega: se delimitan con el recorte por energía \\
+\end{longtable}
+}
+
+STA/LTA y la curva de detección de EQTransformer entregan un inicio y un fin, y
+su intervalo se puede usar directamente como recorte. PhaseNet, en cambio, marca
+llegadas de ondas: indica bien dónde empieza un evento, pero no dónde termina. El
+instante en que la probabilidad alcanza su punto más alto dentro del intervalo es
+el \emph{aviso}. Como las ondas P y S de un mismo evento dan dos avisos, los que
+están a 5\,s o menos del primero se juntan con él y se conserva solo el primero.
+
+En la traza continua, PhaseNet se aplica en ventanas de 300\,s que avanzan de a
+55\,s. Ese avance no es arbitrario: para cualquier evento hay una ventana que
+empieza menos de 55\,s antes que él y le deja más de 245\,s, y como el evento más
+largo del catálogo dura 240,8\,s, todos quedan completos dentro de alguna.
+
+\subsection{Recorte por energía}
+\label{sec:recorte}
+
+Para convertir un aviso de PhaseNet en un evento delimitado se usa un recorte
+por energía. La idea es que el evento dura mientras la señal se mantenga
+claramente sobre el ruido que había antes de él. El método usa solo la señal y
+los avisos, ninguna información del catálogo. Para un aviso en el instante $t_0$,
+los pasos son los siguientes:
+
+\begin{enumerate}
+\item Se calcula la \emph{envolvente} de la señal, una curva que sigue su
+  amplitud sin las oscilaciones: en cada instante, la raíz de la energía promedio
+  de Z, N y E durante el segundo que lo rodea,
+  \begin{equation}
+  e(t) = \sqrt{\frac{1}{|V_t|} \sum_{s \in V_t}
+  \bigl[\, Z(s)^{2} + N(s)^{2} + E(s)^{2} \,\bigr]} ,
+  \label{eq:envolvente}
+  \end{equation}
+  donde $V_t$ son las muestras entre $t - 0{,}5$ y $t + 0{,}5$\,s y $|V_t|$ es
+  cuántas son. Se suman las tres componentes para no perder un evento que llega
+  más fuerte en las horizontales.
+\item Se mide el nivel del ruido antes del evento, $r$, y se fija el umbral $u$
+  en el doble de ese nivel,
+  \begin{equation}
+  r = P_{20}\bigl\{\, e(t) \;:\; t_0 - 120 \leq t < t_0 - 5 \,\bigr\},
+  \qquad u = 2\,r ,
+  \label{eq:ruido}
+  \end{equation}
+  donde $P_{20}$ es el percentil 20, el valor bajo el cual queda el 20\,\% de la
+  envolvente en ese periodo. Se usa ese percentil y no el promedio porque la cola
+  de un evento anterior casi no lo altera.
+\item El recorte empieza 2,5\,s antes del aviso, en $a = t_0 - 2{,}5$. Ese margen
+  cubre el error de inicio (\emph{onset}) de los detectores, que en la evaluación
+  inicial estuvo entre 1,7 y 2,4\,s.
+\item El recorte termina donde empiezan los primeros 5\,s seguidos con la
+  envolvente bajo el umbral, buscando desde 2\,s después del aviso:
+  \begin{equation}
+  b = \min \bigl\{\, t \geq t_0 + 2 \;:\; e(s) < u
+  \ \text{para todo } s \text{ entre } t \text{ y } t + 5 \,\bigr\} .
+  \label{eq:fin}
+  \end{equation}
+  Se exigen 5\,s seguidos para no cortar el evento en una pausa breve.
+\item Si antes de $b$ llega otro aviso, en $t_1$, el recorte termina en
+  $t_1 - 2{,}5$\,s, para no mezclar dos eventos seguidos.
+\end{enumerate}
+
+La Figura~\ref{fig:recorte-pasos} aplica los pasos a dos eventos reales. Arriba,
+un LP de 38,7\,s: el recorte parte poco antes del evento y termina cuando la
+envolvente vuelve al nivel del ruido, y sigue bien al evento. Abajo, un tremor de
+75,1\,s muestra la debilidad del método: PhaseNet avisa varias veces dentro del
+mismo evento, y el paso 5 lo parte en cuatro recortes, de los que solo el primero
+coincide con él.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_recorte_pasos.png}
+\caption[Recorte por energía sobre un LP y un TR]{Recorte por energía sobre dos
+eventos de la traza continua. a) LP: periodo con que se mide el ruido (franja
+gris), nivel del ruido (línea gris), umbral (línea roja), aviso (línea
+punteada), recorte (franja naranja), primeros 5\,s bajo el umbral (franja
+rayada) y evento del catálogo (barra negra). b) TR partido en cuatro recortes,
+uno por aviso; bajo cada uno, su IoU con el evento.}
+\label{fig:recorte-pasos}
+\end{figure}
+
+\subsection{Límites de los analistas y etiqueta de cada recorte}
+\label{sec:etiquetado}
+
+El inicio y el fin marcados por los analistas cumplen dos funciones. Son el
+recorte de referencia, con el que también se entrena y se evalúa, y son la vara
+con que se mide y se etiqueta cada recorte automático. La medida es el IoU
+(\emph{intersection over union}): el tiempo que el recorte $R$ y el evento $C$
+tienen en común, dividido por el tiempo total que cubren entre los dos,
+\begin{equation}
+\mathrm{IoU} = \frac{|R \cap C|}{|R \cup C|} .
+\label{eq:iou}
+\end{equation}
+Vale 1 si coinciden y 0 si no se tocan; un recorte de 10 a 40\,s y un evento de
+20 a 50\,s comparten 20 de 40\,s, y su IoU es 0,5. Recortes y eventos se
+emparejan de a uno, empezando por los de mayor IoU, y cada recorte recibe una
+etiqueta:
+
+\begin{itemize}
+\item con IoU de 0,3 o más, el recorte es \emph{válido} y toma la clase del
+  evento; AV e IC pasan a rechazo;
+\item si toca un evento con IoU menor, queda \emph{fuera}, porque está demasiado
+  mal delimitado para asignarle una clase, y no se usa;
+\item si no toca ningún evento, es un recorte \emph{sin evento}: una falsa
+  alarma del detector o algo que el catálogo no registra. Como no se sabe qué
+  es, no se usa para entrenar, pero se cuenta cuántos llama volcánicos el
+  clasificador.
+\end{itemize}
+
+El Cuadro~\ref{tab:recortes-folds} muestra cuántos recortes de cada etiqueta salen
+de las ventanas etiquetadas. LP reúne más de la mitad de los recortes volcánicos, y la
+mayoría de todos los recortes no toca ningún evento.
+
+{\small
+\begin{longtable}{lrrrrrrrr}
+\caption{Recortes de las ventanas etiquetadas por etiqueta y por parte del
+conjunto.}\label{tab:recortes-folds}\\
+\toprule
+\textbf{Etiqueta} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} &
+\textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Etiqueta} & \textbf{Fold 1} & \textbf{Fold 2} & \textbf{Fold 3} &
+\textbf{Fold 4} & \textbf{Fold 5} & \textbf{Test} & \textbf{Total} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+VT & 245 & 235 & 240 & 262 & 256 & 336 & 1.574 \\*
+LP & 563 & 541 & 512 & 514 & 520 & 676 & 3.326 \\*
+TR & 210 & 203 & 221 & 200 & 188 & 244 & 1.266 \\*
+AV & 94 & 103 & 104 & 95 & 102 & 133 & 631 \\*
+IC & 123 & 151 & 142 & 127 & 145 & 191 & 879 \\*
+Fuera & 1.063 & 1.141 & 1.116 & 1.033 & 1.042 & 1.355 & 6.750 \\*
+Sin evento & 3.629 & 3.519 & 3.551 & 3.650 & 3.767 & 4.686 & 22.802 \\*
+\midrule
+Total & 5.927 & 5.893 & 5.886 & 5.881 & 6.020 & 7.621 & 37.228 \\
+\end{longtable}
+}
+
+\subsection{De un recorte a la entrada de la red}
+\label{subsec:entrada-red}
+
+El clasificador no recibe la señal, sino su espectrograma. Se calcula igual para
+los recortes automáticos y los de referencia, sobre la ventana de 300\,s que
+contiene al evento y con la señal filtrada en 1--15\,Hz. La señal se analiza en
+tramos de 2,56\,s que avanzan de a 0,64\,s, y en cada tramo se mide la energía de
+cada frecuencia hasta 15\,Hz. Un tramo más corto ubicaría mejor cada cosa en el
+tiempo, pero separaría peor las frecuencias, y uno más largo haría lo contrario;
+con 2,56\,s se distinguen frecuencias separadas por unos 0,4\,Hz, suficiente para
+la banda en que se concentran LP y TR. Resultan 465 columnas de tiempo y 77 filas
+de frecuencia por componente.
+
+La energía se expresa en decibeles (dB), una escala en que cada 10 equivalen a
+diez veces más energía, y se pasa a colores. Si $D$ es el valor en decibeles de un
+punto y $D_{\max}$ el más alto de la ventana en esa componente, su lugar en la escala
+de colores es
+\begin{equation}
+v = \min\!\left(1,\ \max\!\left(0,\ \frac{D - (D_{\max} - 60)}{60}\right)\right) ,
+\label{eq:color}
+\end{equation}
+que vale 1, el rojo, en el máximo, y 0, el azul más oscuro, a 60\,dB bajo él. Como
+la escala parte del valor más alto de la ventana, un evento débil queda con colores
+apagados si en la misma ventana hay otro mucho más fuerte. Los espectrogramas de Z, N y E se
+apilan en una sola imagen, y de ella se toman las columnas que caen dentro del
+recorte.
+
+Como los eventos duran distinto, esas imágenes tienen anchos distintos, y las
+redes esperan 224\,$\times$\,224 píxeles, el tamaño con que fueron entrenadas.
+Cada imagen se estira o se comprime hasta ese tamaño
+(Figura~\ref{fig:estiramiento}), sin cortar nada, de modo que la red siempre ve
+el evento completo. La consecuencia es que unos segundos de más o de menos en el
+recorte cambian poco la imagen de un tremor, pero mucho la de un evento corto.
+Los recortes de menos de 5\,s se dejan fuera, porque tienen unas 8 columnas y al
+estirarlos quedan como franjas sin detalle.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/figura_estiramiento.png}
+\caption{Del recorte a la entrada de la red. Arriba, un VT de 19,5\,s
+(31 columnas), que se estira 7,23 veces; abajo, un TR de 214,4\,s
+(335 columnas), que se comprime a 0,67. En cada fila: la ventana de 300\,s con
+el recorte entre las líneas blancas, el recorte a su tamaño y la imagen de
+224\,$\times$\,224 que recibe la red.}
+\label{fig:estiramiento}
+\end{figure}
+
+Estirar la imagen hace perder la duración absoluta del evento, que ayuda a
+distinguir un tremor. Para medir cuánto pesa eso se
+probó también una ventana fija: 60\,s desde el inicio de cada recorte, sin
+importar cuánto dure el evento, con el mismo protocolo.
+
+\section{Clasificación mediante transferencia de aprendizaje}
+\label{sec:clasificador-transferencia}
+
+\subsection{Arquitecturas}
+
+Una CNN aprende a reconocer patrones en imágenes, desde bordes y texturas hasta
+formas completas. Entrenarla desde cero requeriría muchas más imágenes que las
+disponibles, así que se parte de redes ya entrenadas con ImageNet, una colección
+de más de un millón de fotografías \parencite{deng2009imagenet}, y se ajustan a
+este problema. Se comparan tres: VGG16 \parencite{simonyan2015vgg}, la que usaron
+\textcite{espinosacurilem2025ood} en este volcán; ResNet50
+\parencite{he2016resnet}, más profunda, y EfficientNet-B0
+\parencite{tan2019efficientnet}, una red liviana, para saber si el tamaño de la
+red importa en este problema. En las tres se reemplaza la última capa por una con
+cuatro salidas, VT, LP, TR y rechazo, y se ajusta la red completa. La clase
+asignada es la de mayor probabilidad.
+
+\subsection{Ajuste}
+
+Las redes se entrenan con los recortes válidos de las ventanas de desarrollo. Los
+recortes sin evento quedan fuera, porque no se sabe qué son y darles una clase sería
+enseñarle a la red una etiqueta que podría estar equivocada. Los parámetros de entrenamiento se eligieron para cada red con una
+búsqueda de 20 pruebas con Optuna \parencite{akiba2019optuna}, que en vez de
+recorrer todas las combinaciones propone cada prueba según cómo resultaron las
+anteriores. El Cuadro~\ref{tab:espacio} da los valores probados.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.2cm}>{\raggedright\arraybackslash}p{7.2cm}}
+\caption{Valores probados en la búsqueda de la configuración.}\label{tab:espacio}\\
+\toprule
+\textbf{Parámetro} & \textbf{Valores} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Parámetro} & \textbf{Valores} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Optimizador & AdamW; SGD con momentum 0,9 \\*
+Tasa de aprendizaje & 0,01; 0,001; 0,0001; 0,00001 \\*
+Dropout & 0,2; 0,3 \\*
+Tamaño de lote & 16; 32 \\*
+Weight decay & 0; 0,0001 \\*
+Función de pérdida & entropía cruzada con pesos por clase; pérdida focal \\*
+\midrule
+Fijos & ajuste de la red completa; duración mínima de 5\,s; sin los recortes
+sin evento; máximo 50 épocas; parada temprana con paciencia 5; aumento de
+datos \\
+\end{longtable}
+}
+
+El optimizador es el método que corrige los pesos de la red en cada paso, y la
+tasa de aprendizaje, el tamaño de esa corrección. El \emph{dropout}, que apaga al
+azar parte de las neuronas, y el \emph{weight decay}, que evita pesos demasiado
+grandes, impiden que la red memorice los ejemplos. La función de pérdida mide el
+error: las dos que se probaron dan más importancia a las clases con pocos ejemplos
+o a los casos difíciles, porque hay más del doble de LP que de TR.
+
+Durante el entrenamiento, las imágenes se modifican levemente al azar en cada
+pasada, lo que se llama \emph{aumento de datos}, para que la red vea variaciones
+de un mismo evento. Se usan dos cambios. El primero mueve el rango de colores del
+espectrograma: el valor más alto se corre hasta 5\,dB y el ancho del rango va de 50
+a 70\,dB, como si el evento tuviera más o menos ruido (Figura~\ref{fig:rangos}). El
+segundo es una deformación elástica, que desplaza suavemente los píxeles
+\parencite{simard2003elastic}. Se aplica solo en el eje del tiempo, porque deformar
+la frecuencia cambiaría justamente lo que distingue a un LP de un VT
+(Figura~\ref{fig:elastica}). No se usan recortes al azar de la imagen, porque
+podrían quitar el inicio o el fin del evento. Los límites son moderados para que el
+aumento cambie poco la imagen, y no se ajustaron mirando resultados.
+
+\subsection{Validación}
+
+El entrenamiento muestra a la red las imágenes de cuatro folds y usa el quinto
+para validar, es decir, para medir cómo le va con imágenes que no vio. Una pasada
+completa por las imágenes se llama \emph{época}. Si el resultado en validación no
+mejora durante cinco épocas seguidas, el entrenamiento se detiene y se conservan
+los pesos de la mejor.
+
+Con la configuración elegida, cada red se entrena cinco veces, dejando cada vez un
+fold distinto para validar, y los cinco modelos se evalúan en test, que no
+intervino en ninguna decisión. Todo resultado se informa como el promedio de esos
+cinco modelos, con su desviación estándar, que mide cuánto cambia de uno a otro.
+
+\section{Evaluación del sistema completo}
+\label{sec:protocolo}
+
+\subsection{Métricas de clasificación}
+
+Las métricas salen de la \emph{matriz de confusión} $M$, una tabla en que $M_{ij}$
+es el número de eventos de la clase $i$ que la red asignó a la clase $j$. Para
+una clase $c$, la sensibilidad $S_c$ es la fracción de sus eventos que la red
+reconoce; la precisión (\emph{precision}) $P_c$, la fracción de lo asignado a esa
+clase que de verdad lo es, y el F1 combina las dos:
+\begin{equation}
+S_c = \frac{M_{cc}}{\sum_{j} M_{cj}} ,
+\qquad
+P_c = \frac{M_{cc}}{\sum_{i} M_{ic}} ,
+\qquad
+F1_c = \frac{2\, P_c\, S_c}{P_c + S_c} .
+\label{eq:metricas}
+\end{equation}
+El F1 es alto solo si las dos lo son: con una precisión de 0,9 y una sensibilidad
+de 0,5 vale 0,64. La medida principal es el \emph{F1 macro}, el promedio simple
+del F1 de VT, LP y TR, en que cada clase pesa lo mismo aunque tenga menos
+ejemplos. No se usa el porcentaje total de aciertos porque LP reúne cerca de la
+mitad de los eventos, y una red podría acertar muchos LP, fallar los TR y tener
+igual un porcentaje alto.
+
+\subsection{Prueba en señal continua}
 \label{subsec:protocolo-sistema}
 
-El objetivo específico OE4 pide evaluar el sistema integrado sobre registros
-continuos. Para eso la cadena completa se aplica a la traza de FRE:
-
-\begin{enumerate}
-\item PhaseNet en ventanas de 300\,s que avanzan de a 55\,s, y el recorte por
-  energía de la Sección~\ref{sec:recorte}.
-\item Para cada recorte, una ventana de 300\,s centrada en él, como las
-  ventanas etiquetadas, que tienen su evento principal al centro; sin salir de
-  su tramo. Su espectrograma se calcula partiendo de la señal original de FRE,
-  todavía sin filtrar, para aplicarle el mismo filtro y los mismos parámetros
-  que en el entrenamiento,
-  y el rango de dB se toma del máximo de esa ventana.
-\item Cada recorte se clasifica con los cinco modelos de cada red (uno por
-  fold), y se informan el promedio, el mínimo, el máximo y la desviación entre
-  los cinco.
-\item Los recortes se etiquetan contra el catálogo con la misma regla de la
-  Sección~\ref{sec:etiquetado}.
-\end{enumerate}
-
-Se informan tres medidas. La primera es la clasificación de los recortes que
-calzan con un evento del catálogo (IoU de 0,3 o más). La segunda es la
-\emph{sensibilidad completa} de cada clase: la fracción de sus eventos que el
-sistema detecta, recorta con IoU de 0,3 o más y clasifica en la clase
-correcta, todo a la vez. Para una clase $c$ con $n_c$ eventos en el catálogo,
+La cadena completa se aplica a la traza: PhaseNet detecta, el recorte por
+energía delimita, y los cinco modelos de cada red clasifican todos los recortes.
+La medida principal es la \emph{sensibilidad completa}, la fracción de los
+eventos de una clase que el sistema detecta, recorta con IoU de 0,3 o más y
+clasifica bien, todo a la vez. Para una clase con $n_c$ eventos,
 \begin{equation}
 S^{\mathrm{comp}}_c = \frac{1}{n_c} \sum_{e \in c} A_e ,
 \label{eq:completa}
 \end{equation}
-donde $A_e$ vale 1 si el evento $e$ tiene un recorte con IoU de 0,3 o más que
-el clasificador asigna a su clase, y 0 si no; para AV e IC, su clase es la de
-rechazo. Un evento sin recorte, o con
-un recorte de IoU menor que 0,3, cuenta como error aunque el clasificador
-hubiera acertado con un recorte mejor. La tercera medida son los recortes sin
-caja que el clasificador llama volcánicos, por hora de registro: $F_v/H$, con
-$F_v$ el número de recortes sin caja asignados a VT, LP o TR. Las tres medidas
-se calculan por separado con cada uno de los cinco modelos de una red, y de
-esos cinco valores se informan el promedio y la desviación de la
-Ecuación~\eqref{eq:desviacion}. Además se mide el tiempo de cada etapa.
+donde $A_e$ vale 1 si el evento $e$ tiene un recorte válido que la red asigna a
+su clase, y 0 si falla en cualquiera de los pasos. Es más exigente que medir cada
+etapa por separado, pero es lo que le importa a quien usa el sistema.
 
-Para medir cuánto se pierde por usar el recorte automático, cada evento del
-catálogo se clasifica también con su \emph{recorte de referencia}: el inicio y
-el fin que marca el catálogo, con la misma ventana de 300\,s centrada, el mismo
-espectrograma y los mismos modelos. La comparación es \emph{pareada}: para
-cada evento se ve si acierta con el recorte de referencia y si el sistema
-acierta con el automático, y la diferencia se resume como la sensibilidad con
-el recorte automático menos la sensibilidad con el de referencia. Se calcula de
-dos formas. Con todos los eventos, el recorte automático cuenta como acierto
-solo si el sistema detecta el evento, lo recorta con IoU de 0,3 o más y lo
-clasifica bien, es decir, su sensibilidad completa. Con solo los eventos cuyo
-recorte automático calza, la diferencia muestra el efecto del recorte sobre la
-clasificación, sin el de la detección. Para cada evento se usa el promedio de
-los cinco modelos de la red: si $r_e$ y $a_e$ son la fracción de los cinco
-modelos que acierta el evento $e$ con el recorte de referencia y con el
-automático, la diferencia sobre $n$ eventos es
+Se informan además los recortes sin evento que el clasificador llama volcánicos,
+por hora de registro, que es lo que un analista tendría que descartar a mano, y el
+tiempo de procesamiento en un computador personal sin tarjeta gráfica.
+
+\subsection{Comparación según el tipo de recorte}
+\label{subsec:cajas}
+
+Para cuantificar el efecto del recorte, las tres redes se entrenan de dos
+formas: con los recortes automáticos válidos y con los recortes de referencia.
+Todo lo demás queda igual: las mismas ventanas y folds, los mismos parámetros, el
+mismo aumento de datos y el mismo espectrograma, del que solo cambia qué columnas
+se toman. Cada red se evalúa luego con los dos tipos de recorte, de modo que hay
+cuatro combinaciones de entrenamiento y evaluación, en test y en la traza
+continua. Entrenar con recortes de referencia y evaluar con automáticos es la
+situación habitual de un clasificador ajustado con eventos delimitados por
+analistas y puesto a trabajar en un registro continuo.
+
+En la traza la comparación es \emph{pareada}: para cada evento se mide la
+fracción de los cinco modelos que acierta con el recorte automático, $a_e$, y con
+el de referencia, $r_e$, y se promedia la diferencia,
 \begin{equation}
 \Delta = \frac{1}{n} \sum_{e=1}^{n} \bigl( a_e - r_e \bigr) .
 \label{eq:pareada}
 \end{equation}
-Un valor negativo indica que con el recorte automático se acierta menos.
+Un valor negativo indica que con el recorte automático se acierta menos. Se
+calcula de dos maneras. Con \emph{todos los eventos}, el recorte automático cuenta
+como error si el evento no se detectó o quedó mal recortado, así que la diferencia
+reúne lo que se pierde en la detección, en el recorte y en la clasificación. Con
+los \emph{eventos con recorte automático válido}, muestra solo el efecto del
+recorte sobre la clasificación.
 
-El intervalo de confianza de esa diferencia se obtiene por \emph{bootstrap}
-\parencite{efron1993bootstrap}: se sortean con reemplazo 10.000 grupos de
-eventos del mismo tamaño que el original, se calcula la diferencia en cada uno
-y se toman los valores que dejan fuera el 2,5\,\% más bajo y el 2,5\,\% más
-alto. Si en el sorteo $b$ salen los eventos $e^{(b)}_1, \dots, e^{(b)}_n$, que
-pueden repetirse, la diferencia de ese sorteo y el intervalo son
-\begin{equation}
-\begin{gathered}
-\Delta^{(b)} = \frac{1}{n} \sum_{j=1}^{n} \Bigl( a_{e^{(b)}_j} - r_{e^{(b)}_j} \Bigr),
-\qquad b = 1, \dots, 10.000 ,
-\\[4pt]
-\mathrm{IC}_{95} = \Bigl[\, P_{2{,}5}\bigl\{\Delta^{(b)}\bigr\},\ \
-P_{97{,}5}\bigl\{\Delta^{(b)}\bigr\} \,\Bigr] ,
-\end{gathered}
-\label{eq:bootstrap}
-\end{equation}
-donde $P_{2{,}5}$ y $P_{97{,}5}$ son los percentiles 2,5 y 97,5 de las 10.000
-diferencias. El sorteo usa una semilla fija, de modo que el intervalo se puede
-repetir. Si el intervalo no incluye el cero, la diferencia no se explica por el
-azar de qué eventos tocaron en la traza.
-
-Como la traza tiene pocos eventos por clase (entre 24 y 50 recortes que calzan
-con un evento), cada sensibilidad se acompaña de su intervalo de confianza de
-95\,\% según el método de \textcite{wilson1927}, para distinguir las
-diferencias reales de las que se deben al tamaño de la muestra. Para $k$
-aciertos en $n$ eventos, con $\hat{p} = k/n$, el intervalo es
-\begin{equation}
-\frac{\hat{p} + \dfrac{z^{2}}{2n} \;\pm\; z \sqrt{\dfrac{\hat{p}\,(1 - \hat{p})}{n} + \dfrac{z^{2}}{4n^{2}}}}
-{1 + \dfrac{z^{2}}{n}} ,
-\label{eq:wilson}
-\end{equation}
-con $z = 1{,}96$, el valor que deja el 95\,\% central de una distribución
-normal. El signo $\pm$ da los dos extremos: con $-$ el inferior y con $+$ el
-superior. A diferencia del intervalo más simple,
-$\hat{p} \pm z\sqrt{\hat{p}(1 - \hat{p})/n}$, este no se sale de 0 ni de 1 y no
-se reduce a un solo punto cuando aciertan todos los eventos o ninguno, lo que
-importa con grupos tan pequeños. Por ejemplo, para los 119 de 125 volcánicos
-que detecta PhaseNet (Capítulo~\ref{cap:resultados}), $\hat{p} = 0{,}952$ y el
-intervalo va de 0,899 a 0,978.
+Cada diferencia lleva su intervalo de confianza del 95\,\%, el rango en que
+probablemente estaría con otro grupo de eventos parecido, calculado por
+\emph{bootstrap}: se sortean con reemplazo 10.000 grupos de eventos del mismo
+tamaño y se mira cuánto cambia el resultado \parencite{efron1993bootstrap}. Si el
+intervalo no incluye el cero, la diferencia no se explica por el azar de qué
+eventos tocaron. Para las sensibilidades sueltas se usa el intervalo de
+\textcite{wilson1927}, que funciona bien con pocos datos.

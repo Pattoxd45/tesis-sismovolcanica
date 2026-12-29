@@ -39,6 +39,7 @@
 \definecolor{naranjo}{HTML}{EB6834}
 
 % Encabezado de longtable que se repite en cada pagina: \cabecera{columnas}{numero de columnas}
+\setlength{\LTcapwidth}{\textwidth}
 \newcommand{\cabecera}[2]{%
   \toprule #1 \\ \midrule \endfirsthead
   \multicolumn{#2}{l}{\itshape Cuadro \thetable{} (continuación)}\\
@@ -108,10 +109,16 @@
 \include{cap1}
 \include{cap2}
 \include{cap3}
-\include{cap4}
 \include{conclusion}
 
 \include{bibliografia}
 \appendix
-\include{anexos}
+\renewcommand{\appendixname}{Anexo}
+% en los anexos el indice llega solo hasta las secciones
+\addtocontents{toc}{\protect\setcounter{tocdepth}{1}}
+\include{anexo_glosario}
+\include{anexo_metodos}
+\include{anexo_resultados}
+\include{anexo_proyecto}
+\include{anexo_codigo}
 \end{document}

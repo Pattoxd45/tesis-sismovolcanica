@@ -1,0 +1,142 @@
+\chapter{Código y reproducción}
+\label{cap:anexo-codigo}
+
+Todo el código del trabajo está en el repositorio
+\url{https://github.com/Pattoxd45/tesis-sismovolcanica}, junto con este
+documento en la carpeta \texttt{informe}. La traza continua y su catálogo
+están publicados en Zenodo \parencite{espinosacurilem2025dataset}. Los
+registros originales de FRE y las ventanas etiquetadas provienen de la base de
+datos de registro continuo de la universidad, a la que solo se accede desde su
+red, por lo que no están en el repositorio. Los resultados intermedios, las
+curvas de las redes y los pesos de los modelos entrenados quedan en una
+carpeta \texttt{resultados} fuera del repositorio, por su tamaño; cada
+script vuelve a generar lo que le corresponde.
+
+Los scripts se organizan en carpetas según la etapa:
+
+\begin{itemize}
+\item \texttt{scripts/fre3c}: preparación de los datos de FRE y evaluación de
+  los tres detectores sobre la traza continua.
+\item \texttt{scripts/sistema}: detección en ventanas de 300\,s, recorte y
+  espectrogramas de las ventanas etiquetadas, detección en test y sistema
+  completo sobre la traza.
+\item \texttt{scripts/clasificacion}: armado del conjunto de imágenes,
+  búsqueda de la configuración, validación cruzada y resúmenes del
+  clasificador, con los archivos que envían los trabajos a la cola del
+  servidor.
+\item \texttt{scripts/informe}: figuras de este documento hechas con los datos
+  medidos.
+\item \texttt{scripts/winston}: lectura de las tablas Winston de la base de
+  datos de registro continuo, extracción de Z, N y E de las ventanas
+  etiquetadas y comprobación contra el registro original de FRE.
+\item \texttt{scripts/experimentos}: recorte modificado para el tremor y otras
+  pruebas que no forman parte del sistema.
+\item \texttt{scripts/evaluacion}, \texttt{scripts/ventanas} y
+  \texttt{scripts/diagnostico}: evaluación inicial de detectores, de la que se
+  siguen usando algunas funciones comunes.
+\end{itemize}
+
+Cada script empieza con una descripción de lo que hace y de cómo se usa, y los
+scripts con lógica propia, como el recorte por energía o la detección por
+intersección, tienen pruebas con casos sintéticos de resultado conocido en los
+archivos que empiezan por \texttt{test\_}. El Cuadro~\ref{tab:anexo-scripts}
+indica qué script produce cada resultado del documento, en el orden en que se
+corren.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{7.2cm}}
+\caption{Resultados del documento y scripts que los producen.}\label{tab:anexo-scripts}\\
+\cabecera{\textbf{Resultado} & \textbf{Script}}{2}
+Z, N y E de FRE alineadas con la traza y eventos del catálogo
+(Sección~\ref{subsec:traza}) &
+\texttt{fre3c/preparar\_fre3c.py} \\
+Curvas de probabilidad de PhaseNet y EQTransformer &
+\texttt{fre3c/anotar\_fre3c.py} \\
+Comparación de detectores, grilla de umbrales y ventanas, rotación de tramos
+(Sección~\ref{sec:res-detectores}) &
+\texttt{fre3c/grilla\_fre3c.py}, \texttt{fre3c/interseccion\_fre3c.py},
+\texttt{fre3c/barrido\_ps\_fre3c.py}, \texttt{fre3c/tolerancia\_fre3c.py} \\
+Configuración elegida y detección por clase y por onda &
+\texttt{fre3c/configuracion\_fre3c.py} \\
+Calidad del recorte y cómo falla (Anexo~\ref{sec:ax-res-recorte}) &
+\texttt{fre3c/recorte\_fre3c.py}, \texttt{fre3c/iou\_fre3c.py},
+\texttt{fre3c/recorte\_detalle\_fre3c.py} \\
+Figuras de la detección y del recorte del Anexo~\ref{cap:anexo-resultados} &
+\texttt{fre3c/figuras\_fre3c.py},
+\texttt{fre3c/figuras\_interseccion\_fre3c.py} \\
+Detección en ventanas de 300\,s sobre la traza &
+\texttt{sistema/ventanas\_fre3c.py} \\
+Espectrogramas de los recortes de las ventanas etiquetadas
+(Sección~\ref{sec:recorte-espectrogramas}) &
+\texttt{sistema/espectrogramas\_recortes.py},
+\texttt{clasificacion/paquete\_db.py} \\
+Detección y recorte en las ventanas de test &
+\texttt{sistema/deteccion\_test.py} \\
+Entrenamiento de una red en un fold &
+\texttt{clasificacion/entrenar\_cnn.py} \\
+Búsqueda de la configuración (Anexo~\ref{subsec:res-busqueda}) &
+\texttt{clasificacion/buscar\_cnn.py} \\
+Validación cruzada y test (Anexo~\ref{subsec:res-folds}) &
+\texttt{clasificacion/folds\_cnn.py},
+\texttt{clasificacion/resumen\_folds.py} \\
+Figuras del tamaño de entrada y del aumento de datos &
+\texttt{clasificacion/figuras\_aumento.py} \\
+Sistema completo sobre la traza (Sección~\ref{sec:res-sistema}) &
+\texttt{sistema/sistema\_traza.py} \\
+Recorte modificado para el tremor (Sección~\ref{subsec:res-recorte-tremor}) &
+\texttt{experimentos/recorte\_tremor.py} \\
+Recorte de referencia contra recorte automático en la traza
+(Sección~\ref{sec:res-cajas}) &
+\texttt{sistema/referencia\_traza.py} \\
+Cajas de los analistas como conjunto de entrenamiento &
+\texttt{clasificacion/indice\_cajas.py} \\
+Redes entrenadas con cajas en test y cuadros de las cuatro combinaciones &
+\texttt{clasificacion/evaluar\_test\_cajas.py},
+\texttt{clasificacion/cuadro\_cajas.py} \\
+Comprobaciones de la diferencia entre test y la traza
+(Anexo~\ref{sec:ax-comprobaciones}) &
+\texttt{clasificacion/comprobaciones.py},
+\texttt{clasificacion/calidad\_senal.py},
+\texttt{clasificacion/revisar\_contraste.py} \\
+Figuras hechas con los datos medidos en los Capítulos~\ref{cap:metodos}
+y~\ref{cap:resultados} &
+\texttt{informe/figuras\_tesis.py} \\
+\end{longtable}
+}
+
+La extracción de Z, N y E de las ventanas etiquetadas se hace con los scripts
+de \texttt{scripts/winston}, que leen una copia de las tablas de la base de
+datos de registro continuo. Esa base solo es accesible dentro de la red de la
+universidad, por lo que esos pasos no se pueden reproducir desde fuera de
+ella.
+
+El Cuadro~\ref{tab:anexo-versiones} reúne las versiones usadas. La detección,
+el recorte, el sistema completo y las figuras se corrieron en un computador
+personal con procesador AMD y sin GPU NVIDIA; el entrenamiento de las redes, en
+el servidor de la universidad con una GPU NVIDIA RTX 5090. Las versiones del
+servidor son las que quedaron registradas en el archivo de resultados de cada
+modelo entrenado; las que no quedaron registradas se indican así.
+
+{\small
+\begin{longtable}{lll}
+\caption{Versiones de Python y de las librerías.}\label{tab:anexo-versiones}\\
+\cabecera{\textbf{Componente} & \textbf{Computador personal} & \textbf{Servidor}}{3}
+Python & 3.14.4 & 3.12.3 \\
+PyTorch & 2.13.0 (CPU) & 2.14.1 (CUDA 13.0) \\
+torchvision & 0.28.0 & 0.29.1 \\
+SeisBench & 0.12.3 & no se usa \\
+ObsPy & 1.5.0 & no se usa \\
+NumPy & 2.5.2 & no registrada \\
+SciPy & 1.18.0 & no registrada \\
+pandas & 3.0.5 & no registrada \\
+Optuna & 5.1.0 & no registrada \\
+\end{longtable}
+}
+
+Las semillas de los generadores de números al azar están fijas en los scripts
+que sortean, de modo que el entrenamiento, el aumento de datos y el
+\emph{bootstrap} se pueden repetir. El entrenamiento fija además el modo
+determinista de cuDNN, la librería de NVIDIA que hace los cálculos de la red en
+la GPU; no se comprobó que dos corridas con la misma semilla den exactamente
+los mismos pesos.

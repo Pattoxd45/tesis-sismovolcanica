@@ -1,0 +1,1445 @@
+\chapter{Resultados complementarios}
+\label{cap:anexo-resultados}
+
+Este anexo reúne las tablas y figuras completas en que se apoya el
+Capítulo~\ref{cap:resultados}, en el mismo orden: detección, recorte,
+clasificadores, sistema en la traza, tipo de recorte y comprobaciones.
+
+\section{Detección}
+\label{sec:ax-res-deteccion}
+
+\subsection{Resultado con un umbral común}
+
+Como punto de partida, el Cuadro~\ref{tab:res-umbral010} muestra los
+detectores con el mismo umbral, 0,10, y las ventanas por defecto de las redes.
+EQTransformer aparece dos veces porque entrega dos salidas: su curva de
+detección y sus curvas de P y S. Las dos últimas columnas dan los volcánicos
+que se contaban con el criterio anterior, con un aviso a 5 o a 10\,s del
+inicio del evento.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}rrrrrrr}
+\caption{Detección con umbral 0,10 en las redes. Volcánicos: detectados de 125.
+Las dos últimas columnas usan el criterio anterior.}\label{tab:res-umbral010}\\
+\cabecera{ & \multicolumn{5}{c}{\textbf{Intersección}} & \multicolumn{2}{c}{\textbf{Aviso a}} \\ \textbf{Detector} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{FP/h} & \textbf{5\,s} & \textbf{10\,s}}{8}
+PhaseNet, P y S & 34/36 & 49/52 & 34/37 & 117 = 0,936 & 62,7 & 113 & 121 \\
+EQTransformer, detección & 27/36 & 43/52 & 22/37 & 92 = 0,736 & 7,9 & 69 & 72 \\
+EQTransformer, P y S & 22/36 & 33/52 & 16/37 & 71 = 0,568 & 9,3 & 67 & 70 \\
+STA/LTA & 32/36 & 44/52 & 30/37 & 106 = 0,848 & 19,0 & 89 & 99 \\
+\end{longtable}
+}
+
+Con la intersección, PhaseNet detecta 117 de los 125 volcánicos (0,936). Con el
+criterio anterior la cifra dependía de la tolerancia: 113 con 5\,s y 121 con
+10\,s. Los 8 eventos de diferencia entre 5 y 10\,s son todos TR: 6 tienen
+su aviso entre 5 y 10\,s después del inicio y 2, entre 5 y 10\,s antes. Frente
+al criterio de 5\,s, la intersección le suma a PhaseNet 8 TR cuyo intervalo
+cae dentro del evento (en 6, entre 4,6 y 8,2\,s después del inicio; en 2, a
+los 22 y 42\,s) y le resta 4 eventos (3 LP y 1 VT) cuyo intervalo termina
+entre 0,0 y 1,1\,s antes del inicio que marca el catálogo. Con estos datos no
+se puede saber si en esos cuatro el catálogo marca el inicio algo tarde o si
+PhaseNet avisa antes de tiempo. EQTransformer con su curva de detección sube
+de 69 a 92 y STA/LTA de 89 a 106, porque muchos de sus intervalos empiezan
+bastante antes del evento y siguen dentro de él, o caen dentro del evento más
+de 5\,s después de su inicio. Que un intervalo toque el evento no dice si sirve
+para recortarlo; eso se mide con el IoU en el Anexo~\ref{sec:ax-res-recorte}.
+
+\subsection{Barrido de umbrales y de ventanas}
+
+El Cuadro~\ref{tab:res-metas} muestra con qué umbrales llega cada detector a
+tres metas de sensibilidad volcánica, con las ventanas por defecto. Cuando
+varias combinaciones llegan a la meta, se muestra la de menos falsas alarmas.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\caption{Umbrales con que cada detector llega a cada meta de sensibilidad
+volcánica, con las ventanas por defecto. Entre paréntesis, volcánicos
+detectados y FP/h.}\label{tab:res-metas}\\
+\cabecera{\textbf{Detector} & \textbf{Meta 0,80} & \textbf{Meta 0,90} & \textbf{Meta 0,95} & \textbf{Máximo}}{5}
+PhaseNet, P y S & P 0,40 y S 0,25 (101; 28,6) & P 0,40 y S 0,15 (114; 41,8) & P 0,40 y S 0,05 (119; 69,0) & 0,984 con P 0,03 y S 0,02 (123; 104,4) \\
+EQTransformer, detección & umbral 0,05 (100; 10,3) & No llega & No llega & 0,864 con umbral 0,02 (108; 13,1) \\
+EQTransformer, P y S & No llega & No llega & No llega & 0,736 con P 0,03 y S 0,02 (92; 14,4) \\
+STA/LTA (sin barrido) & Llega (106; 19,0) & No llega & No llega & 0,848 (106; 19,0) \\
+\end{longtable}
+}
+
+Con las ventanas por defecto, solo PhaseNet llega a 0,95. Lo hace con
+\texttt{P\_threshold} en 0,40 en las tres metas; lo que cambia de una a otra es
+\texttt{S\_threshold}, que baja de 0,25 a 0,15 y a 0,05. Bajar el umbral de la
+onda S suma volcánicos, sobre todo LP y TR, en que la onda P no da aviso.
+
+Al cambiar también las ventanas, EQTransformer mejora mucho. Con
+\texttt{overlap} en 4000, \texttt{blinding} en 0 y \texttt{stacking} en
+\texttt{max}, su curva de detección sube de 0,864 a 0,936, con 52,7 falsas
+alarmas por hora, y con P y S sube de 0,736 a 0,872 (\texttt{overlap} 5000,
+\texttt{blinding} 500, \texttt{max}), con 25,0. Aun así, ninguna combinación de
+EQTransformer llega a 0,95. En PhaseNet la sensibilidad casi no cambia, porque
+ya llega a 0,95 con las ventanas por defecto; lo que cambia son las falsas
+alarmas que cuesta llegar, que bajan de 69,0 a 48,1 por hora con
+\texttt{overlap} 2500, \texttt{blinding} 0, \texttt{max} y umbrales de 0,95
+para P y 0,25 para S.
+
+\subsection{Rotación por tramos}
+
+El Cuadro~\ref{tab:res-rotacion} compara, para cada red, la elección con la
+traza completa y con la rotación. En cada caso se prueban las dos opciones de
+la regla de elección: mover solo los umbrales o mover umbrales y ventanas.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\caption{Elección con la traza completa y con la rotación de tramos.
+Volcánicos detectados de 125 y FP/h.}\label{tab:res-rotacion}\\
+\cabecera{\textbf{Detector y qué se elige} & \textbf{Traza completa} & \textbf{Rotación de tramos}}{3}
+PhaseNet, solo umbrales & 119 = 0,952; 69,0 & 120 = 0,960; 79,7 \\
+PhaseNet, umbrales y ventanas & 120 = 0,960; 48,1 & 116 = 0,928; 59,5 \\
+\midrule
+EQTransformer detección, solo umbral & 108 = 0,864; 13,1 & 108 = 0,864; 13,1 \\
+EQTransformer detección, umbral y ventanas & 117 = 0,936; 52,7 & 114 = 0,912; 42,3 \\
+\midrule
+EQTransformer P y S, solo umbrales & 92 = 0,736; 14,4 & 89 = 0,712; 12,2 \\
+EQTransformer P y S, umbrales y ventanas & 109 = 0,872; 25,0 & 103 = 0,824; 18,4 \\
+\end{longtable}
+}
+
+Con solo los umbrales, PhaseNet mantiene la meta al medir en tramos que no se
+usaron para elegir: 120 de 125 (0,960). Con las ventanas, la mejora en falsas
+alarmas no se sostiene y la sensibilidad baja a 116 (0,928), bajo la meta: con
+más parámetros para elegir, la elección se ajusta más a los tramos con que se
+hace. En EQTransformer, en cambio, las ventanas mejoran también en la
+rotación: su curva de detección pasa de 0,864 a 0,912.
+
+\subsection{Configuración elegida}
+\label{subsec:res-configuracion}
+
+El Cuadro~\ref{tab:res-config} muestra lo que resulta de aplicar la regla de
+elección a cada red. En PhaseNet la regla deja las ventanas por defecto,
+porque cambiarlas no se sostiene en la rotación; en EQTransformer las cambia,
+porque ahí sí se sostiene.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{3.6cm}rr}
+\caption{Configuración de cada detector. Entre paréntesis, la sensibilidad en
+la rotación de tramos de la opción elegida y de la otra.}\label{tab:res-config}\\
+\cabecera{\textbf{Detector} & \textbf{Opción} & \textbf{Valores} & \textbf{Volcánicos} & \textbf{FP/h}}{5}
+PhaseNet, P y S & Solo umbrales (0,960 contra 0,928) & P 0,40 y S 0,05; \texttt{overlap} 1500, \texttt{blinding} 250, \texttt{avg} & 119 = 0,952 & 69,0 \\
+EQTransformer, detección & Umbral y ventanas (0,912 contra 0,864) & umbral 0,02; \texttt{overlap} 4000, \texttt{blinding} 0, \texttt{max} & 117 = 0,936 & 52,7 \\
+EQTransformer, P y S & Umbrales y ventanas (0,824 contra 0,712) & P 0,03 y S 0,02; \texttt{overlap} 5000, \texttt{blinding} 500, \texttt{max} & 109 = 0,872 & 25,0 \\
+STA/LTA & Sin barrido & ventanas de 2 y 60\,s; razones 4,0 y 1,05; 1--20\,Hz & 106 = 0,848 & 19,0 \\
+\end{longtable}
+}
+
+Solo PhaseNet llega a la meta de 0,95. EQTransformer, con su curva de
+detección, queda cerca (0,936) y con menos falsas alarmas, pero no llega. El
+Cuadro~\ref{tab:res-clase} separa por clase lo que detecta cada uno. Entre
+corchetes va el intervalo de confianza del 95\,\% de \textcite{wilson1927}: el
+rango en que probablemente estaría la sensibilidad con otro grupo de eventos
+parecido. La FDR (\emph{false discovery rate}) es la parte de las detecciones
+que son falsas alarmas: las falsas alarmas divididas por la suma de
+volcánicos detectados y falsas alarmas.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.6cm}}
+\caption{Detección por clase con la configuración de cada detector.}\label{tab:res-clase}\\
+\cabecera{\textbf{Clase} & \textbf{PhaseNet, P y S} & \textbf{EQTransformer, detección} & \textbf{EQTransformer, P y S} & \textbf{STA/LTA}}{5}
+VT & 34/36 [0,819; 0,985] & 30/36 [0,681; 0,921] & 30/36 [0,681; 0,921] & 32/36 [0,747; 0,956] \\
+LP & 50/52 [0,870; 0,989] & 52/52 [0,931; 1,000] & 47/52 [0,794; 0,958] & 44/52 [0,725; 0,920] \\
+TR & 35/37 [0,823; 0,985] & 35/37 [0,823; 0,985] & 32/37 [0,720; 0,941] & 30/37 [0,658; 0,905] \\
+\midrule
+\textbf{Volcánicos} & 119/125 = 0,952 [0,899; 0,978] & 117/125 = 0,936 [0,879; 0,967] & 109/125 = 0,872 [0,802; 0,920] & 106/125 = 0,848 [0,775; 0,900] \\
+\midrule
+AV (rechazo) & 6/6 & 3/6 & 3/6 & 4/6 \\
+IC (rechazo) & 35/48 & 32/48 & 20/48 & 25/48 \\
+\midrule
+FP/h & 69,0 & 52,7 & 25,0 & 19,0 \\
+FDR & 0,85 & 0,81 & 0,69 & 0,64 \\
+\end{longtable}
+}
+
+PhaseNet pierde 2 VT, 2 LP y 2 TR. EQTransformer con su curva de detección
+encuentra todos los LP, pero pierde 6 VT. Con PhaseNet la FDR es 0,85, es
+decir, hay unas 5,7 falsas alarmas por cada volcánico detectado. El intervalo
+de confianza de su sensibilidad va de 0,899 a 0,978: con 125 eventos, el valor
+medido pasa la meta, pero el intervalo incluye valores bajo ella.
+
+La Figura~\ref{fig:res-curvas} muestra cómo cambian la sensibilidad de cada
+clase y la FDR al mover un umbral, con las ventanas de la configuración de
+cada red. En los paneles de P y S se mueve uno de los dos umbrales y el otro
+queda en el valor elegido. La línea punteada vertical marca el valor elegido y
+la horizontal, la meta de 0,95.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/fig8_curvas_interseccion.png}
+\caption{Sensibilidad por clase, sensibilidad volcánica y FDR según el umbral,
+con la intersección y las ventanas de la configuración de cada red.}
+\label{fig:res-curvas}
+\end{figure}
+
+En PhaseNet, con \texttt{S\_threshold} en 0,05, mover \texttt{P\_threshold}
+casi no cambia la sensibilidad, porque la onda S detecta la mayor parte de los
+volcánicos. Con \texttt{P\_threshold} en 0,40, en cambio, subir
+\texttt{S\_threshold} baja la sensibilidad en todas las clases, y más en TR,
+que cae a 0,43 cuando el umbral pasa de 0,60. En EQTransformer ocurre lo mismo
+con sus umbrales de P y S. Con su curva de detección, la sensibilidad y la FDR
+bajan juntas al subir el umbral.
+
+La Figura~\ref{fig:res-costo} muestra el costo de cada nivel de sensibilidad
+en falsas alarmas por hora. Cada punto es una combinación de umbrales con las
+ventanas de la configuración de cada red; los puntos grandes son las
+configuraciones elegidas, y STA/LTA aparece como un solo punto porque sus
+parámetros no se mueven.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.85\textwidth]{figuras/fig9_costo_interseccion.png}
+\caption{Sensibilidad volcánica contra falsas alarmas por hora. Cada punto es
+una combinación de umbrales; los puntos grandes, la configuración elegida de
+cada detector.}
+\label{fig:res-costo}
+\end{figure}
+
+Con menos de 20 falsas alarmas por hora, EQTransformer con P y S y STA/LTA
+llegan cerca de 0,85, más que PhaseNet con la misma cantidad de falsas
+alarmas. Para pasar de ahí el costo sube rápido: solo PhaseNet supera 0,94, y
+para llegar a 0,95 necesita 69,0 falsas alarmas por hora.
+
+\subsection{Qué onda detecta cada evento}
+
+Con \texttt{P\_threshold} en 0,40 y \texttt{S\_threshold} en 0,05, la onda S
+sostiene casi toda la detección de PhaseNet: sola detecta 116 volcánicos
+(0,928, con 73,3 falsas alarmas por hora), y la P sola, 72 (0,576, con 15,5).
+El Cuadro~\ref{tab:res-onda} los separa por clase; ``solo P'' quiere decir que
+la P detecta el evento y la S no.
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrrrrrr}
+\caption{Volcánicos según la onda que los detecta, con la configuración de cada
+red.}\label{tab:res-onda}\\
+\cabecera{ & \multicolumn{4}{c}{\textbf{PhaseNet}} & \multicolumn{4}{c}{\textbf{EQTransformer}} \\ \textbf{Clase} & \textbf{Ambas} & \textbf{Solo P} & \textbf{Solo S} & \textbf{Ninguna} & \textbf{Ambas} & \textbf{Solo P} & \textbf{Solo S} & \textbf{Ninguna}}{9}
+VT & 24 & 0 & 10 & 2 & 22 & 0 & 8 & 6 \\
+LP & 31 & 1 & 18 & 2 & 36 & 1 & 10 & 5 \\
+TR & 14 & 2 & 19 & 2 & 21 & 2 & 9 & 5 \\
+\end{longtable}
+}
+
+En PhaseNet, la S detecta 47 volcánicos que la P no ve, y la P solo 3 que la S
+no ve. Esto tiene un costo en el recorte, que empieza 2,5\,s antes del aviso:
+cuando el aviso viene solo de la S, el recorte puede empezar después del
+inicio del evento (Cuadro~\ref{tab:res-inicio}).
+
+% =====================================================================
+\section{Recorte}
+\label{sec:ax-res-recorte}
+
+\subsection{Formas de delimitar}
+
+El recorte por energía de PhaseNet (Sección~\ref{sec:recorte}) se comparó con
+otras formas de delimitar los eventos, todas con la configuración elegida de
+cada detector. La primera es el mismo recorte sin el último paso, el corte en
+el aviso siguiente. La segunda es una ventana fija de 81,92\,s que empieza
+2,5\,s antes del aviso de PhaseNet, el largo con que vienen cortados los
+eventos del conjunto publicado por \textcite{espinosacurilem2025dataset}. Las
+otras usan como recorte los intervalos que entregan STA/LTA y EQTransformer,
+tal como salen de sus librerías y, como referencia, unidos cuando están a
+menos de 5\,s uno de otro. Un evento queda bien recortado si su recorte tiene
+un IoU de 0,3 o más con él.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.3cm}rrrrrrr}
+\caption{Volcánicos bien recortados (IoU de 0,3 o más), IoU medio de esos
+eventos, duración mediana de los recortes que tocan un volcánico (s) y
+FP/h de la detección.}\label{tab:res-recortes}\\
+\cabecera{\textbf{Recorte} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{IoU medio} & \textbf{Duración} & \textbf{FP/h}}{8}
+PhaseNet + energía con corte & 35/36 & 49/52 & 24/37 & \textbf{108 = 0,864} & 0,68 & 22,0 & 69,0 \\
+PhaseNet + energía & 34/36 & 37/52 & 27/37 & 98 = 0,784 & 0,69 & 31,8 & 69,0 \\
+PhaseNet + ventana fija de 81,92\,s & 3/36 & 43/52 & 37/37 & 83 = 0,664 & 0,54 & 81,9 & 69,0 \\
+STA/LTA, recorte propio & 28/36 & 34/52 & 4/37 & 66 = 0,528 & 0,46 & 11,2 & 19,0 \\
+EQTransformer, recorte propio & 8/36 & 9/52 & 14/37 & 31 = 0,248 & 0,47 & 18,4 & 52,7 \\
+\midrule
+STA/LTA, unido a 5\,s & 28/36 & 34/52 & 6/37 & 68 = 0,544 & 0,46 & 11,5 & 19,0 \\
+EQTransformer, unido a 5\,s & 11/36 & 10/52 & 15/37 & 36 = 0,288 & 0,48 & 20,4 & 52,7 \\
+\end{longtable}
+}
+
+El mejor es el recorte por energía con corte: 108 de 125 volcánicos bien
+recortados (0,864). La ventana fija solo gana en TR, porque con 81,92\,s cubre
+casi cualquier evento largo; en VT, que duran unos 16\,s en mediana, acierta 3 de 36.
+STA/LTA pierde casi todos los TR (4 de 37). Los recortes de EQTransformer duran
+18,4\,s en mediana, y los eventos, 32,6\,s, así que se quedan cortos: recorta
+bien solo 31 volcánicos. Unir los intervalos a 5\,s cambia poco: 2 eventos más
+en STA/LTA y 5 en EQTransformer.
+
+El corte en el aviso siguiente se agregó porque, sin él, muchos recortes
+salían demasiado largos: con eventos seguidos, el recorte se tragaba al
+siguiente. El corte sube LP de 37 a 49,
+pero baja TR de 27 a 24, probablemente porque PhaseNet da varios avisos dentro
+de un mismo tremor, como en la Figura~\ref{fig:recorte-pasos}, abajo. Además, con umbral 0,10 se vio que 6 TR
+quedan cortos porque en FRE casi no sobresalen del ruido: su energía llega solo
+a entre 0,8 y 1,6 veces el nivel del ruido.
+
+\subsection{Calidad con varios umbrales de IoU}
+
+El umbral de 0,3 es una decisión propia de este trabajo, así que se contó
+también cuántos volcánicos tienen un recorte que los toca y cuántos superan
+cada umbral de IoU, de 0,1 a 0,9 (Cuadro~\ref{tab:res-iou} y
+Figura~\ref{fig:res-iou}).
+
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm}rrrrrrrrrr}
+\caption{Volcánicos, de 125, con un recorte que los toca y con IoU igual o
+mayor que cada umbral.}\label{tab:res-iou}\\
+\cabecera{\textbf{Recorte} & \textbf{Toca} & \textbf{0,1} & \textbf{0,2} & \textbf{0,3} & \textbf{0,4} & \textbf{0,5} & \textbf{0,6} & \textbf{0,7} & \textbf{0,8} & \textbf{0,9}}{11}
+PhaseNet + energía con corte & 122 & 120 & 112 & 108 & 102 & 87 & 69 & 49 & 32 & 14 \\
+PhaseNet + energía & 120 & 120 & 105 & 98 & 94 & 83 & 69 & 49 & 29 & 13 \\
+PhaseNet + ventana fija de 81,92\,s & 125 & 124 & 101 & 83 & 60 & 39 & 22 & 17 & 10 & 5 \\
+EQTransformer, recorte propio & 117 & 105 & 68 & 31 & 18 & 10 & 5 & 4 & 1 & 0 \\
+STA/LTA, recorte propio & 106 & 100 & 90 & 66 & 39 & 20 & 14 & 5 & 2 & 0 \\
+\end{longtable}
+}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.80\textwidth]{figuras/fig7_iou.png}
+\caption{Parte de los 125 volcánicos con IoU igual o mayor que cada umbral,
+para cada recorte. La línea punteada marca el umbral de 0,3.}
+\label{fig:res-iou}
+\end{figure}
+
+Tocar el evento no basta. Si se cuenta todo recorte que lo toca, el recorte
+por energía con corte llega a 122 de 125 (0,976) y la ventana fija toca los
+125, pero los toca porque es larga: en VT su IoU mediano es 0,19. Con IoU de
+0,5 o más, el recorte por energía con corte delimita bien 87 volcánicos
+(0,696); sin corte, 83; la ventana fija, 39; STA/LTA, 20, y EQTransformer, 10.
+El Cuadro~\ref{tab:res-iou-clase} separa por clase.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.0cm}lrrrrr}
+\caption{Por clase: eventos con un recorte que los toca y con IoU de 0,3, 0,5
+y 0,7 o más, e IoU mediano de los que se tocan.}\label{tab:res-iou-clase}\\
+\cabecera{\textbf{Recorte} & \textbf{Clase} & \textbf{Toca} & \textbf{0,3} & \textbf{0,5} & \textbf{0,7} & \textbf{Mediana}}{7}
+PhaseNet + energía con corte & VT (36) & 35 & 35 & 33 & 18 & 0,71 \\
+ & LP (52) & 51 & 49 & 40 & 24 & 0,67 \\
+ & TR (37) & 36 & 24 & 14 & 7 & 0,44 \\
+\midrule
+PhaseNet + energía & VT (36) & 35 & 34 & 32 & 17 & 0,69 \\
+ & LP (52) & 50 & 37 & 28 & 18 & 0,56 \\
+ & TR (37) & 35 & 27 & 23 & 14 & 0,62 \\
+\midrule
+PhaseNet + ventana fija de 81,92\,s & VT (36) & 36 & 3 & 0 & 0 & 0,19 \\
+ & LP (52) & 52 & 43 & 13 & 0 & 0,41 \\
+ & TR (37) & 37 & 37 & 26 & 17 & 0,69 \\
+\midrule
+EQTransformer, recorte propio & VT (36) & 30 & 8 & 0 & 0 & 0,24 \\
+ & LP (52) & 52 & 9 & 2 & 0 & 0,20 \\
+ & TR (37) & 35 & 14 & 8 & 4 & 0,26 \\
+\midrule
+STA/LTA, recorte propio & VT (36) & 32 & 28 & 13 & 4 & 0,46 \\
+ & LP (52) & 45 & 34 & 5 & 1 & 0,36 \\
+ & TR (37) & 29 & 4 & 2 & 0 & 0,19 \\
+\end{longtable}
+}
+
+Con el recorte por energía con corte, VT y LP quedan bien delimitados (IoU
+mediano de 0,71 y 0,67) y TR es lo más débil (0,44). En TR rinden mejor el
+mismo recorte sin corte (0,62) y la ventana fija (0,69), porque el tremor es
+largo.
+
+\subsection{Cómo falla el recorte}
+
+Cuando un recorte toca su evento, puede hacerlo de cuatro formas: cubrirlo
+entero, empezando antes y terminando después; empezar antes y terminar dentro
+del evento, de modo que le falta el final; quedar dentro del evento, de modo
+que le faltan el inicio y el fin; o empezar dentro del evento y terminar
+después, de modo que le falta el inicio. El Cuadro~\ref{tab:res-casos} cuenta
+cuántos volcánicos caen en cada caso; cada fila suma 125.
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}>{\raggedleft\arraybackslash}p{1.8cm}}
+\caption{Volcánicos según cómo los toca su recorte; entre paréntesis, IoU
+mediano.}\label{tab:res-casos}\\
+\cabecera{\textbf{Recorte} & \textbf{Cubre todo} & \textbf{Falta el final} & \textbf{Faltan inicio y fin} & \textbf{Falta el inicio} & \textbf{No lo toca}}{6}
+PhaseNet + energía con corte & 26 (0,72) & 46 (0,71) & 36 (0,53) & 14 (0,68) & 3 \\
+PhaseNet + energía & 37 (0,53) & 40 (0,74) & 20 (0,60) & 23 (0,62) & 5 \\
+PhaseNet + ventana fija de 81,92\,s & 91 (0,34) & 5 (0,64) & 17 (0,66) & 12 (0,53) & 0 \\
+EQTransformer, recorte propio & 5 (0,49) & 65 (0,24) & 40 (0,17) & 7 (0,43) & 8 \\
+STA/LTA, recorte propio & 0 & 13 (0,40) & 92 (0,33) & 1 (0,52) & 19 \\
+\end{longtable}
+}
+
+El recorte por energía con corte falla sobre todo por el final: en 82
+volcánicos termina antes que el evento (46 más 36), y en 50 empieza después
+del inicio que marca el catálogo (36 más 14). STA/LTA corta corto: en 92 casos
+su recorte queda dentro del evento. EQTransformer suele empezar antes del
+evento y terminar antes de su fin.
+
+Que el recorte empiece tarde depende de qué onda dio el aviso. Como la onda S
+llega después de la P, cuando PhaseNet solo ve la S el margen de 2,5\,s puede
+no alcanzar. El Cuadro~\ref{tab:res-inicio} lo mide para cada volcánico que su
+recorte toca.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{llr>{\raggedleft\arraybackslash}p{1.7cm}>{\raggedleft\arraybackslash}p{1.9cm}>{\raggedleft\arraybackslash}p{2.8cm}>{\raggedleft\arraybackslash}p{1.7cm}}
+\caption{Inicio del recorte por energía con corte según la onda que dio el
+aviso.}\label{tab:res-inicio}\\
+\cabecera{\textbf{Onda} & \textbf{Clase} & \textbf{Eventos} & \textbf{Empieza antes} & \textbf{Empieza después} & \textbf{Aviso tras el inicio, mediana (s)} & \textbf{IoU mediano}}{7}
+P & VT & 28 & 23 & 5 & 1,5 & 0,73 \\
+P & LP & 35 & 26 & 9 & 1,6 & 0,69 \\
+P & TR & 7 & 6 & 1 & 0,8 & 0,50 \\
+P & Todas & 70 & 55 & 15 & 1,6 & 0,72 \\
+\midrule
+S & VT & 7 & 6 & 1 & 0,0 & 0,61 \\
+S & LP & 16 & 7 & 9 & 2,8 & 0,64 \\
+S & TR & 29 & 4 & 25 & 12,9 & 0,42 \\
+S & Todas & 52 & 17 & 35 & 4,4 & 0,55 \\
+\end{longtable}
+}
+
+Cuando avisa la P, el recorte empieza antes del inicio en 55 de 70 casos: el
+aviso llega en mediana 1,6\,s después del inicio, dentro del margen de 2,5\,s.
+Cuando el aviso viene de la S, el recorte empieza después del inicio en 35 de 52
+casos, porque la S llega en mediana 4,4\,s después; en esos casos el recorte
+pierde la onda P. Casi todos son TR: en 25 de los 29 TR avisados por la S, el
+recorte empieza tarde, con el aviso 12,9\,s después del inicio en
+mediana. Bajar \texttt{P\_threshold} casi no lo corrige. En una medición anterior, con
+umbral 0,10 para las dos ondas, 21 recortes empezaban tarde; con
+\texttt{P\_threshold} en 0,02, en 4 de ellos el aviso pasa a venir de la P,
+pero solo 1 empieza antes del inicio. En estos eventos, casi
+todos TR, PhaseNet no marca una onda P temprana ni con umbrales muy bajos.
+
+\subsection{Detección y recorte en las ventanas de test}
+\label{sec:res-deteccion-test}
+
+La misma detección y el mismo recorte, con la configuración elegida, se
+aplicaron a las 1.161 ventanas de test, que no se usaron para elegir ningún
+parámetro. Cada ventana tiene su evento principal al centro, así que se cuenta
+cuántos de esos eventos se detectan y cuántos quedan con un recorte de IoU de
+0,3 o más (Cuadro~\ref{tab:res-test-deteccion}).
+
+\Needspace{15\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrlrl}
+\caption{Detección y recorte del evento principal de las ventanas de test.
+Entre corchetes, el intervalo de confianza del 95\,\%.}\label{tab:res-test-deteccion}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Detectados} & \textbf{Sensibilidad} & \textbf{IoU $\geq$ 0,3} & \textbf{Parte}}{6}
+VT & 300 & 300 & 1,000 [0,987; 1,000] & 293 & 0,977 [0,953; 0,989] \\
+LP & 288 & 278 & 0,965 [0,937; 0,981] & 281 & 0,976 [0,951; 0,988] \\
+TR & 281 & 267 & 0,950 [0,918; 0,970] & 183 & 0,651 [0,594; 0,705] \\
+\midrule
+\textbf{Volcánicos} & \textbf{869} & \textbf{845} & \textbf{0,972 [0,959; 0,981]} & \textbf{757} & \textbf{0,871 [0,847; 0,892]} \\
+\midrule
+AV & 120 & 118 & 0,983 [0,941; 0,995] & 118 & 0,983 [0,941; 0,995] \\
+IC & 172 & 171 & 0,994 [0,968; 0,999] & 167 & 0,971 [0,934; 0,988] \\
+\end{longtable}
+}
+
+La sensibilidad de detección y la parte bien recortada son parecidas a las de
+la traza continua (0,972 contra 0,952 y 0,871 contra 0,864), y en las dos TR es
+la clase peor recortada: 0,651 en test y 24 de 37 (0,649) en la traza. En LP
+hay más eventos bien recortados (281) que detectados (278), porque la
+detección se cuenta con los intervalos de los avisos, que son cortos, y el
+recorte, que es más largo, puede tocar un evento cuyo aviso no lo tocó. Los
+AV y los IC, que van a la clase de rechazo, se detectan y se recortan bien
+casi todos.
+
+En las 1.161 ventanas, que suman 96,75 horas, la detección y el recorte
+producen 7.621 recortes, 6,6 por ventana. Los que no quedan emparejados con
+ninguna caja del catálogo son 59,5 por hora, el 75,6\,\% de todos los recortes.
+Detectar y recortar una ventana de 300\,s toma 0,02\,s en el procesador del
+computador, sin tarjeta gráfica.
+
+\subsection{Recorte modificado para el tremor}
+\label{subsec:ax-tremor-resultados}
+
+Las dos reglas del Anexo~\ref{subsec:ax-tremor-reglas} se probaron por separado y
+juntas en las 4.508 ventanas de desarrollo (Cuadro~\ref{tab:tremor-desarrollo}). Se
+eligió la opción con más volcánicos principales bien recortados y, si dos quedaban
+iguales, la de menos recortes.
+
+\Needspace{17\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.7cm}rrrrrr}
+\caption{Elección del recorte modificado en las ventanas de desarrollo: eventos
+principales con IoU de 0,3 o más, recortes por ventana y recortes de avisos de la S
+que empiezan después del inicio del evento.}\label{tab:tremor-desarrollo}\\
+\cabecera{\textbf{Recorte} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Volcánicos} & \textbf{Por ventana} & \textbf{S tarde}}{7}
+Eventos & 1.169 & 1.127 & 1.115 & 3.411 & --- & --- \\
+\midrule
+Original & 1.119 & 1.088 & 752 & 2.959 = 0,867 & 6,57 & 1.045 / 1.355 \\
+Regla del corte & 1.099 & 1.056 & 851 & 3.006 = 0,881 & 5,80 & 900 / 1.255 \\
+Regla del inicio, 10\,s & 1.116 & 1.092 & 760 & 2.968 = 0,870 & 6,57 & 939 / 1.356 \\
+Regla del inicio, 20\,s & 1.117 & 1.091 & 768 & 2.976 = 0,872 & 6,57 & 915 / 1.358 \\
+Regla del inicio, 30\,s & 1.117 & 1.090 & 767 & 2.974 = 0,872 & 6,57 & 910 / 1.358 \\
+Regla del inicio, 60\,s & 1.117 & 1.091 & 767 & 2.975 = 0,872 & 6,57 & 901 / 1.359 \\
+Las dos, 10\,s & 1.097 & 1.058 & 865 & 3.020 = 0,885 & 5,80 & 775 / 1.259 \\
+\textbf{Las dos, 20\,s} & \textbf{1.098} & \textbf{1.059} & \textbf{873} & \textbf{3.030 = 0,888} & \textbf{5,80} & \textbf{745 / 1.260} \\
+Las dos, 30\,s & 1.098 & 1.058 & 872 & 3.028 = 0,888 & 5,80 & 739 / 1.260 \\
+Las dos, 60\,s & 1.098 & 1.059 & 872 & 3.029 = 0,888 & 5,80 & 726 / 1.261 \\
+\end{longtable}
+}
+
+Quedaron las dos reglas juntas, con un límite de 20\,s. Casi toda la ganancia viene de
+la regla del corte; la del inicio sola suma como máximo 16 TR, y desde 20\,s el límite
+casi no cambia el resultado. El costo es de 21 VT y 29 LP, eventos que quedan dentro de
+un recorte más largo.
+
+La opción elegida se midió una sola vez en test y en la traza, y se clasificó con los
+15 modelos entrenados con el recorte original, sin reentrenarlos
+(Cuadro~\ref{tab:tremor-evaluacion}). La columna del recorte original se calculó con el
+mismo procedimiento, como control: repite los recortes de este trabajo y sus métricas
+de test, con diferencias de 0,002 como máximo.
+
+\Needspace{20\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\caption[Recorte original y modificado en test y en la traza]{Recorte original y
+modificado en test y en la traza. Las filas con tres valores siguen el orden
+EfficientNet-B0; ResNet50; VGG16, y son el promedio de los cinco modelos de cada
+red.}\label{tab:tremor-evaluacion}\\
+\cabecera{\textbf{Medida} & \textbf{Original} & \textbf{Modificado}}{3}
+\multicolumn{3}{l}{\textit{Ventanas de test}}\\*
+VT con IoU de 0,3 o más & 293/300 & 288/300 \\
+LP con IoU de 0,3 o más & 281/288 & 274/288 \\
+TR con IoU de 0,3 o más & 183/281 & 226/281 \\
+Volcánicos con IoU de 0,3 o más & 757/869 = 0,871 & 788/869 = 0,907 \\
+F1 macro & 0,840; 0,833; 0,843 & 0,849; 0,844; 0,849 \\
+Sensibilidad de LP & 0,868; 0,812; 0,834 & 0,858; 0,811; 0,822 \\
+Sensibilidad de TR & 0,764; 0,831; 0,811 & 0,805; 0,858; 0,845 \\
+Recortes TR evaluados & 244 & 291 \\
+\midrule
+\multicolumn{3}{l}{\textit{Traza continua}}\\*
+Recortes & 1.155 & 1.014 \\
+TR con IoU de 0,3 o más & 24/37 & 27/37 \\
+Volcánicos con IoU de 0,3 o más & 109/125 & 111/125 \\
+Volcánicos con IoU de 0,5 o más & 81/125 & 95/125 \\
+Sensibilidad completa, VT & 0,578; 0,672; 0,567 & 0,656; 0,722; 0,644 \\
+Sensibilidad completa, LP & 0,896; 0,858; 0,838 & 0,881; 0,831; 0,804 \\
+Sensibilidad completa, TR & 0,432; 0,519; 0,454 & 0,557; 0,589; 0,557 \\
+Sensibilidad completa, volcánicos & 0,667; 0,704; 0,646 & 0,720; 0,728; 0,685 \\
+Sin caja llamados volcánicos, por hora & 67,9; 64,5; 60,0 & 61,8; 58,6; 53,9 \\
+\end{longtable}
+}
+
+En test la comparación no es sobre los mismos recortes, porque con el modificado se
+evalúan 291 TR en vez de 244. En la traza, la regla del corte une 141 avisos, y por eso
+hay menos recortes; también bajan los sin caja que se llaman volcánicos. No se analizó por
+qué los VT mejoran en la traza y no en test. El recorte modificado no ayuda a los
+tremores que casi no sobresalen del ruido.
+
+% =====================================================================
+\section{Clasificadores}
+\label{sec:ax-res-clasificador}
+
+\subsection{Búsqueda de la configuración}
+\label{subsec:res-busqueda}
+
+La búsqueda hizo 20 pruebas por red, entrenando con los folds 2 a 5 y
+validando con el fold 1 (Anexo~\ref{subsec:busqueda}). El
+Cuadro~\ref{tab:res-busqueda} muestra la combinación con mayor F1 macro de VT,
+LP y TR en validación para cada red.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{3.0cm}}
+\caption{Mejor combinación de cada red en la búsqueda (fold 1 de
+validación).}\label{tab:res-busqueda}\\
+\cabecera{\textbf{Parámetro} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+Optimizador & AdamW & SGD con momentum 0,9 & AdamW \\
+Tasa de aprendizaje & 0,001 & 0,01 & 0,00001 \\
+Dropout & 0,3 & 0,3 & 0,3 \\
+Tamaño de lote & 16 & 32 & 16 \\
+Weight decay & 0 & 0 & 0,0001 \\
+Función de pérdida & Focal & Entropía cruzada con pesos & Entropía cruzada con pesos \\
+\midrule
+F1 macro de VT, LP y TR en validación & 0,866 & 0,859 & 0,856 \\
+\end{longtable}
+}
+
+Las tres redes quedan con dropout 0,3, el mayor de los dos probados, y cada una
+con una tasa de aprendizaje distinta. Entre la mejor y la peor hay 0,010 de F1
+macro, menos que la variación entre folds de una misma red que se ve más
+adelante.
+
+Para ver cuánto aportan la búsqueda, el aumento de datos y la parada temprana,
+el Cuadro~\ref{tab:res-antes} compara cada red, en el mismo fold de
+validación, con una configuración inicial sin ellos: AdamW con tasa de
+aprendizaje 0,0001, 10 épocas y sin aumento de datos.
+
+\Needspace{14\baselineskip}
+{\small
+\begin{longtable}{lrrr}
+\caption{F1 macro de VT, LP y TR en el fold 1 de validación, con la
+configuración inicial y con la elegida.}\label{tab:res-antes}\\
+\cabecera{\textbf{Red} & \textbf{Inicial} & \textbf{Elegida} & \textbf{Diferencia}}{4}
+EfficientNet-B0 & 0,834 & 0,866 & +0,032 \\
+ResNet50 & 0,835 & 0,859 & +0,024 \\
+VGG16 & 0,835 & 0,856 & +0,021 \\
+\end{longtable}
+}
+
+La mejora es de 0,02 a 0,03 en las tres redes. Por clase, la sensibilidad de
+VT sube de entre 0,89 y 0,92 a entre 0,92 y 0,95, y la de TR queda parecida
+(de entre 0,78 y 0,81 a entre 0,75 y 0,82). Como se mide en una sola partición,
+la mejora es del mismo orden que la variación entre folds.
+
+\subsection{Validación cruzada y test}
+\label{subsec:res-folds}
+
+Con la combinación elegida, cada red se entrenó cinco veces, una por fold de
+validación, y el mejor modelo de cada vez se evaluó en las 1.161 ventanas de
+test. En test hay 336 recortes VT, 676 LP, 244 TR y 320 de rechazo con IoU de
+0,3 o más y 5\,s o más de duración. El Cuadro~\ref{tab:res-f1} resume el F1 macro de VT, LP y TR de los
+cinco modelos, con el recorte y con la ventana fija de 60\,s.
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{3.2cm}}
+\caption{F1 macro de VT, LP y TR de los cinco modelos de cada red: promedio
+y desviación estándar y, debajo, mínimo y máximo entre corchetes.}\label{tab:res-f1}\\
+\cabecera{\textbf{Red} & \textbf{Entrada} & \textbf{Validación} & \textbf{Test}}{4}
+EfficientNet-B0 & Recorte & 0,871 $\pm$ 0,007 \newline [0,864; 0,880] & 0,840 $\pm$ 0,009 \newline [0,828; 0,848] \\
+ & Fija de 60\,s & 0,862 $\pm$ 0,013 \newline [0,846; 0,877] & 0,835 $\pm$ 0,006 \newline [0,828; 0,844] \\
+\midrule
+ResNet50 & Recorte & 0,865 $\pm$ 0,007 \newline [0,859; 0,876] & 0,834 $\pm$ 0,012 \newline [0,823; 0,853] \\
+ & Fija de 60\,s & 0,860 $\pm$ 0,014 \newline [0,842; 0,879] & 0,831 $\pm$ 0,003 \newline [0,826; 0,835] \\
+\midrule
+VGG16 & Recorte & 0,866 $\pm$ 0,014 \newline [0,856; 0,891] & 0,843 $\pm$ 0,008 \newline [0,833; 0,853] \\
+ & Fija de 60\,s & 0,855 $\pm$ 0,008 \newline [0,843; 0,861] & 0,834 $\pm$ 0,009 \newline [0,825; 0,847] \\
+\end{longtable}
+}
+
+En test, el F1 macro con el recorte va de 0,834 a 0,843 según la red, entre
+0,02 y 0,03 menos que en validación. Esa diferencia es esperable, porque la
+validación se usa para elegir la época y, en el fold 1, la configuración. Las
+diferencias entre redes, de hasta 0,009, son menores que la distancia entre
+el mejor y el peor de los cinco modelos de una misma red, que llega a 0,030;
+con estos datos ninguna de las tres redes supera claramente a las otras. La
+ventana fija de 60\,s queda entre 0,831 y 0,835.
+
+La Figura~\ref{fig:curvas} muestra el entrenamiento de los cinco modelos de
+cada red con el recorte. La pérdida de entrenamiento baja en todas las
+corridas; el F1 macro de validación, en cambio, sube en las primeras épocas y
+después oscila de una época a otra. Por eso la parada temprana detuvo el
+entrenamiento entre las épocas 8 y 20, lejos del máximo de 50, y la mejor época
+quedó entre la 3 y la 15. La pérdida de EfficientNet-B0 está en otra escala
+porque es la pérdida focal.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_curvas.png}
+\caption[Curvas de entrenamiento de las tres redes]{F1 macro de VT, LP y TR en el fold de validación (arriba) y pérdida de
+entrenamiento (abajo) en cada época, para los cinco modelos de cada red con el
+recorte. El punto marca la mejor época, cuyos pesos se conservan.}
+\label{fig:curvas}
+\end{figure}
+
+Los Cuadros~\ref{tab:res-clases-recorte} y~\ref{tab:res-clases-fija} separan
+por clase la sensibilidad y el F1 en test.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\caption{Test con el recorte: sensibilidad por clase, con mínimo y máximo de
+los cinco modelos entre corchetes, y F1 promedio.}\label{tab:res-clases-recorte}\\
+\cabecera{\textbf{Clase} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Sensibilidad}}\\*
+VT & 0,893 [0,875; 0,908] & 0,910 [0,881; 0,949] & 0,889 [0,854; 0,920] \\
+LP & 0,869 [0,837; 0,895] & 0,812 [0,780; 0,870] & 0,834 [0,812; 0,852] \\
+TR & 0,764 [0,734; 0,840] & 0,831 [0,787; 0,877] & 0,811 [0,803; 0,824] \\
+Rechazo & 0,853 [0,791; 0,916] & 0,857 [0,769; 0,909] & 0,904 [0,875; 0,928] \\
+\midrule
+\multicolumn{4}{l}{\textit{F1}}\\*
+VT & 0,854 & 0,841 & 0,848 \\
+LP & 0,872 & 0,855 & 0,867 \\
+TR & 0,794 & 0,805 & 0,815 \\
+Rechazo & 0,861 & 0,861 & 0,875 \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{3.4cm}}
+\caption{Test con la ventana fija de 60\,s: sensibilidad por clase, con mínimo
+y máximo de los cinco modelos entre corchetes, y F1 promedio.}\label{tab:res-clases-fija}\\
+\cabecera{\textbf{Clase} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Sensibilidad}}\\*
+VT & 0,907 [0,860; 0,940] & 0,901 [0,866; 0,932] & 0,900 [0,884; 0,926] \\
+LP & 0,856 [0,818; 0,889] & 0,824 [0,808; 0,836] & 0,843 [0,780; 0,892] \\
+TR & 0,761 [0,721; 0,803] & 0,777 [0,738; 0,807] & 0,782 [0,742; 0,844] \\
+Rechazo & 0,831 [0,766; 0,884] & 0,880 [0,816; 0,916] & 0,855 [0,828; 0,888] \\
+\midrule
+\multicolumn{4}{l}{\textit{F1}}\\*
+VT & 0,849 & 0,846 & 0,854 \\
+LP & 0,860 & 0,854 & 0,860 \\
+TR & 0,795 & 0,792 & 0,787 \\
+Rechazo & 0,856 & 0,862 & 0,862 \\
+\end{longtable}
+}
+
+VT es la clase que mejor se reconoce en las tres redes, con sensibilidades
+entre 0,889 y 0,910 con el recorte. TR es la más difícil: entre 0,764 y 0,831.
+La Figura~\ref{fig:res-matrices-test} muestra con qué se confunde cada clase.
+TR va a LP entre el 13 y el 21\,\% de las veces con el recorte, y del rechazo
+entre el 6 y el 10\,\% va a VT. VT y TR casi nunca se confunden entre sí: menos
+del 1\,\% en cualquier sentido.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{images/matrices_test.png}
+\caption{Matrices de confusión en test, normalizadas por fila (suma de los
+cinco modelos de cada red). Arriba, con la ventana fija de 60\,s; abajo, con el
+recorte.}
+\label{fig:res-matrices-test}
+\end{figure}
+
+Los recortes sin caja no se usan para entrenar ni en las métricas anteriores,
+pero se clasifican igual, porque en operación el sistema los recibe. En test
+hay 2.420 recortes sin caja de 5\,s o más. Con el recorte, EfficientNet-B0
+clasifica como volcánicos al 75,0\,\%, ResNet50 al 76,1\,\% y VGG16 al
+74,7\,\%; con la ventana fija, al 78,3, 65,8 y 74,7\,\%. El clasificador, que
+solo aprendió a separar VT, LP y TR de AV e IC, manda a la clase de rechazo
+entre una cuarta y una tercera parte de estos recortes.
+
+% =====================================================================
+\section{Sistema en la traza continua}
+\label{sec:ax-res-sistema}
+
+\subsection{La ventana de ejemplo}
+
+En la Figura~\ref{fig:cadena}, la ventana se eligió de forma automática entre las
+que no tienen huecos y contienen enteras las tres clases volcánicas: la de más
+eventos. El LP que
+empieza a los 103,9\,s queda bien recortado (IoU 0,93) y los cinco modelos de
+EfficientNet-B0 lo clasifican como LP; lo mismo ocurre con el LP de los
+247,2\,s (IoU 0,75). Los dos VT quedan recortados con IoU de 0,53 y 0,66,
+pero el primero va a rechazo y el segundo a VT, en ambos casos con tres de
+cinco votos. El TR que va de 149,9 a 251,9\,s muestra el problema principal:
+PhaseNet da varios avisos dentro de él, el recorte se parte en cuatro, ninguno
+llega a un IoU de 0,3 y los cuatro se clasifican como LP.
+
+\subsection{Clasificación y sensibilidad completa}
+\label{subsec:res-sistema-clases}
+
+Los 109 recortes volcánicos con IoU de 0,3 o más corresponden a 35 de los 36
+VT, 50 de los 52 LP y 24 de los 37 TR. Eso pone un techo a la sensibilidad
+completa, la parte de los eventos que el sistema detecta, recorta y clasifica
+bien a la vez: aunque el clasificador acertara todos los recortes, el sistema
+llegaría a 0,972 en VT, 0,962 en LP, 0,649 en TR y 0,872 en los volcánicos.
+El Cuadro~\ref{tab:res-sistema} da los resultados con el recorte y el
+Cuadro~\ref{tab:res-sistema-fija}, con la ventana fija de 60\,s. Cada cifra
+es el promedio de los cinco modelos de cada red, con su desviación estándar
+y, debajo, el mínimo y el máximo.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
+\caption[Sistema completo en la traza continua, con el recorte]{Sistema
+completo en la traza continua, con el recorte: promedio y desviación estándar
+de los cinco modelos de cada red y, debajo, mínimo y máximo entre corchetes.
+Entre paréntesis, cuántos recortes o eventos entran en cada
+cifra.}\label{tab:res-sistema}\\
+\cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Clasificación de los recortes con IoU de 0,3 o más}}\\*
+F1 macro de VT, LP y TR & 0,717 $\pm$ 0,023 \newline [0,695; 0,753] & 0,770 $\pm$ 0,029 \newline [0,740; 0,806] & 0,719 $\pm$ 0,037 \newline [0,658; 0,759] \\
+Sensibilidad VT (35) & 0,594 $\pm$ 0,055 \newline [0,514; 0,657] & 0,691 $\pm$ 0,084 \newline [0,571; 0,771] & 0,583 $\pm$ 0,089 \newline [0,486; 0,657] \\
+Sensibilidad LP (50) & 0,932 $\pm$ 0,046 \newline [0,880; 0,980] & 0,892 $\pm$ 0,044 \newline [0,840; 0,960] & 0,872 $\pm$ 0,030 \newline [0,840; 0,900] \\
+Sensibilidad TR (24) & 0,667 $\pm$ 0,078 \newline [0,583; 0,792] & 0,800 $\pm$ 0,062 \newline [0,708; 0,875] & 0,700 $\pm$ 0,062 \newline [0,625; 0,792] \\
+Sensibilidad rechazo (40) & 0,465 $\pm$ 0,096 \newline [0,350; 0,575] & 0,540 $\pm$ 0,164 \newline [0,425; 0,825] & 0,595 $\pm$ 0,086 \newline [0,500; 0,725] \\
+\midrule
+\multicolumn{4}{l}{\textit{Sensibilidad completa}}\\*
+VT (36) & 0,578 $\pm$ 0,053 \newline [0,500; 0,639] & 0,672 $\pm$ 0,082 \newline [0,556; 0,750] & 0,567 $\pm$ 0,087 \newline [0,472; 0,639] \\
+LP (52) & 0,896 $\pm$ 0,044 \newline [0,846; 0,942] & 0,858 $\pm$ 0,042 \newline [0,808; 0,923] & 0,838 $\pm$ 0,029 \newline [0,808; 0,865] \\
+TR (37) & 0,432 $\pm$ 0,051 \newline [0,378; 0,514] & 0,519 $\pm$ 0,040 \newline [0,459; 0,568] & 0,454 $\pm$ 0,040 \newline [0,405; 0,514] \\
+Volcánicos (125) & 0,667 $\pm$ 0,012 \newline [0,656; 0,688] & 0,704 $\pm$ 0,020 \newline [0,680; 0,728] & 0,646 $\pm$ 0,031 \newline [0,608; 0,680] \\
+AV (6) & 0,533 $\pm$ 0,247 \newline [0,167; 0,833] & 0,467 $\pm$ 0,217 \newline [0,333; 0,833] & 0,400 $\pm$ 0,149 \newline [0,167; 0,500] \\
+IC (48) & 0,321 $\pm$ 0,052 \newline [0,271; 0,375] & 0,392 $\pm$ 0,114 \newline [0,292; 0,583] & 0,446 $\pm$ 0,060 \newline [0,396; 0,542] \\
+\midrule
+Recortes sin caja clasificados como volcánicos, por hora & 67,9 $\pm$ 4,5 \newline [62,3; 74,6] & 64,5 $\pm$ 18,6 \newline [31,3; 74,6] & 60,0 $\pm$ 12,3 \newline [38,3; 67,1] \\
+\end{longtable}
+}
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{2.7cm}}
+\caption[Sistema completo en la traza continua, con la ventana fija de
+60\,s]{Sistema completo en la traza continua, con la ventana fija de 60\,s,
+con las mismas cifras que el Cuadro~\ref{tab:res-sistema}.}\label{tab:res-sistema-fija}\\
+\cabecera{\textbf{Medida} & \textbf{EfficientNet-B0} & \textbf{ResNet50} & \textbf{VGG16}}{4}
+\multicolumn{4}{l}{\textit{Clasificación de los recortes con IoU de 0,3 o más}}\\*
+F1 macro de VT, LP y TR & 0,710 $\pm$ 0,028 \newline [0,682; 0,743] & 0,708 $\pm$ 0,038 \newline [0,642; 0,738] & 0,720 $\pm$ 0,013 \newline [0,706; 0,740] \\
+Sensibilidad VT (35) & 0,680 $\pm$ 0,068 \newline [0,571; 0,743] & 0,680 $\pm$ 0,079 \newline [0,600; 0,800] & 0,743 $\pm$ 0,057 \newline [0,686; 0,829] \\
+Sensibilidad LP (50) & 0,904 $\pm$ 0,036 \newline [0,860; 0,960] & 0,836 $\pm$ 0,055 \newline [0,760; 0,900] & 0,860 $\pm$ 0,058 \newline [0,800; 0,940] \\
+Sensibilidad TR (24) & 0,625 $\pm$ 0,051 \newline [0,542; 0,667] & 0,642 $\pm$ 0,100 \newline [0,500; 0,750] & 0,642 $\pm$ 0,048 \newline [0,583; 0,708] \\
+Sensibilidad rechazo (40) & 0,470 $\pm$ 0,062 \newline [0,425; 0,550] & 0,600 $\pm$ 0,135 \newline [0,475; 0,825] & 0,510 $\pm$ 0,118 \newline [0,400; 0,675] \\
+\midrule
+\multicolumn{4}{l}{\textit{Sensibilidad completa}}\\*
+VT (36) & 0,661 $\pm$ 0,066 \newline [0,556; 0,722] & 0,661 $\pm$ 0,077 \newline [0,583; 0,778] & 0,722 $\pm$ 0,056 \newline [0,667; 0,806] \\
+LP (52) & 0,869 $\pm$ 0,034 \newline [0,827; 0,923] & 0,804 $\pm$ 0,053 \newline [0,731; 0,865] & 0,827 $\pm$ 0,056 \newline [0,769; 0,904] \\
+TR (37) & 0,405 $\pm$ 0,033 \newline [0,351; 0,432] & 0,416 $\pm$ 0,065 \newline [0,324; 0,486] & 0,416 $\pm$ 0,031 \newline [0,378; 0,459] \\
+Volcánicos (125) & 0,672 $\pm$ 0,020 \newline [0,648; 0,696] & 0,648 $\pm$ 0,032 \newline [0,600; 0,680] & 0,675 $\pm$ 0,009 \newline [0,664; 0,688] \\
+AV (6) & 0,467 $\pm$ 0,139 \newline [0,333; 0,667] & 0,767 $\pm$ 0,224 \newline [0,500; 1,000] & 0,567 $\pm$ 0,190 \newline [0,333; 0,833] \\
+IC (48) & 0,333 $\pm$ 0,051 \newline [0,271; 0,396] & 0,404 $\pm$ 0,096 \newline [0,312; 0,562] & 0,354 $\pm$ 0,077 \newline [0,271; 0,458] \\
+\midrule
+Recortes sin caja clasificados como volcánicos, por hora & 65,5 $\pm$ 12,9 \newline [44,7; 79,5] & 52,0 $\pm$ 8,8 \newline [37,2; 59,9] & 64,2 $\pm$ 10,6 \newline [45,6; 72,3] \\
+\end{longtable}
+}
+
+Con el recorte, la sensibilidad completa volcánica queda entre 0,646 y 0,704
+según la red, y el F1 macro de clasificación entre 0,717 y 0,770, contra 0,834
+a 0,843 en test. LP es la clase que mejor se sostiene (0,838 a 0,896 de
+sensibilidad completa). En TR, la mayor parte de la pérdida viene del recorte:
+el techo es 0,649 y la clasificación de los 24 recortes que calzan acierta
+entre 0,667 y 0,800. En VT ocurre lo contrario: casi todos quedan bien
+recortados, pero la clasificación acierta entre 0,583 y 0,691. La
+Figura~\ref{fig:res-matrices-traza} muestra a dónde van: con el recorte, entre
+el 14 y el 24\,\% de los VT se clasifica como LP y entre el 16 y el 27\,\%
+como rechazo. Del rechazo, el 26\,\% va a VT y entre el 14 y el 27\,\%, a LP.
+
+La Figura~\ref{fig:ejemplos-traza} muestra imágenes de recortes de la traza
+bien y mal clasificados por EfficientNet-B0. De los 35 recortes VT que calzan
+con su evento, 14 los clasifican bien los cinco modelos y 15 quedan mal
+clasificados por la mayoría; en LP son 41 y 3 de 50, y en TR, 12 y 8 de 24. En
+estos ejemplos, el VT mal clasificado concentra su energía en las frecuencias
+más altas, y el TR mal clasificado empieza con una subida brusca seguida de una
+caída, una forma parecida a la de un LP.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\textwidth]{figuras/tesis_ejemplos.png}
+\caption[Recortes de la traza bien y mal clasificados]{Recortes de la traza continua clasificados por los cinco modelos de
+EfficientNet-B0. Arriba, uno de cada clase bien clasificado por los cinco;
+abajo, uno mal clasificado por la mayoría, con la clase asignada y cuántos
+modelos la eligieron. Cada imagen apila Z, N y E, separadas por líneas
+blancas, con las frecuencias de 0 a 15\,Hz de abajo hacia arriba, a su ancho
+original y antes de llevarla a 224\,$\times$\,224. En cada caso se tomó el
+recorte con el IoU más cercano a la mediana de su grupo.}
+\label{fig:ejemplos-traza}
+\end{figure}
+
+Los 855 recortes sin caja son 87,8 por hora de registro. El clasificador manda
+a la clase de rechazo solo una parte de ellos: los que llama volcánicos son
+entre 60,0 y 67,9 por hora con el recorte, según la red. Entre los cinco
+modelos de una misma red esta cifra varía mucho; en ResNet50 va de 31,3 a 74,6
+por hora.
+
+\subsection{Tiempo de procesamiento}
+\label{subsec:res-tiempo}
+
+El Cuadro~\ref{tab:res-tiempo} da el tiempo de cada etapa sobre las 9,74 horas
+de la traza, medido en el procesador del computador de trabajo, sin tarjeta
+gráfica. La clasificación se da por modelo; en la evaluación se corrieron los
+cinco modelos de cada red.
+
+\Needspace{14\baselineskip}
+{\small
+\begin{longtable}{lrr}
+\caption{Tiempo de cada etapa sobre las 9,74 horas de la traza continua
+(1.155 recortes).}\label{tab:res-tiempo}\\
+\cabecera{\textbf{Etapa} & \textbf{Tiempo total (s)} & \textbf{Por recorte (ms)}}{3}
+Detección con PhaseNet & 10,3 & --- \\
+Recorte por energía & 0,3 & --- \\
+Espectrogramas e imágenes & 13,1 & 11,3 \\
+Clasificación con EfficientNet-B0 & 23,5 & 20,4 \\
+Clasificación con ResNet50 & 52,1 & 45,1 \\
+Clasificación con VGG16 & 78,1 & 67,6 \\
+\end{longtable}
+}
+
+Con un modelo de EfficientNet-B0, la cadena completa procesa las 9,74 horas
+en 47,2\,s, unas 740 veces más rápido que el tiempo real. Con ResNet50 toma
+75,8\,s (unas 460 veces) y con VGG16, 101,8\,s (unas 340 veces). La red es la
+etapa más lenta en las tres, y EfficientNet-B0, la red liviana, clasifica más
+de tres veces más rápido que VGG16.
+
+% =====================================================================
+\section{Tipo de recorte}
+\label{sec:ax-res-cajas}
+
+\subsection{Redes entrenadas con recortes automáticos}
+\label{subsec:res-referencia}
+
+Para medir cuánto se pierde por recortar de forma automática, cada uno de los
+179 eventos del catálogo se clasificó también con su recorte de referencia, el
+inicio y el fin que marca el catálogo, con la comparación pareada descrita en
+la Sección~\ref{subsec:cajas}. Con el recorte de referencia, el F1
+macro de VT, LP y TR es 0,727 con EfficientNet-B0, 0,721 con ResNet50 y 0,724
+con VGG16, y la sensibilidad va de 0,567 a 0,589 en VT, de 0,808 a 0,888 en LP,
+de 0,784 a 0,859 en TR y de 0,470 a 0,537 en el rechazo. Hay que tener en
+cuenta que el clasificador se entrenó con recortes automáticos que calzan con
+su caja, no con las cajas mismas.
+
+El Cuadro~\ref{tab:res-referencia} compara, con todos los eventos, la
+sensibilidad con el recorte de referencia y la sensibilidad completa del
+sistema. El Cuadro~\ref{tab:res-referencia-calza} repite la comparación solo
+con los eventos cuyo recorte automático calza, de modo que muestra el efecto
+del recorte sobre la clasificación sin el de la detección. Las dos usan la
+imagen del recorte; la ventana fija de 60\,s se comenta después.
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{lrrrrl}
+\caption{Todos los eventos: sensibilidad con el recorte de referencia, con el
+sistema completo (recorte automático) y diferencia (automático menos
+referencia), con su intervalo del 95\,\% por \emph{bootstrap}. Promedio de los
+cinco modelos de cada red.}\label{tab:res-referencia}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Referencia} & \textbf{Automático} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0}}\\*
+VT & 36 & 0,567 & 0,578 & +0,011 & [$-$0,094; +0,111] \\
+LP & 52 & 0,888 & 0,896 & +0,008 & [$-$0,058; +0,065] \\
+TR & 37 & 0,784 & 0,432 & $-$0,351 & [$-$0,497; $-$0,211] \\
+Volcánicos & 125 & 0,765 & 0,667 & $-$0,098 & [$-$0,163; $-$0,035] \\
+AV & 6 & 0,533 & 0,533 & 0,000 & [$-$0,133; +0,133] \\
+IC & 48 & 0,479 & 0,321 & $-$0,158 & [$-$0,242; $-$0,079] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50}}\\*
+VT & 36 & 0,589 & 0,672 & +0,083 & [$-$0,033; +0,200] \\
+LP & 52 & 0,808 & 0,858 & +0,050 & [$-$0,035; +0,131] \\
+TR & 37 & 0,859 & 0,519 & $-$0,341 & [$-$0,481; $-$0,205] \\
+Volcánicos & 125 & 0,760 & 0,704 & $-$0,056 & [$-$0,128; +0,014] \\
+AV & 6 & 0,567 & 0,467 & $-$0,100 & [$-$0,467; +0,267] \\
+IC & 48 & 0,458 & 0,392 & $-$0,067 & [$-$0,158; +0,025] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16}}\\*
+VT & 36 & 0,567 & 0,567 & 0,000 & [$-$0,150; +0,144] \\
+LP & 52 & 0,819 & 0,838 & +0,019 & [$-$0,054; +0,088] \\
+TR & 37 & 0,805 & 0,454 & $-$0,351 & [$-$0,497; $-$0,205] \\
+Volcánicos & 125 & 0,742 & 0,646 & $-$0,096 & [$-$0,170; $-$0,024] \\
+AV & 6 & 0,433 & 0,400 & $-$0,033 & [$-$0,300; +0,167] \\
+IC & 48 & 0,550 & 0,446 & $-$0,104 & [$-$0,204; $-$0,008] \\
+\end{longtable}
+}
+
+Con todos los eventos, el sistema pierde entre 0,056 y 0,098 de sensibilidad
+volcánica frente al recorte de referencia. En EfficientNet-B0 y VGG16 el
+intervalo no incluye el cero; en ResNet50 sí. Casi toda la pérdida está en TR:
+entre 0,341 y 0,351, con intervalos que no incluyen el cero en las tres redes.
+En promedio, entre 13,4 y 14,0 TR se aciertan solo con el recorte de
+referencia, y entre 0,8 y 1,0 solo con el automático. En VT y LP la
+diferencia es pequeña y sus intervalos incluyen el cero. En IC el sistema
+pierde entre 0,067 y 0,158, porque 14 de los 48 IC no tienen un recorte que
+calce.
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{lrrrrl}
+\caption{Solo los eventos cuyo recorte automático calza (IoU de 0,3 o más):
+sensibilidad de clasificación con cada recorte y diferencia (automático menos
+referencia), con su intervalo del 95\,\%.}\label{tab:res-referencia-calza}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Referencia} & \textbf{Automático} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0}}\\*
+VT & 35 & 0,583 & 0,594 & +0,011 & [$-$0,097; +0,114] \\
+LP & 50 & 0,888 & 0,932 & +0,044 & [+0,008; +0,084] \\
+TR & 24 & 0,800 & 0,667 & $-$0,133 & [$-$0,267; $-$0,025] \\
+Volcánicos & 109 & 0,771 & 0,765 & $-$0,006 & [$-$0,057; +0,040] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50}}\\*
+VT & 35 & 0,606 & 0,691 & +0,086 & [$-$0,034; +0,211] \\
+LP & 50 & 0,804 & 0,892 & +0,088 & [+0,024; +0,160] \\
+TR & 24 & 0,908 & 0,800 & $-$0,108 & [$-$0,208; $-$0,017] \\
+Volcánicos & 109 & 0,763 & 0,807 & +0,044 & [$-$0,013; +0,101] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16}}\\*
+VT & 35 & 0,583 & 0,583 & 0,000 & [$-$0,154; +0,149] \\
+LP & 50 & 0,828 & 0,872 & +0,044 & [$-$0,012; +0,108] \\
+TR & 24 & 0,825 & 0,700 & $-$0,125 & [$-$0,258; $-$0,008] \\
+Volcánicos & 109 & 0,749 & 0,741 & $-$0,007 & [$-$0,070; +0,055] \\
+\end{longtable}
+}
+
+Cuando el recorte automático calza, la sensibilidad volcánica es la misma que
+con el recorte de referencia: las diferencias van de $-$0,007 a +0,044 y los
+tres intervalos incluyen el cero. Por clase, TR sigue perdiendo entre 0,108 y
+0,133, con intervalos que no incluyen el cero, aunque quedan cerca de él; LP
+gana entre 0,044 y 0,088, con intervalos que no incluyen el cero en
+EfficientNet-B0 y ResNet50. En VT las diferencias no se distinguen de cero.
+
+Con la ventana fija de 60\,s, la diferencia volcánica con todos los eventos va
+de $-$0,019 a $-$0,035 y no se distingue de cero en ninguna red. En VT el
+recorte automático acierta más que el de referencia (entre +0,094 y +0,128,
+con intervalos que no incluyen el cero) y en TR, menos (entre $-$0,130 y
+$-$0,227).
+
+\subsection{Redes entrenadas con las cajas de los analistas}
+
+Los Cuadros~\ref{tab:cajas-referencia} y~\ref{tab:cajas-referencia-calza} repiten
+las dos comparaciones anteriores con las redes entrenadas con cajas. Aquí la
+diferencia es negativa también cuando el recorte automático calza: entre 0,138 y
+0,154 en los volcánicos, repartida entre TR y VT, con intervalos que no incluyen
+el cero en las tres redes. En LP no se distingue de cero.
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{lrrrrl}
+\caption[Redes entrenadas con cajas: todos los eventos]{Redes entrenadas con cajas, todos los eventos: sensibilidad
+con el recorte de referencia, con el sistema completo (recorte automático) y
+diferencia (automático menos referencia), con su intervalo del 95\,\%. Promedio
+de los cinco modelos de cada red.}\label{tab:cajas-referencia}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Referencia} & \textbf{Automático} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0}}\\*
+VT & 36 & 0,633 & 0,422 & $-$0,211 & [$-$0,322; $-$0,106] \\
+LP & 52 & 0,965 & 0,938 & $-$0,027 & [$-$0,100; +0,031] \\
+TR & 37 & 0,849 & 0,303 & $-$0,546 & [$-$0,676; $-$0,411] \\
+Volcánicos & 125 & 0,835 & 0,602 & $-$0,234 & [$-$0,304; $-$0,166] \\
+AV & 6 & 0,233 & 0,267 & +0,033 & [$-$0,400; +0,367] \\
+IC & 48 & 0,425 & 0,392 & $-$0,033 & [$-$0,133; +0,067] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50}}\\*
+VT & 36 & 0,694 & 0,456 & $-$0,239 & [$-$0,356; $-$0,128] \\
+LP & 52 & 0,935 & 0,908 & $-$0,027 & [$-$0,108; +0,046] \\
+TR & 37 & 0,849 & 0,324 & $-$0,524 & [$-$0,659; $-$0,384] \\
+Volcánicos & 125 & 0,840 & 0,605 & $-$0,235 & [$-$0,307; $-$0,165] \\
+AV & 6 & 0,333 & 0,433 & +0,100 & [$-$0,133; +0,333] \\
+IC & 48 & 0,458 & 0,442 & $-$0,017 & [$-$0,117; +0,079] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16}}\\*
+VT & 36 & 0,606 & 0,372 & $-$0,233 & [$-$0,344; $-$0,128] \\
+LP & 52 & 0,931 & 0,904 & $-$0,027 & [$-$0,108; +0,042] \\
+TR & 37 & 0,876 & 0,405 & $-$0,470 & [$-$0,616; $-$0,324] \\
+Volcánicos & 125 & 0,821 & 0,603 & $-$0,218 & [$-$0,290; $-$0,149] \\
+AV & 6 & 0,267 & 0,500 & +0,233 & [0,000; +0,500] \\
+IC & 48 & 0,438 & 0,471 & +0,033 & [$-$0,058; +0,125] \\
+\end{longtable}
+}
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{longtable}{lrrrrl}
+\caption[Redes entrenadas con cajas: eventos con recorte válido]{Redes entrenadas con cajas, solo los eventos cuyo recorte
+automático calza (IoU de 0,3 o más), con las mismas
+columnas.}\label{tab:cajas-referencia-calza}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Referencia} & \textbf{Automático} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0}}\\*
+VT & 35 & 0,651 & 0,434 & $-$0,217 & [$-$0,326; $-$0,114] \\
+LP & 50 & 0,964 & 0,976 & +0,012 & [$-$0,028; +0,052] \\
+TR & 24 & 0,875 & 0,467 & $-$0,408 & [$-$0,558; $-$0,258] \\
+Volcánicos & 109 & 0,844 & 0,690 & $-$0,154 & [$-$0,217; $-$0,095] \\
+AV & 6 & 0,233 & 0,267 & +0,033 & [$-$0,400; +0,367] \\
+IC & 34 & 0,541 & 0,553 & +0,012 & [$-$0,112; +0,135] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50}}\\*
+VT & 35 & 0,714 & 0,469 & $-$0,246 & [$-$0,366; $-$0,131] \\
+LP & 50 & 0,932 & 0,944 & +0,012 & [$-$0,040; +0,076] \\
+TR & 24 & 0,867 & 0,500 & $-$0,367 & [$-$0,517; $-$0,225] \\
+Volcánicos & 109 & 0,848 & 0,694 & $-$0,154 & [$-$0,218; $-$0,092] \\
+AV & 6 & 0,333 & 0,433 & +0,100 & [$-$0,133; +0,333] \\
+IC & 34 & 0,541 & 0,624 & +0,082 & [$-$0,029; +0,188] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16}}\\*
+VT & 35 & 0,623 & 0,383 & $-$0,240 & [$-$0,360; $-$0,131] \\
+LP & 50 & 0,928 & 0,940 & +0,012 & [$-$0,048; +0,068] \\
+TR & 24 & 0,925 & 0,625 & $-$0,300 & [$-$0,467; $-$0,133] \\
+Volcánicos & 109 & 0,829 & 0,692 & $-$0,138 & [$-$0,202; $-$0,075] \\
+AV & 6 & 0,267 & 0,500 & +0,233 & [0,000; +0,500] \\
+IC & 34 & 0,559 & 0,665 & +0,106 & [0,000; +0,212] \\
+\end{longtable}
+}
+
+\Needspace{20\baselineskip}
+\subsection{Las cuatro combinaciones en test}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}*{4}{>{\raggedright\arraybackslash}p{2.4cm}}}
+\caption[Cuadro 2$\times$2 en test: recortes automáticos y cajas]{Cuadro 2$\times$2 en el conjunto de test: redes entrenadas con los recortes automáticos o con las cajas de los analistas, probadas con cada uno de los dos recortes. Promedio y desviación estándar de los cinco modelos de cada red y, debajo, mínimo y máximo entre corchetes. En test hay 336 VT, 676 LP, 244 TR, 320 de rechazo con recortes automáticos y 344 VT, 801 LP, 422 TR, 315 de rechazo con cajas, sin los de menos de 5\,s.}\label{tab:cajas-test}\\
+\cabecera{ & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con recortes automáticos}} & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con cajas}} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} \textbf{Medida} & \textbf{Prueba con recortes} & \textbf{Prueba con cajas} & \textbf{Prueba con recortes} & \textbf{Prueba con cajas}}{5}
+\multicolumn{5}{l}{\textit{EfficientNet-B0}}\\*
+F1 macro de VT, LP y TR & 0,840 $\pm$ 0,009 \newline [0,828; 0,848] & 0,807 $\pm$ 0,069 \newline [0,709; 0,863] & 0,801 $\pm$ 0,014 \newline [0,782; 0,818] & 0,881 $\pm$ 0,006 \newline [0,873; 0,888] \\
+Sensibilidad VT & 0,893 $\pm$ 0,014 \newline [0,875; 0,908] & 0,597 $\pm$ 0,240 \newline [0,282; 0,805] & 0,739 $\pm$ 0,096 \newline [0,607; 0,848] & 0,906 $\pm$ 0,033 \newline [0,869; 0,945] \\
+Sensibilidad LP & 0,869 $\pm$ 0,024 \newline [0,837; 0,895] & 0,849 $\pm$ 0,028 \newline [0,806; 0,870] & 0,926 $\pm$ 0,025 \newline [0,883; 0,947] & 0,881 $\pm$ 0,017 \newline [0,858; 0,904] \\
+Sensibilidad TR & 0,764 $\pm$ 0,044 \newline [0,734; 0,840] & 0,889 $\pm$ 0,015 \newline [0,870; 0,908] & 0,693 $\pm$ 0,018 \newline [0,668; 0,713] & 0,885 $\pm$ 0,011 \newline [0,867; 0,896] \\
+Sensibilidad rechazo & 0,853 $\pm$ 0,047 \newline [0,791; 0,916] & 0,918 $\pm$ 0,034 \newline [0,883; 0,956] & 0,768 $\pm$ 0,050 \newline [0,700; 0,828] & 0,855 $\pm$ 0,039 \newline [0,819; 0,911] \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50}}\\*
+F1 macro de VT, LP y TR & 0,834 $\pm$ 0,012 \newline [0,823; 0,853] & 0,789 $\pm$ 0,025 \newline [0,752; 0,811] & 0,802 $\pm$ 0,010 \newline [0,788; 0,814] & 0,871 $\pm$ 0,004 \newline [0,865; 0,876] \\
+Sensibilidad VT & 0,910 $\pm$ 0,029 \newline [0,881; 0,949] & 0,577 $\pm$ 0,120 \newline [0,430; 0,744] & 0,796 $\pm$ 0,105 \newline [0,652; 0,911] & 0,919 $\pm$ 0,032 \newline [0,878; 0,948] \\
+Sensibilidad LP & 0,812 $\pm$ 0,035 \newline [0,780; 0,870] & 0,796 $\pm$ 0,036 \newline [0,754; 0,829] & 0,880 $\pm$ 0,025 \newline [0,858; 0,916] & 0,844 $\pm$ 0,015 \newline [0,824; 0,864] \\
+Sensibilidad TR & 0,831 $\pm$ 0,034 \newline [0,787; 0,877] & 0,904 $\pm$ 0,025 \newline [0,865; 0,931] & 0,696 $\pm$ 0,036 \newline [0,648; 0,734] & 0,883 $\pm$ 0,018 \newline [0,865; 0,910] \\
+Sensibilidad rechazo & 0,857 $\pm$ 0,055 \newline [0,769; 0,909] & 0,921 $\pm$ 0,051 \newline [0,838; 0,965] & 0,797 $\pm$ 0,074 \newline [0,700; 0,872] & 0,880 $\pm$ 0,023 \newline [0,854; 0,914] \\
+\midrule
+\multicolumn{5}{l}{\textit{VGG16}}\\*
+F1 macro de VT, LP y TR & 0,843 $\pm$ 0,008 \newline [0,833; 0,853] & 0,765 $\pm$ 0,015 \newline [0,748; 0,789] & 0,773 $\pm$ 0,032 \newline [0,718; 0,800] & 0,878 $\pm$ 0,001 \newline [0,877; 0,880] \\
+Sensibilidad VT & 0,889 $\pm$ 0,031 \newline [0,854; 0,920] & 0,435 $\pm$ 0,050 \newline [0,381; 0,517] & 0,642 $\pm$ 0,122 \newline [0,438; 0,759] & 0,921 $\pm$ 0,010 \newline [0,907; 0,933] \\
+Sensibilidad LP & 0,834 $\pm$ 0,019 \newline [0,812; 0,852] & 0,818 $\pm$ 0,024 \newline [0,800; 0,859] & 0,875 $\pm$ 0,012 \newline [0,864; 0,896] & 0,833 $\pm$ 0,006 \newline [0,823; 0,839] \\
+Sensibilidad TR & 0,811 $\pm$ 0,009 \newline [0,803; 0,824] & 0,905 $\pm$ 0,023 \newline [0,879; 0,931] & 0,748 $\pm$ 0,016 \newline [0,725; 0,766] & 0,922 $\pm$ 0,014 \newline [0,900; 0,936] \\
+Sensibilidad rechazo & 0,904 $\pm$ 0,022 \newline [0,875; 0,928] & 0,942 $\pm$ 0,026 \newline [0,911; 0,981] & 0,819 $\pm$ 0,048 \newline [0,766; 0,872] & 0,903 $\pm$ 0,036 \newline [0,863; 0,943] \\
+\end{longtable}
+}
+
+En test, el F1
+macro de VT, LP y TR de las redes entrenadas con cajas baja, al recibir recortes
+automáticos, de 0,881 a 0,801 en EfficientNet-B0, de 0,871 a
+0,802 en ResNet50 y de 0,878 a 0,773 en VGG16, una caída de entre 0,069 y
+0,105. La clase que más cae es VT, de entre 0,906 y 0,921 a entre 0,642 y
+0,796. TR también baja, de entre 0,883 y 0,922 a entre 0,693 y 0,748, y LP
+sube algo, de entre 0,833 y 0,881 a entre 0,875 y 0,926.
+
+En sentido inverso, las redes entrenadas con recortes automáticos también
+rinden menos con cajas: su F1 macro baja de entre 0,834 y 0,843 a entre 0,765
+y 0,807, y su sensibilidad de VT, de entre 0,889 y 0,910 a entre 0,435 y
+0,597. En TR, en cambio, aciertan más con la caja (0,889 a 0,905, contra 0,764
+a 0,831 con su recorte), lo que calza con que el recorte automático deja mal
+delimitada una parte de los tremores. Cada red
+rinde más cuando se prueba con el mismo tipo de recorte con que se entrenó.
+
+\Needspace{18\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrr}
+\caption[Diferencia en test entre entrenar con cajas y con recortes]{Diferencia en test entre entrenar con cajas y con recortes automáticos (cajas menos automático), en el mismo fold: promedio de los cinco folds y, entre corchetes, la menor y la mayor diferencia.}\label{tab:cajas-test-dif}\\
+\cabecera{ & \multicolumn{2}{c}{\textbf{Prueba con recortes}} & \multicolumn{2}{c}{\textbf{Prueba con cajas}} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} \textbf{Medida} & \textbf{Diferencia} & \textbf{[mín.; máx.]} & \textbf{Diferencia} & \textbf{[mín.; máx.]}}{5}
+\multicolumn{5}{l}{\textit{EfficientNet-B0}}\\*
+F1 macro de VT, LP y TR & $-$0,039 & [$-$0,066; $-$0,010] & +0,074 & [+0,019; +0,175] \\
+Sensibilidad VT & $-$0,154 & [$-$0,301; $-$0,027] & +0,309 & [+0,110; +0,625] \\
+Sensibilidad LP & +0,057 & [+0,031; +0,109] & +0,032 & [+0,007; +0,080] \\
+Sensibilidad TR & $-$0,070 & [$-$0,135; $-$0,029] & $-$0,003 & [$-$0,033; +0,019] \\
+Sensibilidad rechazo & $-$0,085 & [$-$0,172; 0,000] & $-$0,063 & [$-$0,137; +0,029] \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50}}\\*
+F1 macro de VT, LP y TR & $-$0,031 & [$-$0,048; $-$0,021] & +0,082 & [+0,065; +0,120] \\
+Sensibilidad VT & $-$0,114 & [$-$0,277; +0,030] & +0,341 & [+0,145; +0,512] \\
+Sensibilidad LP & +0,068 & [$-$0,009; +0,111] & +0,049 & [+0,012; +0,105] \\
+Sensibilidad TR & $-$0,135 & [$-$0,172; $-$0,102] & $-$0,021 & [$-$0,043; +0,005] \\
+Sensibilidad rechazo & $-$0,061 & [$-$0,191; +0,081] & $-$0,041 & [$-$0,086; +0,016] \\
+\midrule
+\multicolumn{5}{l}{\textit{VGG16}}\\*
+F1 macro de VT, LP y TR & $-$0,070 & [$-$0,130; $-$0,036] & +0,113 & [+0,088; +0,130] \\
+Sensibilidad VT & $-$0,248 & [$-$0,452; $-$0,104] & +0,485 & [+0,404; +0,552] \\
+Sensibilidad LP & +0,041 & [+0,019; +0,059] & +0,014 & [$-$0,024; +0,035] \\
+Sensibilidad TR & $-$0,064 & [$-$0,078; $-$0,049] & +0,018 & [$-$0,005; +0,050] \\
+Sensibilidad rechazo & $-$0,085 & [$-$0,162; $-$0,041] & $-$0,038 & [$-$0,083; +0,006] \\
+\end{longtable}
+}
+
+El Cuadro~\ref{tab:cajas-test-dif} compara los dos entrenamientos fold a fold.
+Para el sistema, que recibe recortes automáticos, lo que importa es la prueba
+con recortes: entrenar con cajas baja el F1 macro entre 0,031 y 0,070 en
+promedio, y lo baja en los cinco folds de las tres redes. Bajan sobre todo VT
+(entre 0,114 y 0,248) y TR (entre 0,064 y 0,135), y sube LP (entre 0,041 y
+0,068). Si la prueba es con cajas, entrenar con cajas sube el F1 macro entre
+0,074 y 0,113, también en los cinco folds de las tres redes.
+
+\Needspace{20\baselineskip}
+\subsection{Las cuatro combinaciones en la traza}
+
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{2.8cm}*{4}{>{\raggedright\arraybackslash}p{2.4cm}}}
+\caption[Traza continua: entrenamiento con recortes automáticos y con cajas]{Traza continua con los dos entrenamientos: acierto con el recorte automático (sensibilidad completa del sistema) y con el recorte de referencia del catálogo. Promedio y desviación estándar de los cinco modelos de cada red y, debajo, mínimo y máximo entre corchetes. Entre paréntesis, los eventos de cada clase.}\label{tab:cajas-traza}\\
+\cabecera{ & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con recortes automáticos}} & \multicolumn{2}{>{\centering\arraybackslash}p{4.7cm}}{\textbf{Entrenada con cajas}} \\ \cmidrule(lr){2-3}\cmidrule(lr){4-5} \textbf{Medida} & \textbf{Recorte automático} & \textbf{Recorte de referencia} & \textbf{Recorte automático} & \textbf{Recorte de referencia}}{5}
+\multicolumn{5}{l}{\textit{EfficientNet-B0}}\\*
+VT (36) & 0,578 $\pm$ 0,053 \newline [0,500; 0,639] & 0,567 $\pm$ 0,075 \newline [0,472; 0,667] & 0,422 $\pm$ 0,122 \newline [0,250; 0,583] & 0,633 $\pm$ 0,077 \newline [0,528; 0,722] \\
+LP (52) & 0,896 $\pm$ 0,044 \newline [0,846; 0,942] & 0,888 $\pm$ 0,053 \newline [0,808; 0,942] & 0,938 $\pm$ 0,021 \newline [0,904; 0,962] & 0,965 $\pm$ 0,029 \newline [0,923; 1,000] \\
+TR (37) & 0,432 $\pm$ 0,051 \newline [0,378; 0,514] & 0,784 $\pm$ 0,051 \newline [0,730; 0,838] & 0,303 $\pm$ 0,044 \newline [0,243; 0,351] & 0,849 $\pm$ 0,068 \newline [0,730; 0,892] \\
+Volcánicos (125) & 0,667 $\pm$ 0,012 \newline [0,656; 0,688] & 0,765 $\pm$ 0,033 \newline [0,712; 0,792] & 0,602 $\pm$ 0,039 \newline [0,560; 0,664] & 0,835 $\pm$ 0,033 \newline [0,792; 0,872] \\
+AV (6) & 0,533 $\pm$ 0,247 \newline [0,167; 0,833] & 0,533 $\pm$ 0,139 \newline [0,333; 0,667] & 0,267 $\pm$ 0,190 \newline [0,000; 0,500] & 0,233 $\pm$ 0,091 \newline [0,167; 0,333] \\
+IC (48) & 0,321 $\pm$ 0,052 \newline [0,271; 0,375] & 0,479 $\pm$ 0,093 \newline [0,333; 0,583] & 0,392 $\pm$ 0,050 \newline [0,333; 0,458] & 0,425 $\pm$ 0,043 \newline [0,375; 0,479] \\
+Recortes sin caja clasificados como volcánicos, por hora & 67,9 $\pm$ 4,5 \newline [62,3; 74,6] & -- & 75,6 $\pm$ 5,1 \newline [69,6; 81,1] & -- \\
+\midrule
+\multicolumn{5}{l}{\textit{ResNet50}}\\*
+VT (36) & 0,672 $\pm$ 0,082 \newline [0,556; 0,750] & 0,589 $\pm$ 0,110 \newline [0,444; 0,750] & 0,456 $\pm$ 0,158 \newline [0,278; 0,639] & 0,694 $\pm$ 0,090 \newline [0,583; 0,778] \\
+LP (52) & 0,858 $\pm$ 0,042 \newline [0,808; 0,923] & 0,808 $\pm$ 0,049 \newline [0,750; 0,865] & 0,908 $\pm$ 0,037 \newline [0,846; 0,942] & 0,935 $\pm$ 0,029 \newline [0,904; 0,962] \\
+TR (37) & 0,519 $\pm$ 0,040 \newline [0,459; 0,568] & 0,859 $\pm$ 0,044 \newline [0,784; 0,892] & 0,324 $\pm$ 0,083 \newline [0,216; 0,432] & 0,849 $\pm$ 0,049 \newline [0,784; 0,919] \\
+Volcánicos (125) & 0,704 $\pm$ 0,020 \newline [0,680; 0,728] & 0,760 $\pm$ 0,028 \newline [0,720; 0,784] & 0,605 $\pm$ 0,029 \newline [0,568; 0,632] & 0,840 $\pm$ 0,020 \newline [0,816; 0,864] \\
+AV (6) & 0,467 $\pm$ 0,217 \newline [0,333; 0,833] & 0,567 $\pm$ 0,091 \newline [0,500; 0,667] & 0,433 $\pm$ 0,253 \newline [0,167; 0,667] & 0,333 $\pm$ 0,118 \newline [0,167; 0,500] \\
+IC (48) & 0,392 $\pm$ 0,114 \newline [0,292; 0,583] & 0,458 $\pm$ 0,165 \newline [0,354; 0,750] & 0,442 $\pm$ 0,076 \newline [0,375; 0,542] & 0,458 $\pm$ 0,097 \newline [0,333; 0,583] \\
+Recortes sin caja clasificados como volcánicos, por hora & 64,5 $\pm$ 18,6 \newline [31,3; 74,6] & -- & 65,2 $\pm$ 12,6 \newline [48,2; 76,3] & -- \\
+\midrule
+\multicolumn{5}{l}{\textit{VGG16}}\\*
+VT (36) & 0,567 $\pm$ 0,087 \newline [0,472; 0,639] & 0,567 $\pm$ 0,037 \newline [0,528; 0,611] & 0,372 $\pm$ 0,093 \newline [0,278; 0,472] & 0,606 $\pm$ 0,082 \newline [0,472; 0,667] \\
+LP (52) & 0,838 $\pm$ 0,029 \newline [0,808; 0,865] & 0,819 $\pm$ 0,046 \newline [0,769; 0,885] & 0,904 $\pm$ 0,038 \newline [0,865; 0,942] & 0,931 $\pm$ 0,017 \newline [0,904; 0,942] \\
+TR (37) & 0,454 $\pm$ 0,040 \newline [0,405; 0,514] & 0,805 $\pm$ 0,067 \newline [0,703; 0,892] & 0,405 $\pm$ 0,057 \newline [0,351; 0,486] & 0,876 $\pm$ 0,031 \newline [0,838; 0,919] \\
+Volcánicos (125) & 0,646 $\pm$ 0,031 \newline [0,608; 0,680] & 0,742 $\pm$ 0,031 \newline [0,704; 0,776] & 0,603 $\pm$ 0,026 \newline [0,568; 0,632] & 0,821 $\pm$ 0,024 \newline [0,784; 0,840] \\
+AV (6) & 0,400 $\pm$ 0,149 \newline [0,167; 0,500] & 0,433 $\pm$ 0,190 \newline [0,167; 0,667] & 0,500 $\pm$ 0,167 \newline [0,333; 0,667] & 0,267 $\pm$ 0,091 \newline [0,167; 0,333] \\
+IC (48) & 0,446 $\pm$ 0,060 \newline [0,396; 0,542] & 0,550 $\pm$ 0,067 \newline [0,458; 0,604] & 0,471 $\pm$ 0,093 \newline [0,333; 0,542] & 0,438 $\pm$ 0,090 \newline [0,333; 0,542] \\
+Recortes sin caja clasificados como volcánicos, por hora & 60,0 $\pm$ 12,3 \newline [38,3; 67,1] & -- & 68,5 $\pm$ 10,7 \newline [51,8; 80,4] & -- \\
+\end{longtable}
+}
+
+Frente a las redes entrenadas con recortes automáticos se repite lo de test.
+Con el recorte automático, que es el sistema completo, las redes entrenadas
+con cajas aciertan entre 0,602 y 0,605 de los volcánicos, contra 0,646 a 0,704
+de las entrenadas con recortes automáticos, y
+llaman volcánicos a más recortes sin caja: entre 65,2 y 75,6 por hora, contra
+60,0 a 67,9. Con el recorte de referencia pasa lo contrario: las entrenadas
+con cajas aciertan entre 0,821 y 0,840 de los volcánicos, contra 0,742 a
+0,765.
+
+\Needspace{18\baselineskip}
+{\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{lrrrrl}
+\caption[Traza continua: diferencia entre entrenar con cajas y con recortes]{Traza continua: acierto por evento con cada entrenamiento y diferencia (cajas menos recortes automáticos), con su intervalo del 95\,\% por \emph{bootstrap} sobre los eventos. Promedio de los cinco modelos de cada red.}\label{tab:cajas-traza-dif}\\
+\cabecera{\textbf{Clase} & \textbf{Eventos} & \textbf{Recortes} & \textbf{Cajas} & \textbf{Diferencia} & \textbf{Intervalo}}{6}
+\multicolumn{6}{l}{\textit{EfficientNet-B0, recorte automático}}\\*
+VT & 36 & 0,578 & 0,422 & $-$0,156 & [$-$0,278; $-$0,039] \\
+LP & 52 & 0,896 & 0,938 & +0,042 & [+0,004; +0,085] \\
+TR & 37 & 0,432 & 0,303 & $-$0,130 & [$-$0,211; $-$0,059] \\
+Volcánicos & 125 & 0,667 & 0,602 & $-$0,066 & [$-$0,114; $-$0,019] \\
+AV & 6 & 0,533 & 0,267 & $-$0,267 & [$-$0,600; +0,067] \\
+IC & 48 & 0,321 & 0,392 & +0,071 & [$-$0,008; +0,154] \\
+\midrule
+\multicolumn{6}{l}{\textit{EfficientNet-B0, recorte de referencia}}\\*
+VT & 36 & 0,567 & 0,633 & +0,067 & [$-$0,056; +0,194] \\
+LP & 52 & 0,888 & 0,965 & +0,077 & [+0,031; +0,131] \\
+TR & 37 & 0,784 & 0,849 & +0,065 & [$-$0,005; +0,141] \\
+Volcánicos & 125 & 0,765 & 0,835 & +0,070 & [+0,024; +0,117] \\
+AV & 6 & 0,533 & 0,233 & $-$0,300 & [$-$0,567; $-$0,067] \\
+IC & 48 & 0,479 & 0,425 & $-$0,054 & [$-$0,125; +0,017] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50, recorte automático}}\\*
+VT & 36 & 0,672 & 0,456 & $-$0,217 & [$-$0,339; $-$0,094] \\
+LP & 52 & 0,858 & 0,908 & +0,050 & [$-$0,004; +0,112] \\
+TR & 37 & 0,519 & 0,324 & $-$0,195 & [$-$0,286; $-$0,114] \\
+Volcánicos & 125 & 0,704 & 0,605 & $-$0,099 & [$-$0,155; $-$0,045] \\
+AV & 6 & 0,467 & 0,433 & $-$0,033 & [$-$0,267; +0,233] \\
+IC & 48 & 0,392 & 0,442 & +0,050 & [$-$0,008; +0,113] \\
+\midrule
+\multicolumn{6}{l}{\textit{ResNet50, recorte de referencia}}\\*
+VT & 36 & 0,589 & 0,694 & +0,106 & [$-$0,028; +0,239] \\
+LP & 52 & 0,808 & 0,935 & +0,127 & [+0,077; +0,188] \\
+TR & 37 & 0,859 & 0,849 & $-$0,011 & [$-$0,081; +0,059] \\
+Volcánicos & 125 & 0,760 & 0,840 & +0,080 & [+0,029; +0,131] \\
+AV & 6 & 0,567 & 0,333 & $-$0,233 & [$-$0,567; +0,167] \\
+IC & 48 & 0,458 & 0,458 & 0,000 & [$-$0,075; +0,075] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16, recorte automático}}\\*
+VT & 36 & 0,567 & 0,372 & $-$0,194 & [$-$0,322; $-$0,067] \\
+LP & 52 & 0,838 & 0,904 & +0,065 & [$-$0,004; +0,142] \\
+TR & 37 & 0,454 & 0,405 & $-$0,049 & [$-$0,119; +0,011] \\
+Volcánicos & 125 & 0,646 & 0,603 & $-$0,043 & [$-$0,098; +0,011] \\
+AV & 6 & 0,400 & 0,500 & +0,100 & [$-$0,133; +0,400] \\
+IC & 48 & 0,446 & 0,471 & +0,025 & [$-$0,037; +0,092] \\
+\midrule
+\multicolumn{6}{l}{\textit{VGG16, recorte de referencia}}\\*
+VT & 36 & 0,567 & 0,606 & +0,039 & [$-$0,128; +0,200] \\
+LP & 52 & 0,819 & 0,931 & +0,112 & [+0,046; +0,185] \\
+TR & 37 & 0,805 & 0,876 & +0,070 & [+0,022; +0,130] \\
+Volcánicos & 125 & 0,742 & 0,821 & +0,078 & [+0,021; +0,136] \\
+AV & 6 & 0,433 & 0,267 & $-$0,167 & [$-$0,400; +0,100] \\
+IC & 48 & 0,550 & 0,438 & $-$0,113 & [$-$0,196; $-$0,033] \\
+\end{longtable}
+}
+
+La diferencia evento a evento del Cuadro~\ref{tab:cajas-traza-dif} confirma
+las dos direcciones. Con el recorte automático, entrenar con cajas baja la
+sensibilidad volcánica entre 0,043 y 0,099; el intervalo no incluye el cero en
+EfficientNet-B0 y ResNet50, y sí en VGG16. La caída está sobre todo en VT,
+entre 0,156 y 0,217, con intervalos que no incluyen el cero en las tres redes.
+Con el recorte de referencia, entrenar con cajas sube la sensibilidad
+volcánica entre 0,070 y 0,080, con intervalos que no incluyen el cero en las
+tres redes, y la subida está sobre todo en LP (entre 0,077 y 0,127). En VT
+sube entre 0,039 y 0,106, pero sus intervalos incluyen el cero. La clase de
+rechazo no mejora con el recorte de referencia: AV, con solo 6 eventos, baja
+en las tres redes, e IC baja o queda igual.
+
+% =====================================================================
+\section{Comprobaciones de la diferencia entre test y la traza}
+\label{sec:ax-comprobaciones}
+
+El clasificador acierta menos en la traza continua que en test. Para acotar
+por qué, se hicieron seis comprobaciones.
+
+La primera es que la traza no se haya usado para entrenar. Ninguna de las
+6.285 ventanas etiquetadas de origen, de las que salen las 5.669 con las tres
+componentes completas, comparte tiempo con los tres tramos de la traza. La
+traza no participó en el entrenamiento ni en la elección de la configuración
+del clasificador.
+
+La segunda es si la diferencia puede deberse al azar, porque en la traza hay
+pocos recortes por clase. El Cuadro~\ref{tab:res-wilson} da, para cada red, la
+sensibilidad de clasificación en la traza con su intervalo de confianza del
+95\,\% (el promedio de los intervalos de los cinco modelos) y, al lado, el
+promedio de test.
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{3pt}
+\begin{longtable}{llrrlrl}
+\caption{Sensibilidad de clasificación con el recorte en la traza, con su
+intervalo de confianza del 95\,\%, y en test.}\label{tab:res-wilson}\\
+\cabecera{\textbf{Red} & \textbf{Clase} & \textbf{Recortes} & \textbf{Traza} & \textbf{Intervalo} & \textbf{Test} & \textbf{¿Test dentro?}}{7}
+EfficientNet-B0 & VT & 35 & 0,594 & [0,431; 0,739] & 0,893 & No \\
+ & LP & 50 & 0,932 & [0,830; 0,972] & 0,869 & Sí \\
+ & TR & 24 & 0,667 & [0,469; 0,818] & 0,764 & Sí \\
+ & Rechazo & 40 & 0,465 & [0,322; 0,614] & 0,853 & No \\
+\midrule
+ResNet50 & VT & 35 & 0,691 & [0,528; 0,817] & 0,910 & No \\
+ & LP & 50 & 0,892 & [0,778; 0,950] & 0,812 & Sí \\
+ & TR & 24 & 0,800 & [0,606; 0,911] & 0,831 & Sí \\
+ & Rechazo & 40 & 0,540 & [0,395; 0,678] & 0,857 & No \\
+\midrule
+VGG16 & VT & 35 & 0,583 & [0,421; 0,728] & 0,889 & No \\
+ & LP & 50 & 0,872 & [0,753; 0,938] & 0,834 & Sí \\
+ & TR & 24 & 0,700 & [0,501; 0,844] & 0,811 & Sí \\
+ & Rechazo & 40 & 0,595 & [0,443; 0,731] & 0,904 & No \\
+\end{longtable}
+}
+
+En VT y en el rechazo, el valor de test queda fuera del intervalo de la traza
+en las tres redes: esa caída no se explica por el tamaño de la muestra. En LP y
+TR el valor de test queda dentro del intervalo, así que con estos datos no se
+puede decir que esas clases rindan distinto. Con la ventana fija de 60\,s pasa
+lo mismo.
+
+La tercera es si los recortes de la traza están peor delimitados que los de
+test. No lo están: la mediana del IoU de los recortes con etiqueta de clase es
+0,64 en test y 0,63 en la traza, y la parte con IoU de 0,5 o más es 0,75 y
+0,71.
+
+La cuarta mira, dentro de test, cómo cambia la sensibilidad según la posición
+y la calidad del recorte. Las ventanas etiquetadas traen, además de la caja
+principal al centro, cajas extra descentradas. El
+Cuadro~\ref{tab:res-principal} compara las dos, y el
+Cuadro~\ref{tab:res-iou-test} separa por IoU del recorte.
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{llrrrr}
+\caption{Test con el recorte: sensibilidad por clase (promedio de los cinco
+modelos) según el tipo de caja.}\label{tab:res-principal}\\
+\cabecera{\textbf{Red} & \textbf{Caja} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Rechazo}}{6}
+EfficientNet-B0 & Principal & 0,899 & 0,885 & 0,852 & 0,869 \\
+ & Extra & 0,856 & 0,857 & 0,498 & 0,737 \\
+ResNet50 & Principal & 0,919 & 0,853 & 0,914 & 0,869 \\
+ & Extra & 0,847 & 0,783 & 0,584 & 0,774 \\
+VGG16 & Principal & 0,896 & 0,867 & 0,887 & 0,913 \\
+ & Extra & 0,842 & 0,811 & 0,584 & 0,837 \\
+\midrule
+Recortes & Principal & 293 & 281 & 183 & 282 \\
+ & Extra & 43 & 395 & 61 & 38 \\
+\end{longtable}
+}
+
+\Needspace{14\baselineskip}
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{llrrrr}
+\caption{Test con el recorte: sensibilidad por clase (promedio de los cinco
+modelos) según el IoU del recorte con su caja.}\label{tab:res-iou-test}\\
+\cabecera{\textbf{Red} & \textbf{IoU} & \textbf{VT} & \textbf{LP} & \textbf{TR} & \textbf{Rechazo}}{6}
+EfficientNet-B0 & 0,3 a 0,5 & 0,919 & 0,886 & 0,590 & 0,791 \\
+ & 0,5 a 0,7 & 0,936 & 0,880 & 0,833 & 0,876 \\
+ & 0,7 o más & 0,831 & 0,852 & 0,918 & 0,881 \\
+ResNet50 & 0,3 a 0,5 & 0,947 & 0,830 & 0,709 & 0,804 \\
+ & 0,5 a 0,7 & 0,944 & 0,819 & 0,890 & 0,879 \\
+ & 0,7 o más & 0,848 & 0,799 & 0,930 & 0,879 \\
+VGG16 & 0,3 a 0,5 & 0,933 & 0,830 & 0,664 & 0,857 \\
+ & 0,5 a 0,7 & 0,920 & 0,849 & 0,887 & 0,920 \\
+ & 0,7 o más & 0,829 & 0,823 & 0,928 & 0,926 \\
+\midrule
+Recortes & 0,3 a 0,5 & 72 & 126 & 97 & 91 \\
+ & 0,5 a 0,7 & 140 & 250 & 67 & 140 \\
+ & 0,7 o más & 124 & 300 & 80 & 89 \\
+\end{longtable}
+}
+
+Las cajas extra se clasifican peor que las principales, sobre todo en TR
+(entre 0,50 y 0,58 contra entre 0,85 y 0,91). Las cajas extra difieren
+también en otras cosas, como ser eventos secundarios de su ventana, así que
+esta comparación no aísla el efecto de que el evento esté descentrado. En la
+traza, cada recorte se clasifica en una ventana centrada en él, como las cajas
+principales. Por IoU, TR depende mucho del recorte: con IoU entre 0,3 y 0,5 se
+acierta entre 0,59 y 0,71, y con 0,7 o más, entre 0,92 y 0,93. En LP la
+sensibilidad casi no cambia con el IoU, y en VT baja algo con IoU de 0,7 o
+más.
+
+La quinta usa el recorte de referencia
+(Anexo~\ref{subsec:res-referencia}). Con el inicio y el fin del catálogo, VT
+se acierta entre 0,567 y 0,589 y el rechazo entre 0,470 y 0,537, valores
+parecidos a los del recorte automático y muy por debajo de test (0,889 a 0,910
+y 0,853 a 0,904). Esta comparación sola no basta, porque para estas redes el
+recorte de referencia es un tipo de recorte que no vieron al entrenar: en
+test, con las cajas, aciertan solo entre 0,435 y 0,597 de los VT
+(Cuadro~\ref{tab:cajas-test}). La comparación que corresponde es con las redes
+entrenadas con cajas y probadas con el recorte de referencia. Esas redes
+aciertan en la traza entre 0,606 y 0,694 de los VT y entre 0,404 y 0,444 del
+rechazo, contra 0,906 a 0,921 y 0,855 a 0,903 en test con cajas. Con el tipo
+de recorte igualado, la caída en la traza sigue siendo de 0,23 a 0,32 en VT y
+de 0,44 a 0,48 en el rechazo, así que la mayor parte no viene del recorte.
+
+La sexta mira la calidad de la señal de cada evento, con dos medidas. La
+primera es la razón señal/ruido (SNR, \emph{signal-to-noise ratio}), que
+indica cuánto sobresale el evento del ruido de fondo. Se calculó en la
+componente vertical, filtrada entre 1 y 15\,Hz, de dos formas publicadas. Una
+es la de \textcite{soto2016llaima}: la amplitud promedio del evento dividida
+por la de 3\,s de ruido, tomados entre 4,5 y 1,5\,s antes de su inicio. La
+otra es la de \textcite{espinosacurilem2026segmentacion}: la potencia del
+evento sobre la de una ventana del mismo largo justo antes, en decibeles. Si
+la ventana de ruido toca otro evento del catálogo o un hueco del registro, el
+evento queda sin SNR. La segunda medida es el contraste de la imagen. La
+escala de colores del espectrograma la fija el valor más alto de toda la
+ventana de 300\,s (Anexo~\ref{sec:ax-espectrogramas}), así que, si en
+esa ventana hay otro evento mucho más fuerte, el evento clasificado queda con
+colores apagados. Se mide como los decibeles que queda el máximo del recorte
+bajo el máximo de su ventana, en promedio entre Z, N y E. Las dos medidas se
+calcularon sobre la misma unidad en test y en la traza: los recortes
+automáticos que calzan con su evento, con el acierto de los quince modelos.
+
+\Needspace{14\baselineskip}
+{\small
+\begin{longtable}{lrrrr}
+\caption{Calidad de la señal de los recortes que calzan con su evento, en test
+y en la traza (test / traza): cantidad de recortes, mediana de la SNR de
+\textcite{soto2016llaima}, mediana de la SNR en decibeles de
+\textcite{espinosacurilem2026segmentacion} y acierto promedio de los quince
+modelos en esos recortes.}\label{tab:res-calidad}\\
+\cabecera{\textbf{Clase} & \textbf{Recortes} & \textbf{SNR} & \textbf{SNR (dB)} & \textbf{Acierto}}{5}
+VT & 336 / 35 & 7,94 / 4,80 & 19,6 / 14,3 & 0,90 / 0,62 \\*
+LP & 676 / 50 & 7,02 / 10,51 & 18,3 / 19,0 & 0,84 / 0,90 \\*
+TR & 244 / 24 & 9,82 / 10,16 & 18,5 / 19,1 & 0,80 / 0,72 \\*
+AV & 133 / 6 & 5,36 / 2,14 & 17,2 / 7,6 & 0,89 / 0,47 \\*
+IC & 187 / 34 & 7,16 / 3,08 & 18,6 / 9,9 & 0,86 / 0,55 \\
+\end{longtable}
+}
+
+En la traza, las clases que más caen son las que tienen eventos más débiles
+que en test (Cuadro~\ref{tab:res-calidad}). La mediana de la SNR de
+\textcite{soto2016llaima} baja de 7,94 a 4,80 en VT, de 7,16 a 3,08 en IC y de
+5,36 a 2,14 en AV, y la parte de los eventos bajo 2, el umbral que usó ese
+trabajo, sube de 3 a 9\,\% en VT y de 1 a 32\,\% en IC. LP va al revés: tiene
+más SNR en la traza que en test y ahí acierta más (0,90 contra 0,84). La SNR
+en decibeles muestra lo mismo. Esa segunda medida no se puede calcular en la
+mayoría de los LP y TR de test (falta en 283 de 676 LP y en 226 de 244 TR),
+porque la ventana previa del mismo largo sale de la ventana de 300\,s o toca
+otro evento; por eso la de \textcite{soto2016llaima} es la principal.
+
+En test, el acierto también sube con la SNR. En VT va de entre 0,76 y 0,86
+con SNR entre 1,5 y 5 a 0,93 con SNR sobre 5, y en IC, de 0,77 con SNR entre 2
+y 3 a 0,89 sobre 5. Que la traza tenga más eventos débiles explica entonces
+una parte de la caída, pero no toda: con la misma SNR, la traza sigue más
+baja. Los VT con SNR sobre 5 aciertan 0,72 en la traza y 0,93 en test, y los
+IC, 0,67 y 0,89.
+
+El contraste no explica la caída de VT: en test, los VT aciertan entre 0,88 y
+0,90 con cualquier contraste, incluso con el recorte 20\,dB o más bajo el
+máximo de su ventana. En IC y TR sí pesa: en test, IC baja de 0,89 a 0,67 y TR
+de 0,84 a 0,45 cuando el recorte queda 20\,dB o más bajo ese máximo. En la
+traza hay más recortes con poco contraste que en test (sin contar los 6 AV,
+entre el 28 y el 33\,\% quedan 10\,dB o más bajo el máximo, contra el 14 a
+21\,\% en test), lo que suma a la caída de IC.
+
+Una parte de la caída en VT y en IC viene, entonces, de que los eventos de la
+traza son más débiles respecto del ruido. Quedan sin medir dos posibles causas
+del resto: que el catálogo de la traza y el de las ventanas etiquetadas
+asignen las clases con criterios distintos, y que los tramos de la traza
+correspondan a épocas o condiciones del volcán distintas de las del
+entrenamiento.

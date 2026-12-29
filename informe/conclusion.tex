@@ -1,107 +1,90 @@
 \chapter{Conclusiones}
 \label{cap:conclusiones}
 
-Este trabajo desarrolló un sistema que identifica eventos sismo-volcánicos del
-Complejo Volcánico Nevados de Chillán en registro continuo: detecta los
-eventos con PhaseNet en la estación FRE, recorta cada uno según su energía,
-genera su espectrograma y lo clasifica en VT, LP, TR o rechazo con una red
-convolucional ajustada por transferencia de aprendizaje. El problema planteado
-en el Capítulo~\ref{cap:introduccion} señalaba que faltaban tres cosas: evidencia
-local de qué detector conviene usar, un recorte que se ajuste a la duración
-real de los eventos y una medición de cuánto desempeño pierde el clasificador
-al pasar de recortes de referencia a recortes automáticos. Las tres quedaron
-medidas; la tercera, en los dos sentidos: con redes entrenadas con recortes
-automáticos y con redes entrenadas con las cajas de los analistas.
+Se desarrolló un sistema que identifica eventos sismo-volcánicos del Complejo
+Volcánico Nevados de Chillán en registro continuo: detecta los eventos con
+PhaseNet en la estación Fresco, los delimita según su energía, convierte cada
+recorte en un espectrograma y lo clasifica con una red convolucional ajustada
+por transferencia de aprendizaje. Sobre 9,74 horas de registro etiquetado,
+identifica correctamente entre el 65 y el 70\,\% de los eventos volcánicos y
+procesa todo en menos de dos minutos en un computador personal. El objetivo
+general se cumple, con dos límites claros para su uso: los tremores, que quedan
+mal delimitados, y las falsas alarmas, que en su mayoría el clasificador no
+descarta.
 
-\section{Conclusiones por objetivo}
+La primera tarea del problema era elegir el detector. PhaseNet, sin reentrenar,
+es el único de los tres que detecta el 95\,\% de los eventos volcánicos, y lo
+mantiene con datos que no se usaron para configurarlo, a cambio de 69 falsas
+alarmas por hora (OE1). STA/LTA y EQTransformer dan menos falsas alarmas, pero
+pierden más eventos y sus intervalos son demasiado cortos para delimitarlos
+bien. Una red
+entrenada con sismos tectónicos se puede usar entonces en este volcán, siempre
+que sus umbrales se ajusten con datos locales.
 
-Sobre la detección (OE1), PhaseNet es el único de los tres detectores que
-llega a la meta de 0,95 de sensibilidad volcánica sobre la traza continua
-(0,952), la mantiene en tramos que no se usaron para elegir sus umbrales y la
-supera en las ventanas de test (0,972). Lo logra gracias a la onda S y a un
-umbral bajo, con un costo de unas 69 falsas alarmas por hora. EQTransformer
-queda cerca con menos falsas alarmas, pero sus intervalos son demasiado cortos
-para delimitar los eventos, y STA/LTA pierde casi todos los tremores al
-recortar. También se mostró que la forma de contar una detección cambia el
-resultado tanto como el detector; contar por intersección evita depender de
-una tolerancia elegida a mano.
+Detectar un evento no es lo mismo que delimitarlo. El recorte por energía deja
+bien delimitado el 86\,\% de los eventos volcánicos, entre ellos casi todos los VT
+y los LP (OE2). En el tremor falla en uno
+de cada tres casos, porque el detector avisa varias veces dentro del mismo
+evento y el recorte lo parte.
 
-Sobre el recorte y los espectrogramas (OE2), el recorte por energía con corte
-en el aviso siguiente delimita bien 0,864 de los volcánicos de la traza y casi
-todos los VT y LP de test. El tremor es su límite: solo 0,65 de los TR quedan
-bien recortados, porque el aviso llega tarde, porque PhaseNet avisa varias
-veces dentro de un mismo tremor y porque algunos casi no sobresalen del ruido.
-Con un buen recorte, la duración variable ayuda a reconocer el tremor; en
-promedio, el recorte y la ventana fija de 60\,s rinden lo mismo.
+Con los eventos ya recortados, las tres redes clasifican igual de bien, con un
+F1 macro de 0,83 a 0,84 en test, así que conviene la más liviana,
+EfficientNet-B0 (OE3). En el registro continuo ese desempeño baja, y no solo por
+el recorte: la mayor parte de lo que se pierde en los VT y en la clase de rechazo
+se mantiene aunque los límites los ponga un analista. Una parte se explica porque
+en ese registro los eventos son más débiles respecto del ruido; el resto queda
+sin explicar con los datos disponibles.
 
-Sobre el clasificador (OE3), VGG16, ResNet50 y EfficientNet-B0 alcanzan en
-test un F1 macro de VT, LP y TR de 0,834 a 0,843, sin diferencias entre ellas
-mayores que la variación entre folds. La búsqueda de la configuración y el
-aumento de datos aportaron entre 0,02 y 0,03. La red liviana, EfficientNet-B0,
-rinde igual que las grandes y clasifica más de tres veces más rápido que
-VGG16. La confusión principal es entre TR y LP, y el clasificador manda a la
-clase de rechazo solo una parte de las falsas alarmas del detector.
-Entrenadas con las cajas de los analistas, las tres redes llegan a un F1 macro
-de 0,871 a 0,881 si se prueban también con cajas, pero bajan a 0,773 a 0,802
-con recortes automáticos: cada red rinde mejor con el tipo de recorte con que
-se entrenó.
+La segunda tarea era cuantificar el efecto del tipo de recorte (OE4). Una red
+entrenada con recortes de analistas pierde entre 0,22 y 0,24 de sensibilidad
+volcánica en el registro continuo al recibir recortes automáticos, y cerca de
+0,15 incluso cuando el recorte automático es válido. Una entrenada con recortes
+automáticos casi no pierde en ese último caso, y el sistema que la usa acierta
+más. Por lo tanto, el desempeño medido con eventos delimitados a mano no anticipa
+el que se tendrá en operación, y conviene entrenar con el mismo tipo de recorte
+con que se va a trabajar.
 
-Sobre el sistema completo (OE4), en la traza continua el sistema detecta,
-recorta y clasifica bien entre 0,646 y 0,704 de los volcánicos, y procesa las
-9,74 horas en menos de dos minutos en un computador personal. Frente al
-recorte de referencia, el sistema pierde entre 0,056 y 0,098 de sensibilidad
-volcánica, casi todo en TR; cuando el recorte automático calza con su evento,
-clasificar con él rinde lo mismo que con el de referencia. Una red entrenada
-con las cajas de los analistas, en cambio, pierde entre 0,218 y 0,235 de
-sensibilidad volcánica al pasar de las cajas a los recortes automáticos, y
-queda entre 0,043 y 0,099 bajo la entrenada con ellos, así que conviene
-entrenar con el mismo recorte con que se opera. La mayor parte de la pérdida
-en VT y en la clase de rechazo frente a test no viene del recorte, porque se
-mantiene con el tipo de recorte igualado. Una parte se explica porque en la
-traza los VT, IC y AV son más débiles respecto del ruido que en test, y el
-resto queda sin explicar con los datos disponibles.
+\section{Limitaciones y trabajo futuro}
+\label{sec:disc-limitaciones}
 
-En conjunto, el sistema cumple el objetivo general. Su desempeño en registro
-continuo queda por debajo del que logra cada etapa por separado, como ocurrió
-en trabajos anteriores con una sola estación y en el trabajo de referencia
-sobre esta misma traza, con hasta ocho, y las mediciones dicen dónde se
-pierde: en el recorte de los tremores, en la clasificación de VT y en las
-falsas alarmas que el clasificador no rechaza.
+Los resultados valen para la estación Fresco, para los tres tramos analizados y
+para una evaluación fuera de línea, sobre registro guardado. No se probó otra
+estación ni otro volcán, ni el sistema recibiendo señal en tiempo real.
 
-\section{Recomendaciones y trabajo futuro}
+Los tramos suman 125 eventos volcánicos repartidos de forma despareja, y algunas
+clases quedan con pocos recortes: 35 VT y 24 TR válidos. Por eso los intervalos de
+confianza son anchos y varias diferencias no se pueden distinguir del azar. Los
+umbrales del detector se eligieron, además, con esa misma traza; la rotación por
+tramos y las ventanas de test atenúan ese problema, pero no lo eliminan.
 
-Las recomendaciones salen de lo que los resultados mostraron como más débil.
+El catálogo se tomó como la verdad, sin medir cuánto concuerdan distintos
+analistas, y esa es una de las explicaciones posibles de la caída de los VT que
+quedó sin comprobar. En el 3\,\% de las ventanas de test, el evento principal
+aparece también en una ventana de desarrollo cercana en el tiempo, lo que puede
+hacer algo optimista el resultado de test.
 
-Acercar el recorte automático a la delimitación de los analistas y entrenar
-las redes con ese mismo recorte. Con el recorte de referencia, las redes
-entrenadas con cajas llegan a entre 0,821 y 0,840 de sensibilidad volcánica en
-la traza, contra 0,646 a 0,704 del sistema actual; parte de esa distancia es
-detección y parte es recorte, y cualquier cambio debe medirse con la misma
-traza y la misma forma de contar.
+El recorte por energía, el umbral de IoU de 0,3 y los límites del aumento de datos
+son decisiones propias de este trabajo, y otras elecciones podrían cambiar los
+resultados. La búsqueda de la configuración usó un solo fold y 20 pruebas por red,
+y las redes entrenadas con recortes de referencia no tuvieron una búsqueda propia.
 
-Entrenar la clase de rechazo también con recortes que no corresponden a ningún
-evento, o agregar una etapa que descarte falsas detecciones antes del
-clasificador, como la que usó \textcite{soto2016llaima}. Es la vía más directa
-para bajar las falsas alarmas que hoy llegan como volcánicas, y debe medirse
-cuánto cuesta en sensibilidad.
+De lo que resultó más débil se desprende el trabajo futuro. Lo primero es bajar las
+falsas alarmas, que hoy son el mayor obstáculo para usar el sistema. Hay tres
+caminos: entrenar la clase de rechazo también con recortes sin evento, agregar una
+etapa que descarte detecciones falsas antes del clasificador, como la de
+\textcite{soto2016llaima}, o exigir que varias estaciones coincidan, lo que además
+mejora la clasificación \parencite{curilem2016estaciones}. En los tres debe medirse
+cuánta sensibilidad se pierde a cambio.
 
-Mejorar el recorte de los tremores sin usar información del catálogo, por
-ejemplo juntando los avisos que caen dentro de un mismo tremor o usando la
-curva de detección de EQTransformer para fijar el fin del evento. Cualquier
-cambio debe compararse con el recorte actual usando el mismo IoU y la misma
-traza.
+Lo segundo es acercar el recorte automático a la delimitación de los analistas,
+sobre todo en los tremores. El recorte modificado de la
+Sección~\ref{subsec:res-recorte-tremor} mejoró el resultado sin reentrenar las redes;
+falta reentrenarlas con esos recortes y repetir la evaluación completa. Otra opción es
+usar la curva de detección de EQTransformer para fijar el fin del evento. Cualquier cambio debería compararse con el recorte actual sobre la misma traza y
+con la misma forma de contar.
 
-Incorporar más estaciones. La asociación de avisos entre estaciones es la
-forma habitual de descartar falsas alarmas, y combinar estaciones mejora la
-clasificación en otros volcanes \parencite{curilem2016estaciones}.
-
-Revisar con un analista los VT y los eventos de rechazo de la traza que el
-clasificador confunde, para saber si la caída frente a test se debe a cómo se
-etiquetaron o a la señal misma.
-
-Ajustar PhaseNet y EQTransformer con datos volcánicos, para que reconozcan la
-llegada gradual de los LP y los TR sin depender de umbrales tan bajos.
-
-Evaluar el sistema con más horas de registro continuo y más eventos, para
-estrechar los intervalos de confianza, y probarlo recibiendo señal en tiempo
-real.
+También conviene revisar con un analista los VT, las AV y los IC de la traza que la
+red confunde, para saber si la caída se debe a la señal o al etiquetado. Por
+último, quedan por hacer el ajuste de los detectores con datos volcánicos, para
+que reconozcan la llegada gradual de los LP y los TR sin umbrales tan bajos, y la
+evaluación con más horas de registro, otras estaciones y señal en tiempo real.

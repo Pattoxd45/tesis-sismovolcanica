@@ -1,0 +1,249 @@
+\chapter{Glosario de términos y siglas}
+\label{cap:anexo-glosario}
+
+Este glosario explica, en palabras simples, los términos y las siglas que
+aparecen en el documento, para que pueda leerlo alguien sin formación en
+volcanes, en sismología ni en programación. Cada término se explica también la
+primera vez que aparece en el texto.
+
+{\small
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}p{9.4cm}}
+\caption{Glosario de términos y siglas.}\label{tab:glosario}\\
+\cabecera{\textbf{Término} & \textbf{Significado}}{2}
+AdamW & Optimizador que ajusta los pesos de la red según el promedio de sus
+cambios recientes y que, además, los achica un poco en cada paso. Ver
+\emph{optimizador}. \\
+Aprendizaje profundo & Forma de aprendizaje automático que usa redes
+neuronales con muchas capas. \\
+Aumento de datos & Cambios al azar que se hacen a las imágenes de
+entrenamiento en cada época, para que la red no memorice los ejemplos. Aquí se
+cambia el rango de colores del espectrograma y se deforma levemente la imagen
+en el eje del tiempo. \\
+AV (avalancha) & Señal producida por el deslizamiento de rocas, nieve o hielo
+por las laderas del volcán. No informa sobre el interior del volcán, así que va
+a la clase de rechazo. \\
+Aviso & Instante en que un detector indica que podría haber un evento. En
+PhaseNet, cada aviso es también un intervalo: desde que la probabilidad de la
+onda supera su umbral hasta que baja de la mitad de ese umbral. \\
+\emph{Blinding} & Parámetro de SeisBench: cuántas muestras se descartan en cada
+borde de la ventana que lee la red, porque cerca del borde la red ve la señal
+hacia un solo lado. \\
+\emph{Bootstrap} & Forma de estimar la incertidumbre de un resultado: se
+sortean con reemplazo, muchas veces, grupos de datos del mismo tamaño que el
+original, se repite el cálculo en cada uno y se mira cuánto cambia. \\
+Caja & Inicio y fin de un evento marcados en el catálogo dentro de una ventana
+etiquetada. Es lo mismo que el recorte de referencia; la palabra se usa en los
+anexos. La caja principal es la del evento que está al centro de la
+ventana; las cajas extra son las de otros eventos que caen en ella. \\
+Catálogo & Lista de eventos con su inicio, su fin y su clase, marcados por
+analistas. Se usa como la verdad para evaluar. \\
+Clase & Tipo de evento. Aquí, VT, LP y TR (volcánicos), y AV e IC (no
+volcánicos). \\
+Clase de rechazo & Salida del clasificador para lo que no es volcánico. Se
+entrena con AV e IC. \\
+Clasificador & Programa que, dada la imagen de un evento, decide a qué clase
+pertenece. \\
+CNN (red neuronal convolucional) & Red neuronal hecha para imágenes: aprende a
+reconocer patrones simples, como bordes y texturas, y los combina en patrones
+más complejos. \\
+Componente & Dirección del movimiento del suelo que registra un sensor: Z
+(vertical), N (norte-sur) y E (este-oeste). \\
+CPU y GPU & La CPU es el procesador principal de un computador. La GPU es la
+tarjeta gráfica, que hace muchas operaciones a la vez y acelera el
+entrenamiento de redes neuronales. CUDA es el sistema de NVIDIA para usarla. \\
+Decibel (dB) & Escala para expresar energía en la que cada 10\,dB equivalen a
+multiplicar la energía por diez. Aquí, la energía de cada frecuencia en el
+espectrograma. \\
+Densidad espectral de potencia & Energía de la señal por cada hercio de
+frecuencia. Es lo que muestra cada columna del espectrograma. \\
+Desviación estándar & Medida de cuánto se alejan los valores de su promedio. \\
+Detector & Programa que recorre la señal continua y marca dónde parece haber
+un evento. \\
+\emph{Dropout} & Técnica que, durante el entrenamiento, apaga al azar una parte
+de las neuronas, para que la red no dependa de unas pocas. \\
+EfficientNet-B0 & Red convolucional liviana, diseñada para rendir bien con
+pocos parámetros. \\
+Entropía cruzada & Función de pérdida habitual en clasificación: mide qué tan
+lejos está la probabilidad que da la red de la clase correcta. \emph{Con
+pesos}, los errores en las clases con menos ejemplos cuentan más. \\
+Envolvente & Curva que sigue la amplitud de la señal sin sus oscilaciones. El
+recorte por energía la usa para decidir dónde termina un evento. \\
+Época & Una pasada completa por todas las imágenes de entrenamiento. \\
+EQTransformer & Red neuronal publicada para detectar sismos y marcar sus ondas
+P y S. Además de las ondas, entrega una curva de detección con el inicio y el
+fin del evento. \\
+Error de inicio (\emph{onset}) & Distancia, en segundos, entre el aviso de un
+detector y el inicio del evento marcado en el catálogo. \\
+Espectrograma & Imagen que muestra cómo se reparte la energía de una señal
+entre las frecuencias a lo largo del tiempo: el eje horizontal es el tiempo,
+el vertical la frecuencia y el color la energía. \\
+Estación sismológica & Lugar donde un sensor registra el movimiento del suelo.
+La usada en este trabajo es Fresco, de código FRE. \\
+Evento & Señal sísmica que se distingue del ruido de fondo, con un inicio y un
+fin. \\
+F1 y F1 macro & El F1 combina en un número entre 0 y 1 la sensibilidad y la
+precisión de una clase. El F1 macro es el promedio simple del F1 de varias
+clases; aquí, de VT, LP y TR. \\
+Falsa alarma & Detección que no corresponde a ningún evento del catálogo.
+FP/h son las falsas alarmas por hora de registro. \\
+FDR & Del inglés \emph{false discovery rate}: la parte de las detecciones que
+son falsas alarmas. \\
+Filtro pasa banda & Operación que deja pasar solo las frecuencias de un rango,
+por ejemplo de 1 a 15\,Hz, y atenúa el resto. \\
+Focal (pérdida) & Función de pérdida que da más peso a los ejemplos que la red
+todavía clasifica mal. \\
+Fold y validación cruzada & El conjunto de desarrollo se divide en cinco partes
+o \emph{folds}. Se entrena cinco veces, cada vez validando con una parte
+distinta y entrenando con las otras cuatro. \\
+Frecuencia y Hz & Cuántas veces por segundo oscila una señal; se mide en
+hercios (Hz). La frecuencia de muestreo es cuántos valores por segundo se
+registran: aquí, 100\,Hz. \\
+Fuera (etiqueta) & Recorte que toca un evento del catálogo pero con un IoU
+menor que 0,3. No se usa para entrenar ni para medir la clasificación. \\
+Función de pérdida & Número que mide cuánto se equivoca la red durante el
+entrenamiento; entrenar consiste en reducirlo. \\
+IC (\emph{ice-quake}) & Sismo producido por la fractura del hielo de los
+glaciares del volcán. No es volcánico, así que va a la clase de rechazo. \\
+ImageNet & Colección de más de un millón de fotografías etiquetadas, usada para
+preentrenar redes de imágenes. \\
+Interpolación bilineal & Forma de cambiar el tamaño de una imagen: cada píxel
+nuevo es un promedio ponderado de los cuatro píxeles originales más
+cercanos. \\
+Intersección (detección por) & Criterio con que se cuenta una detección: un
+evento está detectado si algún intervalo del detector comparte al menos un
+instante con él. \\
+Intervalo de confianza & Rango en que probablemente estaría un resultado si se
+midiera con otro grupo de datos parecido. Aquí se usa el del 95\,\%. \\
+IoU & Del inglés \emph{intersection over union}: el tiempo en común entre un
+recorte y su evento, dividido por el tiempo total que cubren los dos. Vale 1
+si coinciden y 0 si no se tocan. \\
+Lote & Grupo de imágenes que la red procesa juntas antes de ajustar sus
+pesos. \\
+LP (largo período) & Evento volcánico de baja frecuencia, asociado al
+movimiento de fluidos dentro del volcán; suele durar menos de un minuto. \\
+Matriz de confusión & Tabla que cruza la clase real, en las filas, con la
+clase que asignó el clasificador, en las columnas. Normalizada por fila, cada
+fila muestra a dónde va cada clase. \\
+Media móvil & Promedio de los valores dentro de un intervalo que se desplaza
+a lo largo de la señal. La envolvente es una media móvil de 1\,s. \\
+Mediana & Valor que queda al medio cuando se ordenan los datos: la mitad queda
+bajo él y la otra mitad sobre él. \\
+Muestra & Cada valor registrado de la señal. A 100\,Hz hay 100 muestras por
+segundo. \\
+NVChVC & Complejo Volcánico Nevados de Chillán, en la Región de Ñuble,
+Chile. \\
+ObsPy & Librería de Python para procesar señales sísmicas. Aquí se usa para
+STA/LTA y para los filtros. \\
+OOD & Del inglés \emph{out of distribution}: una señal distinta de todo lo que
+el clasificador vio al entrenar. \\
+Onda P y onda S & Las dos primeras ondas que llegan de un sismo. La P llega
+primero y empuja el suelo en la dirección en que viaja; la S llega después y
+lo sacude de lado. \\
+Optimizador & Método que ajusta los pesos de la red para reducir la función de
+pérdida. AdamW y SGD son dos optimizadores. \\
+Optuna y TPE & Optuna es una librería para buscar configuraciones; TPE es su
+método por defecto, que propone nuevas pruebas cerca de las combinaciones que
+mejor han rendido. \\
+OVDAS & Observatorio Volcanológico de los Andes del Sur, del SERNAGEOMIN,
+encargado de vigilar los volcanes de Chile. \\
+\emph{Overlap} & Parámetro de SeisBench: cuántas muestras comparten dos
+ventanas seguidas de la red. \\
+Parada temprana & Detener el entrenamiento cuando la validación deja de mejorar
+y quedarse con la mejor época. Aquí se detiene tras cinco épocas sin
+mejora. \\
+Parámetro & Valor que ajusta el comportamiento de un método, como un
+umbral. \\
+Percentil & El percentil 20 es el valor bajo el cual queda el 20\,\% de los
+datos. \\
+Pesos & Números internos de una red neuronal que se ajustan durante el
+entrenamiento. \\
+PhaseNet & Red neuronal publicada para marcar las ondas P y S de un sismo:
+entrega, para cada instante, la probabilidad de que llegue cada onda. \\
+Precisión (\emph{precision}) & De lo que el sistema asigna a una clase, la parte que de verdad es
+de esa clase. \\
+Preentrenada (red) & Red que ya fue entrenada con otros datos y se usa como
+punto de partida. \\
+PyTorch y torchvision & PyTorch es una librería para construir y entrenar
+redes neuronales; torchvision es su colección de redes de imágenes con pesos
+preentrenados. \\
+Razón señal/ruido (SNR, \emph{signal-to-noise ratio}) & Cuánto sobresale un
+evento del ruido de fondo: la amplitud o la potencia del evento dividida por
+la de un tramo de ruido tomado justo antes de su inicio. \\
+Recorte & Tramo de señal que el sistema asigna a un evento, con su inicio y su
+fin. El recorte automático es el que fija el sistema; el recorte de referencia,
+el que marca el catálogo. Un recorte es \emph{válido} si su IoU con un evento es
+de 0,3 o más. \\
+Red neuronal & Modelo formado por capas de unidades simples conectadas, cuyos
+pesos se ajustan a partir de ejemplos. \\
+ResNet50 & Red convolucional de 50 capas con conexiones que saltan capas, lo
+que facilita entrenar redes profundas. \\
+Rotación de tramos & Elegir los parámetros de un detector con dos de los tres
+tramos de la traza y medirlos en el tercero, repitiendo con las tres
+combinaciones. \\
+Ruido de fondo & Señal que no corresponde a un evento: viento, oleaje,
+actividad humana o el propio sensor. \\
+SeisBench & Librería de Python que reúne redes sísmicas preentrenadas, como
+PhaseNet y EQTransformer, con una forma común de usarlas. \\
+Semilla & Número que fija la secuencia de valores al azar de un programa, para
+que una corrida se pueda repetir. \\
+Sensibilidad (\emph{recall}) & De los eventos de una clase, la parte que el sistema encuentra o
+clasifica bien. La sensibilidad completa es la parte que el sistema detecta,
+recorta y clasifica bien a la vez. \\
+SERNAGEOMIN & Servicio Nacional de Geología y Minería de Chile. \\
+SGD & Optimizador de descenso de gradiente estocástico: ajusta los pesos con
+pasos en la dirección que más reduce la pérdida. Con \emph{momentum}, cada paso
+conserva parte de la dirección del anterior. \\
+Sin evento o sin caja (etiqueta) & Recorte que no toca ningún evento del catálogo. No se usa
+para entrenar, pero en operación el sistema lo recibe igual. \\
+Sismo tectónico & Sismo producido por el movimiento de las placas de la corteza
+terrestre, no por un volcán. PhaseNet y EQTransformer se entrenaron con
+sismos de este tipo. \\
+Slurm & Sistema que ordena en una cola los trabajos que se envían a un servidor
+compartido. \\
+Softmax y sigmoide & Funciones que convierten las salidas de la red en
+probabilidades. La softmax reparte la probabilidad entre las cuatro clases, de
+modo que suman 1; la sigmoide da a cada clase una probabilidad propia, entre 0
+y 1. \\
+\emph{Stacking} & Parámetro de SeisBench: cómo se juntan las predicciones de
+ventanas que se solapan, por promedio o por máximo. \\
+STA/LTA & Detector clásico que compara la energía media de una ventana corta
+(STA) con la de una ventana larga (LTA) y avisa cuando la razón entre ambas
+supera un umbral. \\
+Tasa de aprendizaje & Tamaño de cada ajuste de los pesos durante el
+entrenamiento. \\
+Test & Conjunto de datos que se aparta al inicio y solo se usa para la
+evaluación final. \\
+TR (tremor) & Señal volcánica continua, de minutos a horas, asociada al
+movimiento sostenido de fluidos dentro del volcán. \\
+Transferencia de aprendizaje & Partir de una red ya entrenada para otra tarea
+y ajustarla a la nueva. \\
+Transformada de Fourier & Cálculo que descompone un tramo de señal en
+oscilaciones de distintas frecuencias e indica cuánta energía hay en cada
+una. Es la base del espectrograma. \\
+Traza continua & Registro sísmico sin cortes de un periodo. Aquí, 10,18\,h en
+tres tramos de fechas distintas. \\
+Umbral & Valor que una medida debe superar para tomar una decisión, por
+ejemplo para dar un aviso. \\
+Validación & Datos que no se usan para entrenar y sirven para decidir cuándo
+parar y qué configuración elegir. \\
+Ventana & Tramo de señal de largo fijo. Una ventana etiquetada es un tramo de
+300\,s con un evento al centro y las cajas de los eventos que contiene. \\
+Ventana de Hann & Curva que pondera cada tramo de señal antes de la
+transformada de Fourier: vale cero en los extremos y uno al centro, para que
+el corte del tramo no agregue frecuencias falsas. \\
+VGG16 & Red convolucional de 16 capas, de diseño simple y con muchos
+parámetros. \\
+VT (volcano-tectónico) & Evento volcánico producido por la ruptura de roca
+debido a procesos volcánicos. Se parece a un sismo pequeño: es corto y tiene
+frecuencias más altas que el LP. \\
+\emph{Weight decay} & Penalización que achica los pesos de la red, para que no
+se ajuste de más a los ejemplos de entrenamiento. \\
+Wilson (intervalo de) & Método para calcular el intervalo de confianza de una
+proporción que funciona bien con pocos datos. \\
+Winston & Servidor de datos sísmicos de código abierto del Servicio Geológico
+de Estados Unidos (USGS), usado para guardar registro sísmico continuo. \\
+Zenodo & Repositorio público de datos científicos donde está publicado el
+conjunto de datos usado en este trabajo. \\
+\end{longtable}
+}

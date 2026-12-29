@@ -1,32 +1,32 @@
 \chapter*{Resumen}
 \addcontentsline{toc}{chapter}{Resumen}
 
-La vigilancia de un volcán exige revisar sin pausa su registro sísmico,
-encontrar los eventos y decidir de qué tipo es cada uno. Este trabajo
-desarrolla un sistema que hace esa tarea de forma automática para el Complejo
-Volcánico Nevados de Chillán. El sistema detecta los eventos en el registro
-continuo de una estación, recorta cada uno según su energía, convierte el
-recorte en un espectrograma y lo clasifica con una red neuronal convolucional
-ajustada por transferencia de aprendizaje en cuatro clases: volcano-tectónico
-(VT), largo período (LP), tremor (TR) y una clase de rechazo para avalanchas y
-sismos de hielo.
+Vigilar un volcán exige encontrar los eventos de su registro sísmico y decidir
+de qué tipo es cada uno. Los métodos automáticos suelen
+medirse con eventos que un analista ya delimitó, una condición que no existe en
+un registro continuo. Este trabajo desarrolla un sistema que detecta, delimita y
+clasifica eventos sismo-volcánicos en los registros continuos de la estación
+Fresco, del Complejo Volcánico Nevados de Chillán, y mide cuánto influye en la
+clasificación que los límites de cada evento los marque un analista o un
+programa.
 
-Se compararon tres detectores, STA/LTA, EQTransformer y PhaseNet, sobre un
-registro continuo etiquetado de 10,18 horas, de las que 9,74 tienen señal en
-la estación usada. Solo PhaseNet alcanzó la meta de
-detectar el 95\,\% de los eventos volcánicos (0,952), con 69 falsas alarmas por
-hora; su recorte por energía delimitó bien el 86\,\% de los eventos volcánicos. Para clasificar
-se ajustaron VGG16, ResNet50 y EfficientNet-B0 con validación cruzada de cinco
-partes; en el conjunto de prueba las tres alcanzaron un F1 macro de 0,83 a
-0,84. Sobre el
-registro continuo, el sistema completo detectó, recortó y clasificó bien entre
-el 65 y el 70\,\% de los eventos volcánicos, y procesó todo el registro en menos
-de dos minutos en un computador personal. Frente al inicio y el fin que marca el
-catálogo, el recorte automático no empeoró la clasificación cuando delimitó
-bien el evento; la pérdida se concentró en los tremores, que el detector y el
-recorte delimitan peor.
+Se compararon tres detectores, STA/LTA, EQTransformer y PhaseNet, en 9,74 horas
+de registro etiquetado. Solo PhaseNet detectó el 95\,\% de los eventos
+volcánicos, con 69 falsas alarmas por hora. Un recorte por energía
+delimitó bien el 86\,\% de esos eventos; los tremores fueron los más
+difíciles. Con el espectrograma de cada recorte, una imagen de su energía por
+frecuencia, se ajustaron tres redes
+convolucionales, VGG16, ResNet50 y EfficientNet-B0, para clasificarlo como
+volcano-tectónico, de largo período, tremor o rechazo. En test, las tres
+alcanzaron un F1 macro de 0,83 a 0,84. En el registro continuo, el sistema
+completo identificó bien entre el 65 y el 70\,\% de los eventos volcánicos en
+menos de dos minutos, con un computador personal.
 
-\vspace{0.5cm}
+Las redes entrenadas con recortes de analistas perdieron entre 0,22 y 0,24 de
+sensibilidad en el registro continuo al recibir recortes automáticos, y
+quedaron por debajo de las entrenadas con recortes automáticos. Conviene
+entonces entrenar con el mismo tipo de recorte con que se va a trabajar.
+
 \noindent\textbf{Palabras clave:} sismología volcánica, detección de
 eventos, clasificación automática, redes neuronales convolucionales,
 transferencia de aprendizaje, Nevados de Chillán.

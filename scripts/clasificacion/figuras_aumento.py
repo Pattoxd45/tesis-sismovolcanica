@@ -114,7 +114,7 @@ def figura_rangos(plt, r, dbs, lims, col, desplazamientos, anchos, ruta):
             a = ax[i, j]
             a.imshow(a_lado(er.imagen(dbs, con_rango(lims, d, w), col)), interpolation="nearest")
             jose = d == 0 and w == er.RANGO_DB
-            a.set_title(f"máximo {f'{d:+g}' if d else '0'} dB, ancho {w:g} dB" + ("\n(rango de José)" if jose else ""), fontsize=8,
+            a.set_title(f"máximo {f'{d:+g}' if d else '0'} dB, ancho {w:g} dB" + ("\n(sin aumento)" if jose else ""), fontsize=8,
                         fontweight="bold" if jose else "normal")
             ejes_componentes(a, LADO)
             a.set_xticks([])
